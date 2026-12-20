@@ -1,0 +1,36 @@
+import Link from "next/link";
+import { BadgeCheck } from "lucide-react";
+
+export function Avatar({ name, url, size = 56 }: { name: string; url?: string | null; size?: number }) {
+  if (url) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={url} alt="" width={size} height={size} loading="lazy" className="shrink-0 rounded-full object-cover" style={{ width: size, height: size }} />;
+  }
+  // first Malayalam letter cluster (or first letter) on a notebook-blue disc
+  const letter = Array.from(new Intl.Segmenter("ml", { granularity: "grapheme" }).segment(name.trim()))[0]?.segment ?? "?";
+  return (
+    <span aria-hidden className="ml flex shrink-0 items-center justify-center rounded-full bg-wash font-bold text-ink ring-1 ring-rule"
+      style={{ width: size, height: size, fontSize: size * 0.42 }}>{letter}</span>
+  );
+}
+
+export function MonetizedBadge() {
+  return (
+    <span className="inline-flex items-center gap-1 rounded-sm bg-ok/10 px-1.5 py-0.5 text-xs font-bold text-ok" title="Monetized writer">
+      <BadgeCheck size={14} aria-hidden /> Monetized
+    </span>
+  );
+}
+
+/** Small writer card for strips and lists. */
+export default function WriterCard({ w }: { w: { slug: string; pen_name: string; avatar_url: string | null; followers_count: number; monetization_status?: string; stories_count?: number } }) {
+  return (
+    <Link href={`/w/${w.slug}`} className="flex h-full min-w-0 flex-col items-center gap-2 rounded-md bg-sheet p-4 text-center ring-1 ring-rule hover:ring-ink">
+      <Avatar name={w.pen_name} url={w.avatar_url} size={64} />
+      <span className="ml line-clamp-2 font-bold leading-snug [overflow-wrap:anywhere]">{w.pen_name}</span>
+      <span className="text-sm text-mute">{w.followers_count === 1 ? "1 follower" : `${w.followers_count} followers`}</span>
+      {typeof w.stories_count === "number" && <span className="ml text-sm text-mute">{w.stories_count} കഥ{w.stories_count === 1 ? "" : "കൾ"} <span className="[font-family:var(--font-sans)]">· {w.stories_count === 1 ? "1 story" : `${w.stories_count} stories`}</span></span>}
+      {w.monetization_status === "approved" && <MonetizedBadge />}
+    </Link>
+  );
+}

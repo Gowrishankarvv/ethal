@@ -1,0 +1,61 @@
+import Link from "next/link";
+import { requireRole } from "@/lib/guard";
+import { adminClient } from "@/lib/supabase/server";
+import Pager from "@/components/Pager";
+import { Avatar, MonetizedBadge } from "@/components/WriterCard";
+import { addWriter, setWriterActive } from "../actions";
+
+const PER = 25;
+
+/** All writers (active and hidden), searchable, 25 per page. Payout details are never shown here. */
+export default async function AdminWriters({ searchParams }: { searchParams: Promise<{ q?: string; page?: string; error?: string; ok?: string }> }) {
+  await requireRole(["admin"]);
+  const sp = await searchParams;
+  const page = Math.max(1, Number(sp.page) || 1);
+  const q = (sp.q ?? "").trim().slice(0, 60);
+  let query = adminClient().from("writers").select("id, slug, pen_name, avatar_url, active, followers_count, monetization_status, created_at", { count: "exact" });
+  if (q) query = query.or(`pen_name.ilike.*${q.replace(/[,()*%]/g, " ")}*,slug.ilike.*${q.replace(/[^a-z0-9-]/gi, "")}*`);
+  const { data: writers, count } = await query.order("created_at").range((page - 1) * PER, page * PER - 1);
+  const ids = (writers ?? []).map((w) => w.id);
+  const { data: st } = ids.length ? await adminClient().from("stories").select("writer_id").in("writer_id", ids).limit(5000) : { data: [] };
+  const n = new Map<string, number>();
+  (st ?? []).forEach((s) => n.set(s.writer_id, (n.get(s.writer_id) ?? 0) + 1));
+  return (
+    <section>
+      <h1 className="text-3xl">Writers <span className="text-base font-normal text-mute">· {count ?? 0}</span></h1>
+      {sp.error && <p role="alert" className="mt-4 rounded-md bg-margin/10 p-3 text-sm font-semibold text-margin">{sp.error}</p>}
+      {sp.ok && <p className="mt-4 rounded-md bg-wash p-3 text-sm">Writer added.</p>}
+      <form className="mt-4 flex gap-2" role="search">
+        <input name="q" type="search" defaultValue={q} placeholder="Pen name or web address" className="field min-h-11" aria-label="Search writers" />
+        <button className="btn btn-ink min-h-11">Search</button>
+      </form>
+      <ul className="mt-4 divide-y divide-rule rounded-md bg-sheet ring-1 ring-rule">
+        {(writers ?? []).map((w) => (
+          <li key={w.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-2">
+            <Avatar name={w.pen_name} url={w.avatar_url} size={40} />
+            <div className="min-w-[10rem] flex-1">
+              <p className="ml font-semibold">{w.pen_name} {w.monetization_status === "approved" && <MonetizedBadge />} {!w.active && <span className="rounded-sm bg-margin/10 px-1.5 text-xs font-bold text-margin">Hidden</span>}</p>
+              <p className="text-sm text-mute">/w/{w.slug} · {n.get(w.id) ?? 0} stories · {w.followers_count} followers</p>
+            </div>
+            <div className="flex flex-wrap gap-1">
+              <Link href={`/admin/writers/${w.id}`} className="btn btn-line min-h-11 px-3 py-1 text-sm">View as writer</Link>
+              <form action={setWriterActive}><input type="hidden" name="id" value={w.id} /><input type="hidden" name="active" value={w.active ? "0" : "1"} />
+                <button className="btn btn-line min-h-11 px-3 py-1 text-sm">{w.active ? "Hide" : "Show again"}</button></form>
+            </div>
+          </li>
+        ))}
+        {!writers?.length && <li className="px-3 py-6 text-center text-mute">No writers found.</li>}
+      </ul>
+      <Pager page={page} pages={Math.max(1, Math.ceil((count ?? 0) / PER))} href={(p) => `/admin/writers?${new URLSearchParams({ ...(q ? { q } : {}), page: String(p) })}`} />
+
+      <h2 className="mt-10 text-2xl">Add a writer</h2>
+      <p className="text-sm text-mute">The writer logs in once with their email, then add them here. (Invite links come in Stage 2.)</p>
+      <form action={addWriter} className="mt-3 grid max-w-xl gap-3">
+        <label><span className="lbl">Writer&apos;s email</span><input name="email" type="email" required className="field" /></label>
+        <label><span className="lbl">Pen name</span><input name="pen_name" required className="field ml" /></label>
+        <label><span className="lbl">Web address (English)</span><input name="slug" required className="field" placeholder="agni" /></label>
+        <button className="btn btn-ink min-h-11 w-fit">Add writer</button>
+      </form>
+    </section>
+  );
+}

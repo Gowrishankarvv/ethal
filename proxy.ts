@@ -1,0 +1,66 @@
+import { createServerClient } from "@supabase/ssr";
+import { NextResponse, type NextRequest } from "next/server";
+import { ROOT_DOMAIN, cookieOptions, supabaseReady, type Area } from "./lib/config";
+
+const PROTECTED = ["/account", "/write", "/admin"];
+
+function areaOf(host: string): Area {
+  if (!ROOT_DOMAIN) return "main";
+  if (host === `write.${ROOT_DOMAIN}`) return "write";
+  if (host === `admin.${ROOT_DOMAIN}`) return "admin";
+  return "main";
+}
+
+export async function proxy(request: NextRequest) {
+  const path = request.nextUrl.pathname;
+  const host = (request.headers.get("host") || "").split(":")[0].toLowerCase();
+  const area = areaOf(host);
+
+  // thaal.in/admin → admin.thaal.in/admin, thaal.in/write → write.thaal.in/write
+  if (ROOT_DOMAIN && area === "main" && host.endsWith(ROOT_DOMAIN)) {
+    const target = path.startsWith("/admin") ? "admin" : path.startsWith("/write") ? "write" : null;
+    if (target) return NextResponse.redirect(`https://${target}.${ROOT_DOMAIN}${path}${request.nextUrl.search}`);
+  }
+  // admin.thaal.in/ shows the admin page, write.thaal.in/ shows the writer desk
+  const rewriteTo = area !== "main" && path === "/" ? new URL(`/${area}${request.nextUrl.search}`, request.url) : null;
+  const pass = () => (rewriteTo ? NextResponse.rewrite(rewriteTo, { request }) : NextResponse.next({ request }));
+  const guardedPath = rewriteTo ? `/${area}` : path;
+
+  let response = pass();
+  if (!supabaseReady()) {
+    if (path.startsWith("/api/")) return NextResponse.json({ error: "Database not connected yet" }, { status: 503 });
+    if (PROTECTED.some((p) => guardedPath.startsWith(p))) return NextResponse.redirect(new URL("/setup", request.url));
+    return response;
+  }
+  const supabase = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+    cookieOptions,
+    cookies: {
+      getAll: () => request.cookies.getAll(),
+      setAll: (list) => {
+        list.forEach(({ name, value }) => request.cookies.set(name, value));
+        response = pass();
+        list.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+      },
+    },
+  });
+  const code = request.nextUrl.searchParams.get("code");
+  if (code && path !== "/auth/callback") {
+    const url = request.nextUrl.clone();
+    url.searchParams.delete("code");
+    const next = url.pathname + (url.search || "");
+    url.pathname = "/auth/callback";
+    url.search = `?code=${encodeURIComponent(code)}&next=${encodeURIComponent(next)}`;
+    return NextResponse.redirect(url);
+  }
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user && PROTECTED.some((p) => guardedPath === p || guardedPath.startsWith(p + "/"))) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/login";
+    url.search = `?next=${encodeURIComponent(path)}`;
+    return NextResponse.redirect(url);
+  }
+  return response;
+}
+
+// Server-to-server webhooks (Razorpay, Supabase Send SMS hook) skip the proxy: no cookies, no redirects.
+export const config = { matcher: ["/((?!_next/static|_next/image|favicon|icon|api/payments/webhook|api/auth/sms-hook).*)"] };

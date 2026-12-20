@@ -1,0 +1,11 @@
+export type Writer = {
+  id: string; slug: string; pen_name: string; bio: string;
+  avatar_url: string | null; instagram: string | null; active: boolean;
+  followers_count?: number; monetization_status?: string;
+};
+export type Story = {
+  id: number; slug: string; writer_id: string; title: string; summary: string;
+  genre: string; cover_url: string | null; status: "draft" | "published";
+};
+export type ChapterIndex = { id: number; story_id: number; number: number; title: string; is_premium: boolean; published_at: string | null };
+export type Chapter = ChapterIndex & { body: string; status: "draft" | "published" };

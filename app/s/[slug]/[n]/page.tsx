@@ -1,0 +1,40 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getChapter } from "@/lib/data";
+import { SITE } from "@/lib/config";
+import { membershipPrice } from "@/lib/api";
+
+export default async function ChapterPage({ params }: { params: Promise<{ slug: string; n: string }> }) {
+  const { slug, n } = await params;
+  const [c, price] = await Promise.all([getChapter(slug, Number(n)), membershipPrice()]);
+  if (!c) notFound();
+  const i = c.chapters.findIndex((x) => x.id === c.chapter.id);
+  const prev = c.chapters[i - 1];
+  const next = c.chapters[i + 1];
+  return (
+    <article className="mx-auto min-w-0 max-w-2xl">
+      <p className="text-sm text-mute"><Link href={`/s/${slug}`} className="ml underline">{c.story.title}</Link> · {c.writer.pen_name}</p>
+      <h1 className="mb-6 mt-2 text-2xl sm:text-3xl">{c.chapter.number}. {c.chapter.title}</h1>
+
+      {c.locked ? (
+        <div className="margin ruled bg-sheet py-[2.1rem] pr-4 sm:pr-6">
+          <p className="ml text-xl font-bold">ഈ അധ്യായം അംഗങ്ങൾക്ക് മാത്രം</p>
+          <p className="text-mute">This chapter is for members. ₹{price} a month opens every story on {SITE.name}, and your reading pays the writer.</p>
+          <div className="mt-[2.1rem] flex flex-wrap gap-3">
+            <Link href={`/membership?next=/s/${slug}/${n}`} className="btn btn-red">Join for ₹{price}</Link>
+            {!c.loggedIn && <Link href={`/login?next=/s/${slug}/${n}`} className="btn btn-line">Already a member? Log in</Link>}
+          </div>
+        </div>
+      ) : (
+        <div className="margin ruled reading bg-sheet py-[2.1rem] pr-4 sm:pr-6">
+          {String(c.body ?? "").split(/\n{2,}/).map((p: string, k: number) => <p key={k}>{p}</p>)}
+        </div>
+      )}
+
+      <nav className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
+        {prev ? <Link className="btn btn-line min-w-0 text-left sm:max-w-[48%]" href={`/s/${slug}/${prev.number}`}>← {prev.number}. <span className="ml min-w-0 [overflow-wrap:anywhere]">{prev.title}</span></Link> : <span />}
+        {next ? <Link className="btn btn-ink min-w-0 text-left sm:max-w-[48%]" href={`/s/${slug}/${next.number}`}>{next.number}. <span className="ml min-w-0 [overflow-wrap:anywhere]">{next.title}</span> →</Link> : <span />}
+      </nav>
+    </article>
+  );
+}

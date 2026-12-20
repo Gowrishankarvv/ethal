@@ -1,0 +1,8 @@
+node_modules
+.next
+.env*.local
+
+# all env files except the example
+.env*
+!.env.example
+*.tsbuildinfo
