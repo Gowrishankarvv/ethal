@@ -15,3 +15,14 @@ export async function setFollow(writerId: string, follow: boolean): Promise<{ ok
   revalidatePath("/", "layout");
   return { ok: true };
 }
+
+/** 1-5 stars for a story (needs 0005_reader.sql and NEXT_PUBLIC_RATINGS=1). RLS: own row, confirmed account, not own story. */
+export async function rateStory(storyId: number, stars: number): Promise<{ ok: boolean; error?: string; login?: boolean }> {
+  if (process.env.NEXT_PUBLIC_RATINGS !== "1") return { ok: false, error: "Ratings are not switched on yet." };
+  const { supabase, user } = await getSession();
+  if (!supabase || !user) return { ok: false, login: true };
+  if (!Number.isInteger(storyId) || !Number.isInteger(stars) || stars < 1 || stars > 5) return { ok: false, error: "bad rating" };
+  const { error } = await supabase.from("ratings").upsert({ user_id: user.id, story_id: storyId, stars, updated_at: new Date().toISOString() });
+  if (error) return { ok: false, error: "Could not save your rating." };
+  return { ok: true };
+}

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import { readRecent } from "@/lib/prefs";
 import { Download, Share, X } from "lucide-react";
 
 type BIP = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
@@ -9,7 +10,7 @@ const DISMISS = "thaal:install-dismissed";
 /**
  * Registers the service worker (production only) and offers "install the app":
  * Android/desktop Chrome → the browser's install prompt; iPhone Safari → short "Share → Add to Home Screen" help.
- * Shown once per 30 days after dismiss, never inside the installed app.
+ * Only after the reader has opened a chapter; hidden for 30 days after dismiss; never inside the installed app.
  */
 export default function Pwa() {
   const [bip, setBip] = useState<BIP | null>(null);
@@ -24,7 +25,8 @@ export default function Pwa() {
     const standalone = window.matchMedia("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone;
     let dismissed = false;
     try { dismissed = Date.now() - Number(localStorage.getItem(DISMISS) || 0) < 30 * 86_400_000; } catch {}
-    if (standalone || dismissed) return;
+    // ask only readers who have already read something here, never on the first visit
+    if (standalone || dismissed || readRecent().length === 0) return;
     const onBip = (e: Event) => { e.preventDefault(); setBip(e as BIP); setShow(true); };
     window.addEventListener("beforeinstallprompt", onBip);
     const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent) && !/crios|fxios/i.test(navigator.userAgent);
@@ -44,7 +46,7 @@ export default function Pwa() {
         <p className="ml font-bold">താൾ ഫോണിൽ ആപ്പായി</p>
         {ios
           ? <p className="text-mute">Tap <Share size={14} className="inline align-[-2px]" aria-label="Share" /> then &ldquo;Add to Home Screen&rdquo;.</p>
-          : <p className="text-mute">Install it: opens like an app, no Play Store.</p>}
+          : <p className="text-mute">Opens like an app. No Play Store.</p>}
       </div>
       {!ios && bip && (
         <button className="btn btn-ink min-h-11 px-3 text-sm" onClick={async () => { await bip.prompt(); await bip.userChoice; close(); }}>

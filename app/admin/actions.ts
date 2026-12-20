@@ -1,6 +1,6 @@
 "use server";
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { requireRole, slugify } from "@/lib/guard";
 import { adminClient } from "@/lib/supabase/server";
 
@@ -70,5 +70,6 @@ export async function setStoryFlag(fd: FormData) {
   if (!patch) return;
   await adminClient().from("stories").update(patch).eq("id", id);
   revalidatePath("/admin/content");
+  updateTag("home"); // featured / trending on home change at once
   revalidatePath("/");
 }

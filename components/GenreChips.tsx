@@ -1,0 +1,15 @@
+import Link from "next/link";
+import { GENRES } from "@/lib/genres";
+
+/** Genre chips: horizontal scroll on phones, wrap on desktop. `current` = genre slug, or "" for all. */
+export default function GenreChips({ current = "" }: { current?: string }) {
+  return (
+    <nav aria-label="Genres" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
+      <Link href="/#stories" aria-current={!current ? "page" : undefined} className={`chip ${!current ? "chip-on" : ""}`}><span className="ml">എല്ലാം</span></Link>
+      {GENRES.map((g) => (
+        <Link key={g.slug} href={`/genre/${g.slug}`} aria-current={current === g.slug ? "page" : undefined}
+          className={`chip ${current === g.slug ? "chip-on" : ""}`}><span className="ml">{g.ml}</span></Link>
+      ))}
+    </nav>
+  );
+}

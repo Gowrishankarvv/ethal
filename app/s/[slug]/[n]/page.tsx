@@ -5,6 +5,8 @@ import { SITE } from "@/lib/config";
 import { membershipPrice } from "@/lib/api";
 import ReaderSettings from "@/components/ReaderSettings";
 import ReadingProgress from "@/components/ReadingProgress";
+import RateStory from "@/components/RateStory";
+import { ratingsOn, readingMinutes } from "@/lib/catalog";
 
 export default async function ChapterPage({ params }: { params: Promise<{ slug: string; n: string }> }) {
   const { slug, n } = await params;
@@ -19,7 +21,8 @@ export default async function ChapterPage({ params }: { params: Promise<{ slug: 
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-sm text-mute"><Link href={`/s/${slug}`} className="ml inline-block py-2 underline">{c.story.title}</Link> · <span className="ml">{c.writer.pen_name}</span></p>
-          <h1 className="mb-6 mt-1 text-2xl sm:text-3xl">{c.chapter.number}. {c.chapter.title}</h1>
+          <h1 className="mt-1 text-2xl sm:text-3xl">{c.chapter.number}. {c.chapter.title}</h1>
+          <p className="mb-6 mt-1 text-sm text-mute">{c.locked ? <span className="ml">അംഗങ്ങൾക്ക്</span> : <>{readingMinutes(String(c.body ?? ""))} min <span className="ml">വായന</span></>}</p>
         </div>
         {!c.locked && <ReaderSettings />}
       </div>
@@ -39,7 +42,14 @@ export default async function ChapterPage({ params }: { params: Promise<{ slug: 
         </div>
       )}
 
-      <nav className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
+      {!c.locked && !next && ratingsOn() && <RateStory storyId={c.story.id} loggedIn={c.loggedIn} />}
+      {!c.locked && next && (
+        <Link href={`/s/${slug}/${next.number}`} className="btn btn-ink mt-8 flex min-h-14 w-full flex-col gap-0 py-3 text-center">
+          <span className="ml text-lg">അടുത്ത ഭാഗം →</span>
+          <span className="ml text-sm font-normal opacity-85">{next.number}. {next.title}</span>
+        </Link>
+      )}
+      <nav className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
         {prev ? <Link className="btn btn-line min-w-0 text-left sm:max-w-[48%]" href={`/s/${slug}/${prev.number}`}>← {prev.number}. <span className="ml min-w-0 [overflow-wrap:anywhere]">{prev.title}</span></Link> : <span />}
         {next ? <Link className="btn btn-ink min-w-0 text-left sm:max-w-[48%]" href={`/s/${slug}/${next.number}`}>{next.number}. <span className="ml min-w-0 [overflow-wrap:anywhere]">{next.title}</span> →</Link> : <span />}
       </nav>

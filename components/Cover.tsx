@@ -11,8 +11,14 @@ const LAYOUT: Record<string, Layout> = {
  * and writer written on it (both wrap, never cut mid-word). Text is real text, so the link reads it out.
  */
 export default function Cover({ title, writer, genre, url, size = "md" }: {
-  title: string; writer?: string | null; genre?: string | null; url?: string | null; size?: "sm" | "md" | "lg";
+  title: string; writer?: string | null; genre?: string | null; url?: string | null; size?: "xs" | "sm" | "md" | "lg";
 }) {
+  // thumbnails next to a written title: pattern only, no text squeezed into 56px
+  if (size === "xs" && !url) {
+    const g0 = genreOf(genre);
+    return <span aria-hidden className="block aspect-[3/4] w-full rounded-[3px_6px_6px_3px] shadow-[0_1px_2px_rgba(30,43,74,.25)]"
+      style={{ background: `linear-gradient(90deg, rgba(0,0,0,.2) 0 8%, transparent 8%), linear-gradient(transparent 30%, rgba(255,255,255,.85) 30% 52%, transparent 52%) 50% 0 / 70% 100% no-repeat, ${g0?.tint ?? "#3d5a8a"}` }} />;
+  }
   const radius = "rounded-[4px_8px_8px_4px]";
   const shadow = "shadow-[0_1px_2px_rgba(30,43,74,.25),0_4px_12px_-6px_rgba(30,43,74,.3)]";
   if (url) {

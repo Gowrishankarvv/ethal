@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { SITE } from "@/lib/config";
-import { featuredStories, storiesPage, writersPage, type Tab } from "@/lib/catalog";
-import { GENRES, genreOf } from "@/lib/genres";
+import { featuredStories, recentlyUpdated, storiesPage, trending, writersPage, type Tab } from "@/lib/catalog";
+import { genreOf } from "@/lib/genres";
+import GenreChips from "@/components/GenreChips";
+import Trending from "@/components/Trending";
+import RecentStrip from "@/components/RecentStrip";
 import { membershipPrice } from "@/lib/api";
 import Heading from "@/components/Heading";
 import { StoryGrid } from "@/components/StoryCard";
@@ -19,11 +22,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
   const tab: Tab = sp.tab === "popular" ? "popular" : "new";
   const genre = genreOf(sp.genre)?.slug;
   const page = Math.max(1, Number(sp.page) || 1);
-  const [list, featured, writers, price] = await Promise.all([
+  const top = page === 1 && !genre;
+  const [list, featured, writers, price, hot, fresh] = await Promise.all([
     storiesPage({ tab, genre, page }),
     page === 1 && !genre ? featuredStories(6) : Promise.resolve([]),
     page === 1 ? writersPage({ perPage: 12 }) : Promise.resolve(null),
     membershipPrice(),
+    top ? trending(10) : Promise.resolve([]),
+    top ? recentlyUpdated(12) : Promise.resolve([]),
   ]);
   const href = (p: Partial<SP>) => {
     const q = new URLSearchParams();
@@ -61,6 +67,20 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
         </section>
       )}
 
+      {hot.length > 0 && (
+        <section className="mt-10">
+          <Heading ml="ട്രെൻഡിങ്" en="Trending this month" />
+          <div className="mt-2"><Trending stories={hot} /></div>
+        </section>
+      )}
+
+      {fresh.length > 0 && (
+        <section className="mt-10">
+          <Heading ml="പുതിയ ഭാഗങ്ങൾ" en="New chapters" />
+          <div className="mt-4"><RecentStrip items={fresh} /></div>
+        </section>
+      )}
+
       <section id="stories" className="mt-10 scroll-mt-4">
         <Heading ml="കഥകൾ" en={`Stories · ${list.total}`}>
           <div className="w-full sm:w-72"><SearchBox /></div>
@@ -73,14 +93,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
             </Link>
           ))}
         </div>
-        <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
-          <Link href={href({ genre: "", page: "1" })} aria-current={!genre ? "page" : undefined}
-            className={`chip ${!genre ? "chip-on" : ""}`}><span className="ml">എല്ലാം</span></Link>
-          {GENRES.map((g) => (
-            <Link key={g.slug} href={href({ genre: g.slug, page: "1" })} aria-current={genre === g.slug ? "page" : undefined}
-              className={`chip ${genre === g.slug ? "chip-on" : ""}`}><span className="ml">{g.ml}</span></Link>
-          ))}
-        </div>
+        <div className="mt-3"><GenreChips current={genre ?? ""} /></div>
         <div className="mt-4"><StoryGrid stories={list.stories} /></div>
         <Pager page={list.page} pages={list.pages} href={(n) => href({ page: String(n) })} />
       </section>
