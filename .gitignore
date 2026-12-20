@@ -6,3 +6,6 @@ node_modules
 .env*
 !.env.example
 *.tsbuildinfo
+
+# QA screenshots (local only)
+qa-screens/

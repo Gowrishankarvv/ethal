@@ -21,7 +21,7 @@ Each step: build → `npx tsc --noEmit` + `npm run build` → test at localhost:
       Recent payments list. /write for an admin without a writer profile lists every writer's stories.
       Verified as admin: revenue ₹147, writers' share ₹102.90 = ₹38.58 + ₹28.94 + ₹19.29 + ₹12.86 + ₹3.21.
       Remove with `npx tsx --env-file=.env.local scripts/clear-demo.ts` (lists, then asks "yes"; `--dry-run` lists only).
-- [ ] Test ₹49 payment (test mode) unlocks premium chapter
+- [x] Test ₹49 payment (test mode): owner paid, shows as a real (non-demo) ₹49 paid order on /admin (seen 2026-12-21)
 - [ ] /admin shows revenue and Agni's share (70% = ₹34.30)
 
 ## WhatsApp OTP login (owner OK 2026-12-21; built behind NEXT_PUBLIC_PHONE_LOGIN=0)
@@ -44,22 +44,29 @@ Each step: build → `npx tsc --noEmit` + `npm run build` → test at localhost:
       even without stress). After: 0 on /, /writers, /membership, /login, story, 2 chapters (56 combos); logged in (temp admin session,
       signed out after): /admin, /account, /write/1 ok; /write admin list overflowed (shrink-0 status) → fixed, re-checked 0
 ### 2. UI review fixes  (overlaps blocker "3 panels")
-- [ ] Reader: hero, summary ≥16px, writers strip, 404/error, mobile header + bottom bar, story page (cover, writer card, follow, book card later)
-- [ ] Writer desk: own desk only, stats cards, cover cards, avatar/followers/Monetized badge
-- [ ] Admin: side nav (Overview, Content, Writers, Applications, Reports, Orders, Payouts, Settings), /admin/content, view as writer
-- [ ] Malayalam-first headings everywhere
+- [x] Reader: hero, summary 17px, writers strip, 404/error, mobile header + bottom bar, story page (cover, writer card, follow) (book card: Section 7)
+- [x] Writer desk: own desk only, stats cards, monetization progress, cover cards (status, chapters, reads), avatar/followers/Monetized badge
+- [x] Admin: side nav (Overview, Content, Writers, Applications, Reports, Orders, Payouts, Settings), /admin/content, view as writer
+      ("reported" filter waits for a reports table, Stage 4)
+- [x] Malayalam-first headings (Heading component) on reader + writer pages; admin stays English (owner tool)
+- [x] Scale test data seeded (700 writers / 1,200 stories). Prod timings from this Mac (300 ms per Supabase round trip):
+      story 0.6 s, writers 0.6 s, genre 0.6 s, search 0.9 s, home 0.6 s warm (cached), admin/content 1.2 s (query itself ~300 ms).
+      On Vercel bom1 next to Supabase these drop a lot. Clear with clear-demo.ts after owner confirm
 - [x] Schema `0003_core.sql` applied by owner (2026-12-21): follows (+count trigger), featured_at, monetization_status,
       trgm search + scale indexes, admin_content(), story_month_reads(). Tested with real sessions: writer cannot change
       active/slug/featured (blocked), can edit bio; follow 0→1, double/foreign follow rejected, unfollow →0
 ### 3. Pratilipi-style home
-- [ ] Trending top-10, "പുതിയ ഭാഗങ്ങൾ", genre chips + /genre/[slug], cover grid, ratings, reading time, search (ML + Manglish), load more
+- [x] Trending top-10, "പുതിയ ഭാഗങ്ങൾ", genre chips + /genre/[slug], cover grid, reading time, pages (More)
+- [ ] Ratings: built behind NEXT_PUBLIC_RATINGS, needs owner to run 0005_reader.sql
+- [~] Search: Malayalam title/writer, English web address, genre names. Real Manglish ("mazha" → മഴ) needs transliteration: later
 ### 4. Reader settings
-- [ ] "Aa": size 5 steps, Paper/Sepia/Night, spacing, font; localStorage + profile; prefers-color-scheme; progress bar; continue reading
+- [x] "Aa": size 5 steps, Auto/Paper/Sepia/Night, spacing, font; localStorage; prefers-color-scheme; progress bar; continue reading
+- [ ] Save settings in profile: needs 0005_reader.sql (written, not run)
 ### 5. Premium features
 - [ ] premium_features flags; early access (members first N days); member themes/fonts; membership free vs premium table
 ### 6. PWA + mobile QA
-- [ ] manifest, icons, service worker (no premium text cache), install prompt + iOS help, safe areas, 44px targets
-- [ ] docs/MOBILE_QA.md (uses scripts/mobile-check.mjs)
+- [x] manifest, icons, service worker (no premium text cache, tested offline), install prompt + iOS help, safe areas, 44px targets
+- [x] docs/MOBILE_QA.md (uses scripts/mobile-check.mjs)
 ### 7. Book marketplace (writer ships, platform fee): schema `0004_store.sql` (owner OK to renumber)
 - [ ] listings + admin approval, orders, writer fulfilment, held earnings, fees, refunds, stock, buyer pages, tax fields only
 
@@ -71,7 +78,7 @@ Each step: build → `npx tsc --noEmit` + `npm run build` → test at localhost:
 - [x] Phone sign-ups display_name fixed in 0003 (nullif → 'Reader')
 - [ ] Stage 1 real ₹49 test payment end to end (reader account) + webhook test on Vercel
 - [x] Writers cannot re-activate themselves / edit locked fields (0003 guard trigger, tested)
-- [ ] 3 panels: Reader site / Writer Studio / Admin Console with their own layouts (owner OK 2026-12-21;
+- [~] 3 panels: Reader site / Writer Studio / Admin Console with their own layouts (owner OK 2026-12-21;
       subdomain routing already in proxy.ts)
 - [ ] Legal pages: Terms, Privacy, Refund & Cancellation, Contact (Razorpay live activation)
 - [ ] Resend SMTP for login mails + `{{ .Token }}` in templates
@@ -82,7 +89,7 @@ Each step: build → `npx tsc --noEmit` + `npm run build` → test at localhost:
 - [ ] Demo data cleared (`scripts/clear-demo.ts`)
 
 ## Stage 2: Writer access
-- [ ] Migration 0003: stop writers re-activating themselves / changing locked fields after admin hides them
+- [x] Migration 0003: stop writers re-activating themselves / changing locked fields after admin hides them
 - [ ] Admin invites writer by email (invite link, no need to log in first); store `invited_by`
 - [ ] Writer onboarding: pen name, photo upload (`covers` bucket), bio
 - [ ] Writer agreement accept with timestamp
@@ -91,11 +98,11 @@ Each step: build → `npx tsc --noEmit` + `npm run build` → test at localhost:
 - [ ] Rich-text-light editor: paragraphs, italics, scene breaks
 - [ ] Autosave drafts
 - [ ] Chapter scheduling (publish at a date/time)
-- [ ] Writer stats: reads per story/chapter, followers
+- [~] Writer stats: reads per story this month + followers on the desk (per chapter: later)
 
 ## Stage 2b: Followers + Monetization program
-- [ ] follows table + follow button + follower counts (writer page, story page, writer desk)
-- [ ] eligibility settings + progress bars on writer desk
+- [x] follows table + follow button + follower counts (writer page, story page, writer desk), click-tested
+- [~] progress bars on writer desk (defaults 100/5/30 from settings keys; editing them on /admin: later)
 - [ ] "Apply for monetization" form (legal name, PAN, UPI/bank, terms)
 - [ ] admin review page (masked PAN/bank, stats, duplicate PAN/bank, follower quality) + approve/reject/ask changes + mails
 - [ ] only monetized writers can make chapters premium; pause monetization
@@ -118,14 +125,14 @@ Each step: build → `npx tsc --noEmit` + `npm run build` → test at localhost:
 - [ ] Phase B (only after owner confirms RazorpayX activated): RazorpayX Payouts API, admin approval before every transfer
 
 ## Stage 4: Reader growth
-- [ ] Reading progress + "continue reading"
+- [x] Reading progress + "continue reading" (this device)
 - [ ] Bookmarks
-- [ ] Follow writers
+- [x] Follow writers
 - [ ] Likes / comments (moderated)
-- [ ] Search, genres
+- [x] Search, genres
 - [ ] Reader referral: friend's first payment → both get +7 free days (no cash; no self-referral; max 12/year)
 - [ ] Instagram share cards (OG image per chapter quote), WhatsApp share
-- [ ] PWA install
+- [x] PWA install
 - [ ] Malayalam / English UI toggle
 
 ## Stage 5: Business & legal
