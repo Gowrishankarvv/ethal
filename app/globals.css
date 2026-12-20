@@ -12,6 +12,8 @@
   --color-margin-dark: #b2362d;
   --color-wash: #eef2f8;
   --color-ok: #2f7a5a;
+  --color-on-ink: #ffffff;
+  --color-ink-hover: #2c3c63;
   --font-sans: "Hanken Grotesk", "Manjari", system-ui, sans-serif;
   --font-display: "Source Serif 4 Variable", "Noto Serif Malayalam", Georgia, serif;
   --font-ml: "Manjari", "Hanken Grotesk", system-ui, sans-serif;
@@ -51,8 +53,8 @@ h1, h2, h3 { font-family: var(--font-ml); font-weight: 700; line-height: 1.3; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border-radius: 6px; padding: .7rem 1.2rem; font-weight: 700; transition: background .15s; }
 .btn-red { background: var(--color-margin); color: #fff; }
 .btn-red:hover { background: var(--color-margin-dark); }
-.btn-ink { background: var(--color-ink); color: #fff; }
-.btn-ink:hover { background: #2c3c63; }
+.btn-ink { background: var(--color-ink); color: var(--color-on-ink); }
+.btn-ink:hover { background: var(--color-ink-hover); }
 .btn-line { box-shadow: inset 0 0 0 1.5px var(--color-rule); background: var(--color-sheet); }
 .btn-line:hover { box-shadow: inset 0 0 0 1.5px var(--color-ink); }
 .btn:disabled { opacity: .45; pointer-events: none; }
@@ -69,5 +71,42 @@ label > span.lbl { display: block; margin-bottom: .35rem; font-size: .9rem; font
 .chip { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1rem; border-radius: 999px; white-space: nowrap;
   background: var(--color-sheet); box-shadow: inset 0 0 0 1.5px var(--color-rule); color: var(--color-ink); font-size: .98rem; }
 .chip:hover { box-shadow: inset 0 0 0 1.5px var(--color-ink); }
-.chip-on { background: var(--color-ink); color: #fff; box-shadow: none; }
+.chip-on { background: var(--color-ink); color: var(--color-on-ink); box-shadow: none; }
 }
+
+/* ---------- Reader settings (Section 4). Set on <html> by the inline script in app/layout.tsx ----------
+   data-theme: paper (default) | sepia | night ; "auto" follows the phone (prefers-color-scheme). */
+html[data-theme="sepia"] {
+  --color-paper: #f4ecd8; --color-sheet: #fbf4e3; --color-ink: #3b2f22; --color-mute: #6f6150;
+  --color-rule: #e2d3b3; --color-wash: #efe4cc; --color-on-ink: #fbf4e3; --color-ink-hover: #54442f;
+}
+html[data-theme="night"] {
+  color-scheme: dark;
+  --color-paper: #12161d; --color-sheet: #181d26; --color-ink: #e3e7ef; --color-mute: #a0a9bb;
+  --color-rule: #283141; --color-margin: #e0675e; --color-margin-dark: #bb463e; --color-wash: #202734;
+  --color-ok: #64b892; --color-on-ink: #12161d; --color-ink-hover: #c9d0dc;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-theme="auto"] {
+    color-scheme: dark;
+    --color-paper: #12161d; --color-sheet: #181d26; --color-ink: #e3e7ef; --color-mute: #a0a9bb;
+    --color-rule: #283141; --color-margin: #e0675e; --color-margin-dark: #bb463e; --color-wash: #202734;
+    --color-ok: #64b892; --color-on-ink: #12161d; --color-ink-hover: #c9d0dc;
+  }
+}
+/* text size: 5 steps, line height (= ruled line gap) grows with it */
+.reading { --read-size: 1.18rem; font-size: var(--read-size); }
+html[data-size="0"] .reading { --read-size: 1rem; --lh: 1.8rem; }
+html[data-size="1"] .reading { --read-size: 1.08rem; --lh: 1.95rem; }
+html[data-size="3"] .reading { --read-size: 1.32rem; --lh: 2.35rem; }
+html[data-size="4"] .reading { --read-size: 1.5rem; --lh: 2.65rem; }
+html[data-spacing="wide"] .reading { --lh: calc(2.1rem * 1.2); }
+html[data-spacing="wide"][data-size="0"] .reading { --lh: 2.15rem; }
+html[data-spacing="wide"][data-size="1"] .reading { --lh: 2.35rem; }
+html[data-spacing="wide"][data-size="3"] .reading { --lh: 2.8rem; }
+html[data-spacing="wide"][data-size="4"] .reading { --lh: 3.15rem; }
+html[data-font="manjari"] .reading { font-family: var(--font-ml); }
+@media (prefers-reduced-motion: no-preference) { .progress-bar { transition: transform .1s linear; } }
+/* night: white on the lighter red is under 4.5:1, use the darker red for filled buttons */
+html[data-theme="night"] .btn-red { background: var(--color-margin-dark); }
+@media (prefers-color-scheme: dark) { html[data-theme="auto"] .btn-red { background: var(--color-margin-dark); } }

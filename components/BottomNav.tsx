@@ -6,6 +6,8 @@ import { BookOpen, Feather, Search, UserRound, Users } from "lucide-react";
 /** Phone-only tab bar. 44px+ targets, safe-area aware, hidden on reading pages' print and on desktop. */
 export default function BottomNav({ loggedIn, writer, writeHref }: { loggedIn: boolean; writer: boolean; writeHref: string }) {
   const path = usePathname();
+  // the reading page stays clean (CLAUDE.md: never clutter it); chapter nav is at the end of the text
+  if (/^\/s\/[^/]+\/\d+/.test(path)) return null;
   const tabs = [
     { href: "/", ml: "കഥകൾ", icon: BookOpen, on: path === "/" || path.startsWith("/s/") || path.startsWith("/genre") },
     { href: "/writers", ml: "എഴുത്തുകാർ", icon: Users, on: path.startsWith("/writers") || path.startsWith("/w/") },

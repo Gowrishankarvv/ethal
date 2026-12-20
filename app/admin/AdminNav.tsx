@@ -25,7 +25,7 @@ export default function AdminNav() {
           return (
             <li key={href} className="shrink-0">
               <Link href={href} aria-current={on ? "page" : undefined}
-                className={`flex min-h-11 items-center gap-2 whitespace-nowrap rounded-md px-3 text-[15px] ${on ? "bg-ink font-bold text-white" : "text-mute hover:bg-wash hover:text-ink"}`}>
+                className={`flex min-h-11 items-center gap-2 whitespace-nowrap rounded-md px-3 text-[15px] ${on ? "bg-ink font-bold text-on-ink" : "text-mute hover:bg-wash hover:text-ink"}`}>
                 <Icon size={18} aria-hidden /> {label}
               </Link>
             </li>

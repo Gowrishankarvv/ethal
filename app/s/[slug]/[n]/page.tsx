@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { getChapter } from "@/lib/data";
 import { SITE } from "@/lib/config";
 import { membershipPrice } from "@/lib/api";
+import ReaderSettings from "@/components/ReaderSettings";
+import ReadingProgress from "@/components/ReadingProgress";
 
 export default async function ChapterPage({ params }: { params: Promise<{ slug: string; n: string }> }) {
   const { slug, n } = await params;
@@ -13,8 +15,14 @@ export default async function ChapterPage({ params }: { params: Promise<{ slug: 
   const next = c.chapters[i + 1];
   return (
     <article className="mx-auto min-w-0 max-w-2xl">
-      <p className="text-sm text-mute"><Link href={`/s/${slug}`} className="ml underline">{c.story.title}</Link> · {c.writer.pen_name}</p>
-      <h1 className="mb-6 mt-2 text-2xl sm:text-3xl">{c.chapter.number}. {c.chapter.title}</h1>
+      {!c.locked && <ReadingProgress targetId="chapter-text" recent={{ slug, n: c.chapter.number, title: c.chapter.title, story: c.story.title, writer: c.writer.pen_name }} />}
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-sm text-mute"><Link href={`/s/${slug}`} className="ml inline-block py-2 underline">{c.story.title}</Link> · <span className="ml">{c.writer.pen_name}</span></p>
+          <h1 className="mb-6 mt-1 text-2xl sm:text-3xl">{c.chapter.number}. {c.chapter.title}</h1>
+        </div>
+        {!c.locked && <ReaderSettings />}
+      </div>
 
       {c.locked ? (
         <div className="margin ruled bg-sheet py-[2.1rem] pr-4 sm:pr-6">
@@ -26,7 +34,7 @@ export default async function ChapterPage({ params }: { params: Promise<{ slug: 
           </div>
         </div>
       ) : (
-        <div className="margin ruled reading bg-sheet py-[2.1rem] pr-4 sm:pr-6">
+        <div id="chapter-text" className="margin ruled reading bg-sheet py-[2.1rem] pr-4 sm:pr-6">
           {String(c.body ?? "").split(/\n{2,}/).map((p: string, k: number) => <p key={k}>{p}</p>)}
         </div>
       )}

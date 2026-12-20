@@ -9,6 +9,7 @@ import SampleNote from "@/components/SampleNote";
 import Cover from "@/components/Cover";
 import Heading from "@/components/Heading";
 import FollowButton from "@/components/FollowButton";
+import ContinueReading from "@/components/ContinueReading";
 import { Avatar, MonetizedBadge } from "@/components/WriterCard";
 
 export default async function StoryPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -28,6 +29,7 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
           <h1 className="ml mt-1 text-3xl sm:text-4xl">{s.story.title}</h1>
           <p className="ml mt-4 text-[1.0625rem] leading-relaxed text-ink/85">{s.story.summary}</p>
           {first && <Link href={`/s/${slug}/${first.number}`} className="btn btn-ink mt-6 min-h-11"><span className="ml">വായിച്ചു തുടങ്ങാം</span> <span className="text-sm font-normal opacity-80">Read chapter 1</span></Link>}
+          <div><ContinueReading slug={slug} /></div>
         </div>
       </div>
 

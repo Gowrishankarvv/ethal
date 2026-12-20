@@ -40,7 +40,7 @@ export default function Cover({ title, writer, genre, url, size = "md" }: {
     // a written page: ruled lines, red margin, title in ink
     return (
       <span className={`${box} justify-between bg-sheet py-[12%] pl-[22%] pr-[8%] text-ink`}
-        style={{ backgroundImage: `linear-gradient(90deg, transparent calc(16% - 1px), #d1453b calc(16% - 1px) calc(16% + 1px), transparent calc(16% + 1px)), linear-gradient(to bottom, transparent calc(1.35em - 1px), #cfdaea calc(1.35em - 1px))`, backgroundSize: "100% 100%, 100% 1.35em" }}>
+        style={{ backgroundImage: `linear-gradient(90deg, transparent calc(16% - 1px), var(--color-margin) calc(16% - 1px) calc(16% + 1px), transparent calc(16% + 1px)), linear-gradient(to bottom, transparent calc(1.35em - 1px), var(--color-rule) calc(1.35em - 1px))`, backgroundSize: "100% 100%, 100% 1.35em" }}>
         <Title />
         <span className="block border-t-2 pt-1" style={{ borderColor: tint }}><Writer className="text-mute" /></span>
       </span>

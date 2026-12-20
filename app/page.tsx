@@ -10,6 +10,7 @@ import WriterCard from "@/components/WriterCard";
 import SearchBox from "@/components/SearchBox";
 import Pager from "@/components/Pager";
 import SampleNote from "@/components/SampleNote";
+import ContinueReading from "@/components/ContinueReading";
 
 type SP = { tab?: string; genre?: string; page?: string };
 
@@ -50,6 +51,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
           </div>
         </section>
       )}
+
+      {page === 1 && !genre && <ContinueReading />}
 
       {featured.length > 0 && (
         <section className="mt-10">
