@@ -1,0 +1,57 @@
+"use client";
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { Download, Share, X } from "lucide-react";
+
+type BIP = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
+const DISMISS = "thaal:install-dismissed";
+
+/**
+ * Registers the service worker (production only) and offers "install the app":
+ * Android/desktop Chrome → the browser's install prompt; iPhone Safari → short "Share → Add to Home Screen" help.
+ * Shown once per 30 days after dismiss, never inside the installed app.
+ */
+export default function Pwa() {
+  const [bip, setBip] = useState<BIP | null>(null);
+  const [ios, setIos] = useState(false);
+  const [show, setShow] = useState(false);
+  const path = usePathname();
+
+  useEffect(() => {
+    if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+    const standalone = window.matchMedia("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone;
+    let dismissed = false;
+    try { dismissed = Date.now() - Number(localStorage.getItem(DISMISS) || 0) < 30 * 86_400_000; } catch {}
+    if (standalone || dismissed) return;
+    const onBip = (e: Event) => { e.preventDefault(); setBip(e as BIP); setShow(true); };
+    window.addEventListener("beforeinstallprompt", onBip);
+    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent) && !/crios|fxios/i.test(navigator.userAgent);
+    if (isIos) { setIos(true); setShow(true); }
+    return () => window.removeEventListener("beforeinstallprompt", onBip);
+  }, []);
+
+  const close = () => { setShow(false); try { localStorage.setItem(DISMISS, String(Date.now())); } catch {} };
+  // not over the reading page, the login flow or the admin/writer tools
+  if (!show || /^\/(s\/[^/]+\/\d+|login|admin|write|membership)/.test(path)) return null;
+  return (
+    <div role="region" aria-label="Install the app"
+      className="fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-md items-center gap-3 rounded-lg bg-sheet p-3 shadow-lg ring-1 ring-rule sm:bottom-4">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/icons/icon-192.png" alt="" width={40} height={40} className="rounded-lg" />
+      <div className="min-w-0 flex-1 text-sm">
+        <p className="ml font-bold">താൾ ഫോണിൽ ആപ്പായി</p>
+        {ios
+          ? <p className="text-mute">Tap <Share size={14} className="inline align-[-2px]" aria-label="Share" /> then &ldquo;Add to Home Screen&rdquo;.</p>
+          : <p className="text-mute">Install it: opens like an app, no Play Store.</p>}
+      </div>
+      {!ios && bip && (
+        <button className="btn btn-ink min-h-11 px-3 text-sm" onClick={async () => { await bip.prompt(); await bip.userChoice; close(); }}>
+          <Download size={16} aria-hidden /> Install
+        </button>
+      )}
+      <button onClick={close} className="inline-flex min-h-11 min-w-11 items-center justify-center text-mute" aria-label="Not now"><X size={18} /></button>
+    </div>
+  );
+}

@@ -63,4 +63,4 @@ export async function proxy(request: NextRequest) {
 }
 
 // Server-to-server webhooks (Razorpay, Supabase Send SMS hook) skip the proxy: no cookies, no redirects.
-export const config = { matcher: ["/((?!_next/static|_next/image|favicon|icon|api/payments/webhook|api/auth/sms-hook).*)"] };
+export const config = { matcher: ["/((?!_next/static|_next/image|favicon|icon|icons/|manifest.webmanifest|sw.js|offline|api/payments/webhook|api/auth/sms-hook).*)"] };

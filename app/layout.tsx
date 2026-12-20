@@ -11,10 +11,13 @@ import "./globals.css";
 import { SITE } from "@/lib/config";
 import Header from "@/components/Header";
 import { PREFS_SCRIPT } from "@/lib/prefs";
+import Pwa from "@/components/Pwa";
 
 export const metadata: Metadata = {
   title: `${SITE.name}: ${SITE.taglineEn}`,
   description: "Read new Malayalam novels and stories from independent writers. First chapters free, one small monthly membership opens everything.",
+  appleWebApp: { capable: true, title: SITE.nameMl, statusBarStyle: "default" },
+  icons: { apple: "/icons/apple-touch-icon.png" },
 };
 export const viewport: Viewport = {
   themeColor: [{ media: "(prefers-color-scheme: light)", color: "#fbfbf8" }, { media: "(prefers-color-scheme: dark)", color: "#12161d" }],
@@ -35,6 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <p className="ml">{SITE.nameMl} · {SITE.taglineEn}</p>
           <p className="mt-1"><a className="underline" href="/write">For writers</a></p>
         </footer>
+        <Pwa />
       </body>
     </html>
   );
