@@ -100,12 +100,13 @@ export type Banner = {
 /** Live slider banners (0011 home_banners: active, inside their start/end window), in admin order. */
 export const liveBanners = unstable_cache(async () => {
   if (!supabaseReady()) return [];
-  const now = new Date().toISOString();
   const { data } = await adminClient().from("home_banners")
-    .select("id, kind, title, subtitle, title_en, subtitle_en, button_label, button_en, link, image_url, story_id, effect, sort")
-    .eq("active", true).or(`starts_at.is.null,starts_at.lte.${now}`).or(`ends_at.is.null,ends_at.gt.${now}`)
-    .order("sort").order("id").limit(8);
-  const list = (data ?? []) as Banner[];
+    .select("id, kind, title, subtitle, title_en, subtitle_en, button_label, button_en, link, image_url, story_id, effect, sort, starts_at, ends_at")
+    .eq("active", true).order("sort").order("id").limit(50);
+  // inside the start/end window (cached for 60 s, so a banner can start or end up to a minute late)
+  const now = Date.now();
+  const list = ((data ?? []) as (Banner & { starts_at: string | null; ends_at: string | null })[])
+    .filter((b) => (!b.starts_at || Date.parse(b.starts_at) <= now) && (!b.ends_at || Date.parse(b.ends_at) > now)).slice(0, 8);
   const ids = list.map((b) => b.story_id).filter((x): x is number => !!x);
   const stories = ids.length ? await attachWriters(((await adminClient().from("stories").select(STORY_COLS).eq("status", "published").in("id", ids)).data ?? []) as Story[]) : [];
   return list.map((b) => ({ ...b, story: stories.find((x) => x.id === b.story_id) ?? null }));

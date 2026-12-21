@@ -115,3 +115,33 @@ export async function setWriterEarlyAccess(fd: FormData) {
   await adminClient().from("writers").update({ early_access_enabled: fd.get("on") === "1" }).eq("id", id);
   revalidatePath("/admin/writers");
 }
+
+const SCENE_KEYS = ["kayal", "rain", "vilakku", "bus", "train", "letter", "moon", "hills"];
+const GENRE_KEYS = ["Novel", "Short story", "Thriller", "Romance", "Horror", "Poems", "Kids"];
+
+/** Home page settings (0011): mood cards and the writer spotlight, stored as JSON in settings. */
+export async function saveHomeSettings(fd: FormData) {
+  await requireRole(["admin"]);
+  const t = (k: string, max: number) => String(fd.get(k) ?? "").trim().slice(0, max);
+  const moods = [];
+  for (let i = 0; i < 8; i++) {
+    const ml = t(`m${i}_ml`, 40);
+    if (!ml) continue;
+    const genre = t(`m${i}_genre`, 40), href = t(`m${i}_href`, 200), scene = t(`m${i}_scene`, 20);
+    if (href && !(/^\/[^/\\]/.test(href))) redirect(`/admin/settings?error=${encodeURIComponent(`Mood ${i + 1}: link must start with / (a page on Ithal).`)}`);
+    if (!href && !GENRE_KEYS.includes(genre)) redirect(`/admin/settings?error=${encodeURIComponent(`Mood ${i + 1}: pick a genre or give a link.`)}`);
+    moods.push({ ml, en: t(`m${i}_en`, 40) || ml, sub_ml: t(`m${i}_sub_ml`, 60), sub_en: t(`m${i}_sub_en`, 60),
+      ...(href ? { href } : { genre }), ...(SCENE_KEYS.includes(scene) ? { scene } : {}) });
+  }
+  const writer = t("spot_writer", 40);
+  if (writer && !UUID.test(writer)) redirect(`/admin/settings?error=${encodeURIComponent("Pick a writer from the list.")}`);
+  const spotlight = writer ? { writer_id: writer, note_ml: t("spot_note_ml", 240), note_en: t("spot_note_en", 240) } : {};
+  const { error } = await adminClient().from("settings").upsert([
+    { key: "home_moods", value: JSON.stringify(moods) },
+    { key: "home_spotlight", value: JSON.stringify(spotlight) },
+  ]);
+  if (error) redirect(`/admin/settings?error=${encodeURIComponent(error.message)}`);
+  updateTag("home");
+  revalidatePath("/");
+  redirect("/admin/settings?ok=home");
+}
