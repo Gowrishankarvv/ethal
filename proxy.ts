@@ -53,9 +53,11 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user && PROTECTED.some((p) => guardedPath === p || guardedPath.startsWith(p + "/"))) {
+  const isAdminLogin = guardedPath === "/admin/login";
+  if (!user && !isAdminLogin && PROTECTED.some((p) => guardedPath === p || guardedPath.startsWith(p + "/"))) {
     const url = request.nextUrl.clone();
-    url.pathname = "/login";
+    // the admin console has its own login (password + 2FA); everything else uses the reader login
+    url.pathname = guardedPath.startsWith("/admin") ? "/admin/login" : "/login";
     url.search = `?next=${encodeURIComponent(path)}`;
     return NextResponse.redirect(url);
   }

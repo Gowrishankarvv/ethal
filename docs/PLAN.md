@@ -83,7 +83,7 @@ Each step: build → `npx tsc --noEmit` + `npm run build` → test at localhost:
 - [ ] Legal pages: Terms, Privacy, Refund & Cancellation, Contact (Razorpay live activation)
 - [ ] Resend SMTP for login mails + `{{ .Token }}` in templates
 - [ ] WhatsApp OTP live (0002 migration + Meta setup + hook on the public URL)
-- [ ] Admin 2-step login (MFA)
+- [~] Admin 2-step login (MFA): /admin/login password + TOTP, aal2 in app + is_admin() (0007), lockout + log. Code done 21 Dec; owner runs 0007 + set-admin-password + enrolls
 - [ ] Error monitoring + uptime monitor
 - [ ] Vercel Pro + spend limit, then Razorpay live keys + live webhook
 - [ ] Demo data cleared (`scripts/clear-demo.ts`)
