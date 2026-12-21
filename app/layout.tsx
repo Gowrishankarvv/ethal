@@ -14,6 +14,8 @@ import { SITE } from "@/lib/config";
 import Header from "@/components/Header";
 import { PREFS_SCRIPT } from "@/lib/prefs";
 import Pwa from "@/components/Pwa";
+import { getLang } from "@/lib/i18n/server";
+import { LangProvider, L } from "@/lib/i18n/client";
 
 export const metadata: Metadata = {
   title: `${SITE.name}: ${SITE.taglineEn}`,
@@ -26,21 +28,24 @@ export const viewport: Viewport = {
   width: "device-width", initialScale: 1, viewportFit: "cover",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const lang = await getLang();
   return (
-    <html lang="ml" data-theme="auto" suppressHydrationWarning>
+    <html lang={lang} data-theme="auto" data-accent="ithal" suppressHydrationWarning>
       <head>
         {/* reader settings (theme, text size) before first paint: no flash */}
         <script dangerouslySetInnerHTML={{ __html: PREFS_SCRIPT }} />
       </head>
       <body className="min-h-dvh" suppressHydrationWarning>
+        <LangProvider lang={lang}>
         <Header />
         <main className="mx-auto w-full min-w-0 max-w-6xl px-4 pb-16 sm:px-6">{children}</main>
         <footer className="mx-auto max-w-6xl border-t border-rule px-4 pb-28 pt-8 text-sm text-mute sm:px-6 sm:pb-8">
-          <p className="ml">{SITE.nameMl} · {SITE.taglineEn}</p>
-          <p className="mt-1"><a className="underline" href="/write">For writers</a></p>
+          <p><L ml={`${SITE.nameMl} · ${SITE.tagline}`} en={`${SITE.name} · ${SITE.taglineEn}`} /></p>
+          <p className="mt-1"><a className="underline" href="/write"><L ml="എഴുത്തുകാർക്ക്" en="For writers" /></a></p>
         </footer>
         <Pwa />
+        </LangProvider>
       </body>
     </html>
   );

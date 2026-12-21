@@ -18,7 +18,7 @@ export default function AdminLoginForm({ start, next }: { start: "password" | "s
     run(async () => { const next = await fn(st, fd); setSt((p) => ({ ...p, ...next, error: next.error })); });
 
   if (booting) return <p className="mt-6 text-mute">Checking your 2-step set-up…</p>;
-  const err = st.error && <p role="alert" className="mt-4 rounded-md bg-margin/10 p-3 text-sm font-semibold text-margin">{st.error}</p>;
+  const err = st.error && <p role="alert" className="mt-4 rounded-md bg-danger/10 p-3 text-sm font-semibold text-danger">{st.error}</p>;
 
   if (st.step === "password") return (
     <form action={submit(adminPassword)} className="mt-6 grid gap-3">

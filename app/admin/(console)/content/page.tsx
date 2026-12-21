@@ -40,7 +40,7 @@ export default async function AdminContent({ searchParams }: { searchParams: Pro
         <button className="btn btn-ink min-h-11">Apply</button>
         {Object.values(sp).some(Boolean) && <Link href="/admin/content" className="btn btn-line min-h-11">Clear</Link>}
       </form>
-      {error && <p role="alert" className="mt-4 rounded-md bg-margin/10 p-3 text-sm text-margin">Could not load: {error.message}</p>}
+      {error && <p role="alert" className="mt-4 rounded-md bg-danger/10 p-3 text-sm text-danger">Could not load: {error.message}</p>}
 
       <div className="relative mt-4 overflow-x-auto rounded-md ring-1 ring-rule">
         <table className="w-full min-w-[50rem] bg-sheet text-left text-[15px]">

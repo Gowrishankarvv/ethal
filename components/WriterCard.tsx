@@ -1,6 +1,7 @@
 import Link from "next/link";
 import FollowersLabel from "./FollowersLabel";
 import { BadgeCheck } from "lucide-react";
+import { T } from "@/lib/i18n/client";
 
 export function Avatar({ name, url, size = 56 }: { name: string; url?: string | null; size?: number }) {
   if (url) {
@@ -17,8 +18,8 @@ export function Avatar({ name, url, size = 56 }: { name: string; url?: string | 
 
 export function MonetizedBadge() {
   return (
-    <span className="inline-flex items-center gap-1 rounded-sm bg-ok/10 px-1.5 py-0.5 text-xs font-bold text-ok" title="Monetized writer">
-      <BadgeCheck size={14} aria-hidden /> Monetized
+    <span className="inline-flex items-center gap-1 rounded-sm bg-ok/10 px-1.5 py-0.5 text-xs font-bold text-ok" >
+      <BadgeCheck size={14} aria-hidden /> <T k="monetized" />
     </span>
   );
 }
@@ -30,7 +31,7 @@ export default function WriterCard({ w }: { w: { slug: string; pen_name: string;
       <Avatar name={w.pen_name} url={w.avatar_url} size={64} />
       <span className="ml line-clamp-2 font-bold leading-snug [overflow-wrap:anywhere]">{w.pen_name}</span>
       <span className="text-sm text-mute"><FollowersLabel n={w.followers_count} /></span>
-      {typeof w.stories_count === "number" && <span className="ml text-sm text-mute">{w.stories_count} കഥ{w.stories_count === 1 ? "" : "കൾ"} <span className="[font-family:var(--font-sans)]">· {w.stories_count === 1 ? "1 story" : `${w.stories_count} stories`}</span></span>}
+      {typeof w.stories_count === "number" && <span className="text-sm text-mute">{w.stories_count === 1 ? <T k="stories.one" /> : <T k="stories.count" vars={{ n: w.stories_count }} />}</span>}
       {w.monetization_status === "approved" && <MonetizedBadge />}
     </Link>
   );

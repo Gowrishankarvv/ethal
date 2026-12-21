@@ -2,12 +2,13 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireRole, slugify } from "@/lib/guard";
-import { isDemoUser, DEMO_READ_ONLY } from "@/lib/demo-login";
+import { isDemoUser, DEMO_READ_ONLY, DEMO_READ_ONLY_ML } from "@/lib/demo-login";
+import { getPick } from "@/lib/i18n/server";
 
 /** Demo sessions may look at the desk but never change anything readers see. */
 async function writer(back: string) {
   const s = await requireRole(["writer", "admin"]);
-  if (isDemoUser(s.user)) redirect(`${back}${back.includes("?") ? "&" : "?"}error=${encodeURIComponent(DEMO_READ_ONLY)}`);
+  if (isDemoUser(s.user)) redirect(`${back}${back.includes("?") ? "&" : "?"}error=${encodeURIComponent((await getPick())(DEMO_READ_ONLY_ML, DEMO_READ_ONLY))}`);
   return s;
 }
 
@@ -30,7 +31,7 @@ export async function createStory(fd: FormData) {
   if (!title) return;
   const slug = slugify(str(fd, "slug", 80)) || `story-${Date.now().toString(36)}`;
   const { data, error } = await supabase.from("stories").insert({ writer_id: user.id, title, slug }).select("id").single();
-  if (error) redirect(`/write?error=${encodeURIComponent(error.message.includes("duplicate") ? "That web address is taken. Try another." : error.message)}`);
+  if (error) redirect(`/write?error=${encodeURIComponent(error.message.includes("duplicate") ? (await getPick())("ആ വെബ് വിലാസം മറ്റൊരാൾ എടുത്തു. വേറൊന്ന് നോക്കൂ.", "That web address is taken. Try another.") : error.message)}`);
   redirect(`/write/${data!.id}`);
 }
 
@@ -43,7 +44,7 @@ export async function saveStory(fd: FormData) {
     ...(slug ? { slug } : {}),
     status: fd.get("published") ? "published" : "draft", updated_at: new Date().toISOString(),
   }).eq("id", id);
-  if (error) redirect(`/write/${id}?error=${encodeURIComponent(error.message.includes("duplicate") ? "That web address is taken." : error.message)}`);
+  if (error) redirect(`/write/${id}?error=${encodeURIComponent(error.message.includes("duplicate") ? (await getPick())("ആ വെബ് വിലാസം മറ്റൊരാൾ എടുത്തു.", "That web address is taken.") : error.message)}`);
   revalidatePath(`/write/${id}`);
   redirect(`/write/${id}?saved=1`);
 }
@@ -71,9 +72,10 @@ export async function saveChapter(fd: FormData) {
     : await supabase.from("chapters").update(row).eq("id", Number(cid)).select("id, published_at").single();
   if (res.error) {
     const m = res.error.message;
-    const msg = m.includes("duplicate") ? "Another chapter already has that number."
-      : m.includes("early access is not on") ? "Early access is not on for your account yet. Ask the Ithal team."
-      : m.includes("at most 30 days") ? "Early access can last at most 30 days." : m;
+    const p = await getPick();
+    const msg = m.includes("duplicate") ? p("ആ നമ്പറിൽ മറ്റൊരു ഭാഗം ഉണ്ട്.", "Another chapter already has that number.")
+      : m.includes("early access is not on") ? p("നിങ്ങളുടെ അക്കൗണ്ടിൽ 'അംഗങ്ങൾക്ക് ആദ്യം' ഇതുവരെ ഓണല്ല. ഇതൾ ടീമിനോട് ചോദിക്കൂ.", "Early access is not on for your account yet. Ask the Ithal team.")
+      : m.includes("at most 30 days") ? p("'അംഗങ്ങൾക്ക് ആദ്യം' പരമാവധി 30 ദിവസം.", "Early access can last at most 30 days.") : m;
     redirect(`/write/${storyId}/${cid}?error=${encodeURIComponent(msg)}`);
   }
   const saved = res.data as { id: number; published_at?: string | null };
@@ -104,9 +106,9 @@ export async function setCover(storyId: number, url: string): Promise<string | n
   const s = await requireRole(["writer", "admin"]);
   if (isDemoUser(s.user)) return DEMO_READ_ONLY;
   const { data: story } = await s.supabase.from("stories").select("id, writer_id, cover_url").eq("id", storyId).maybeSingle();
-  if (!story) return "Story not found.";
+  if (!story) return (await getPick())("കഥ കണ്ടില്ല.", "Story not found.");
   const base = coverBase(story.writer_id);
-  if (!url.startsWith(base) || !COVER_FILE.test(url.slice(base.length))) return "That cover file is not in your covers folder.";
+  if (!url.startsWith(base) || !COVER_FILE.test(url.slice(base.length))) return (await getPick())("ഈ കവർ ഫയൽ നിങ്ങളുടെ ഫോൾഡറിൽ ഇല്ല.", "That cover file is not in your covers folder.");
   const { error } = await s.supabase.from("stories").update({ cover_url: url, updated_at: new Date().toISOString() }).eq("id", storyId);
   if (error) return error.message;
   if (story.cover_url !== url) await dropOldCover(s.supabase, story.writer_id, story.cover_url);

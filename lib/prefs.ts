@@ -1,22 +1,27 @@
 /** Reader settings, kept in localStorage (private mode / blocked storage just falls back to defaults). */
-export type Prefs = { theme: "auto" | "paper" | "sepia" | "night" | "mint" | "bluenight"; size: 0 | 1 | 2 | 3 | 4; spacing: "normal" | "wide"; font: "serif" | "manjari" | "gayathri" };
+export type Accent = "ithal" | "mashi" | "pacha" | "plum" | "kadal";
+export const ACCENTS: Accent[] = ["ithal", "mashi", "pacha", "plum", "kadal"];
+export type Prefs = { theme: "auto" | "paper" | "sepia" | "night" | "mint" | "bluenight"; size: 0 | 1 | 2 | 3 | 4; spacing: "normal" | "wide"; font: "serif" | "manjari" | "gayathri"; accent: Accent };
 /** Members-only choices (Section 5). A reader whose membership ends goes back to the defaults. */
 export const MEMBER_THEMES: Prefs["theme"][] = ["mint", "bluenight"];
 export const MEMBER_FONTS: Prefs["font"][] = ["gayathri"];
-export const DEFAULT_PREFS: Prefs = { theme: "auto", size: 2, spacing: "normal", font: "serif" };
+export const DEFAULT_PREFS: Prefs = { theme: "auto", size: 2, spacing: "normal", font: "serif", accent: "ithal" };
 export const PREFS_KEY = "thaal:prefs";
 export const RECENT_KEY = "thaal:recent";
 
 /** Runs in <head> before first paint so there is no flash of the wrong theme or size. Keep it tiny and dependency-free. */
-export const PREFS_SCRIPT = `(function(){try{var p=JSON.parse(localStorage.getItem("${PREFS_KEY}")||"{}"),d=document.documentElement;d.dataset.theme=p.theme||"auto";d.dataset.size=String(p.size==null?2:p.size);d.dataset.spacing=p.spacing||"normal";d.dataset.font=p.font||"serif"}catch(e){document.documentElement.dataset.theme="auto"}})()`;
+export const PREFS_SCRIPT = `(function(){try{var p=JSON.parse(localStorage.getItem("${PREFS_KEY}")||"{}"),d=document.documentElement;d.dataset.theme=p.theme||"auto";d.dataset.size=String(p.size==null?2:p.size);d.dataset.spacing=p.spacing||"normal";d.dataset.font=p.font||"serif";d.dataset.accent=p.accent||"ithal"}catch(e){document.documentElement.dataset.theme="auto";document.documentElement.dataset.accent="ithal"}})()`;
 
 export function readPrefs(): Prefs {
-  try { return { ...DEFAULT_PREFS, ...JSON.parse(localStorage.getItem(PREFS_KEY) || "{}") }; } catch { return DEFAULT_PREFS; }
+  try {
+    const p = { ...DEFAULT_PREFS, ...JSON.parse(localStorage.getItem(PREFS_KEY) || "{}") } as Prefs;
+    return ACCENTS.includes(p.accent) ? p : { ...p, accent: "ithal" };
+  } catch { return DEFAULT_PREFS; }
 }
 
 export function applyPrefs(p: Prefs) {
   const d = document.documentElement;
-  d.dataset.theme = p.theme; d.dataset.size = String(p.size); d.dataset.spacing = p.spacing; d.dataset.font = p.font;
+  d.dataset.theme = p.theme; d.dataset.size = String(p.size); d.dataset.spacing = p.spacing; d.dataset.font = p.font; d.dataset.accent = p.accent;
   try { localStorage.setItem(PREFS_KEY, JSON.stringify(p)); } catch { /* storage blocked: settings last for this page only */ }
 }
 

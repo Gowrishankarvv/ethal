@@ -2,6 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Lock, Minus, Plus, X } from "lucide-react";
+import { useLang, useT } from "@/lib/i18n/client";
+import { ColourPicker } from "./PrefsSwitch";
 import { applyPrefs, DEFAULT_PREFS, MEMBER_FONTS, MEMBER_THEMES, readPrefs, type Prefs } from "@/lib/prefs";
 
 const THEMES: { v: Prefs["theme"]; ml: string; en: string; sw: string }[] = [
@@ -19,7 +21,9 @@ const MEMBER_THEME_LIST: { v: Prefs["theme"]; ml: string; en: string; sw: string
  * "Aa" button + panel on the chapter page. Size, spacing and the basic themes are free for everyone
  * (accessibility); two extra themes and one extra font are for members when the admin has them on.
  */
-export default function ReaderSettings({ member = false, memberThemes = false }: { member?: boolean; memberThemes?: boolean }) {
+export default function ReaderSettings({ member = false, memberThemes = false, loggedIn = false }: { member?: boolean; memberThemes?: boolean; loggedIn?: boolean }) {
+  const tr = useT();
+  const en = useLang() === "en";
   const [open, setOpen] = useState(false);
   const [p, setP] = useState<Prefs>(DEFAULT_PREFS);
   const panel = useRef<HTMLDivElement>(null);
@@ -45,31 +49,31 @@ export default function ReaderSettings({ member = false, memberThemes = false }:
   return (
     <div ref={panel} className="relative">
       <button onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="reader-settings"
-        className="btn btn-line min-h-11 min-w-11 px-3 [font-family:var(--font-read)] text-lg" aria-label="Reading settings">Aa</button>
+        className="btn btn-line min-h-11 min-w-11 px-3 [font-family:var(--font-read)] text-lg" aria-label={tr("rs.title")}>Aa</button>
       {open && (
-        <div id="reader-settings" role="dialog" aria-label="Reading settings"
+        <div id="reader-settings" role="dialog" aria-label={tr("rs.title")}
           className="absolute right-0 top-full z-50 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-lg bg-sheet p-4 shadow-xl ring-1 ring-rule">
           <div className="flex items-center justify-between">
-            <p className="ml font-bold">വായനാ ക്രമീകരണം</p>
-            <button onClick={() => setOpen(false)} className="inline-flex min-h-11 min-w-11 items-center justify-center text-mute" aria-label="Close"><X size={20} /></button>
+            <p className="font-bold">{tr("rs.title")}</p>
+            <button onClick={() => setOpen(false)} className="inline-flex min-h-11 min-w-11 items-center justify-center text-mute" aria-label={tr("close")}><X size={20} /></button>
           </div>
 
-          <p className="mt-2 text-sm text-mute"><span className="ml">അക്ഷര വലുപ്പം</span> · Text size</p>
+          <p className="mt-2 text-sm text-mute">{tr("rs.size")}</p>
           <div className="mt-1 flex items-center gap-2">
-            <button className="btn btn-line min-h-11 min-w-11 px-0" disabled={p.size === 0} onClick={() => set({ size: (p.size - 1) as Prefs["size"] })} aria-label="Smaller text"><Minus size={18} /></button>
-            <div className="flex flex-1 justify-center gap-1.5" aria-label={`Size ${p.size + 1} of 5`}>
+            <button className="btn btn-line min-h-11 min-w-11 px-0" disabled={p.size === 0} onClick={() => set({ size: (p.size - 1) as Prefs["size"] })} aria-label={tr("rs.smaller")}><Minus size={18} /></button>
+            <div className="flex flex-1 justify-center gap-1.5" aria-label={tr("rs.sizeOf", { n: p.size + 1 })}>
               {[0, 1, 2, 3, 4].map((i) => <span key={i} className={`h-2 w-2 rounded-full ${i <= p.size ? "bg-ink" : "bg-rule"}`} />)}
             </div>
-            <button className="btn btn-line min-h-11 min-w-11 px-0" disabled={p.size === 4} onClick={() => set({ size: (p.size + 1) as Prefs["size"] })} aria-label="Bigger text"><Plus size={18} /></button>
+            <button className="btn btn-line min-h-11 min-w-11 px-0" disabled={p.size === 4} onClick={() => set({ size: (p.size + 1) as Prefs["size"] })} aria-label={tr("rs.bigger")}><Plus size={18} /></button>
           </div>
 
-          <p className="mt-4 text-sm text-mute"><span className="ml">നിറം</span> · Theme</p>
+          <p className="mt-4 text-sm text-mute">{tr("rs.theme")}</p>
           <div className="mt-1 grid grid-cols-4 gap-1.5">
             {THEMES.map((t) => (
               <button key={t.v} onClick={() => set({ theme: t.v })} aria-pressed={p.theme === t.v}
                 className={`flex min-h-11 flex-col items-center gap-1 rounded-md p-1.5 text-xs ${p.theme === t.v ? "ring-2 ring-ink" : "ring-1 ring-rule"}`}>
                 <span className="h-6 w-6 rounded-full ring-1 ring-rule" style={{ background: t.sw }} />
-                <span className="ml leading-tight">{t.ml}</span>
+                <span className="leading-tight">{en ? t.en : t.ml}</span>
               </button>
             ))}
           </div>
@@ -80,33 +84,35 @@ export default function ReaderSettings({ member = false, memberThemes = false }:
                 <button key={t.v} onClick={() => set({ theme: t.v })} aria-pressed={p.theme === t.v}
                   className={`flex min-h-11 items-center gap-2 rounded-md p-1.5 text-xs ${p.theme === t.v ? "ring-2 ring-ink" : "ring-1 ring-rule"}`}>
                   <span className="h-6 w-6 shrink-0 rounded-full ring-1 ring-rule" style={{ background: t.sw }} />
-                  <span className="ml leading-tight">{t.ml}</span>
+                  <span className="leading-tight">{en ? t.en : t.ml}</span>
                 </button>
               ) : (
                 <Link key={t.v} href="/membership" className="flex min-h-11 items-center gap-2 rounded-md p-1.5 text-xs text-mute ring-1 ring-rule">
                   <span className="h-6 w-6 shrink-0 rounded-full opacity-60 ring-1 ring-rule" style={{ background: t.sw }} />
-                  <span className="ml leading-tight">{t.ml}</span><Lock size={13} className="ml-auto" aria-label="Members" />
+                  <span className="leading-tight">{en ? t.en : t.ml}</span><Lock size={13} className="ml-auto" aria-label={tr("members")} />
                 </Link>
               ))}
             </div>
           )}
 
-          <p className="mt-4 text-sm text-mute"><span className="ml">വരി അകലം</span> · Line spacing</p>
+          <p className="mt-4 text-sm text-mute">{tr("rs.spacing")}</p>
           <div className="mt-1 flex gap-1.5">
-            <button className={seg(p.spacing === "normal")} aria-pressed={p.spacing === "normal"} onClick={() => set({ spacing: "normal" })}><span className="ml">സാധാരണ</span></button>
-            <button className={seg(p.spacing === "wide")} aria-pressed={p.spacing === "wide"} onClick={() => set({ spacing: "wide" })}><span className="ml">വിശാലം</span></button>
+            <button className={seg(p.spacing === "normal")} aria-pressed={p.spacing === "normal"} onClick={() => set({ spacing: "normal" })}>{tr("rs.normal")}</button>
+            <button className={seg(p.spacing === "wide")} aria-pressed={p.spacing === "wide"} onClick={() => set({ spacing: "wide" })}>{tr("rs.wide")}</button>
           </div>
 
-          <p className="mt-4 text-sm text-mute"><span className="ml">അക്ഷരം</span> · Font</p>
+          <p className="mt-4 text-sm text-mute">{tr("rs.font")}</p>
           <div className="mt-1 flex gap-1.5">
             <button className={`${seg(p.font === "serif")} [font-family:var(--font-read)]`} aria-pressed={p.font === "serif"} onClick={() => set({ font: "serif" })}>നോട്ടോ സെരിഫ്</button>
             <button className={`${seg(p.font === "manjari")} [font-family:var(--font-ml)]`} aria-pressed={p.font === "manjari"} onClick={() => set({ font: "manjari" })}>മഞ്ജരി</button>
           </div>
           {memberThemes && (member
             ? <button className={`${seg(p.font === "gayathri")} mt-1.5 w-full [font-family:Gayathri]`} aria-pressed={p.font === "gayathri"} onClick={() => set({ font: "gayathri" })}>ഗായത്രി</button>
-            : <Link href="/membership" className="mt-1.5 flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-wash px-2 text-[0.95rem] text-mute [font-family:Gayathri]">ഗായത്രി <Lock size={13} aria-label="Members" /></Link>)}
-          {memberThemes && !member && <p className="mt-2 text-xs text-mute"><Lock size={11} className="inline" aria-hidden /> <span className="ml">അംഗങ്ങൾക്ക്</span> · Extra themes and font for members.</p>}
-          <button onClick={() => set(DEFAULT_PREFS)} className="mt-3 min-h-11 w-full text-sm text-mute underline">Reset</button>
+            : <Link href="/membership" className="mt-1.5 flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-wash px-2 text-[0.95rem] text-mute [font-family:Gayathri]">ഗായത്രി <Lock size={13} aria-label={tr("members")} /></Link>)}
+          {memberThemes && !member && <p className="mt-2 text-xs text-mute"><Lock size={11} className="inline" aria-hidden /> {tr("rs.membersNote")}</p>}
+          <p className="mt-4 text-sm text-mute">{tr("prefs.colour")}</p>
+          <div className="mt-1"><ColourPicker loggedIn={loggedIn} /></div>
+          <button onClick={() => set({ ...DEFAULT_PREFS, accent: p.accent })} className="mt-3 min-h-11 w-full text-sm text-mute underline">{tr("rs.reset")}</button>
         </div>
       )}
     </div>

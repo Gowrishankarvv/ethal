@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import { useT } from "@/lib/i18n/client";
 import { readRecent } from "@/lib/prefs";
 import { Download, Share, X } from "lucide-react";
 
@@ -17,6 +18,7 @@ export default function Pwa() {
   const [ios, setIos] = useState(false);
   const [show, setShow] = useState(false);
   const path = usePathname();
+  const t = useT();
 
   useEffect(() => {
     // after the page has loaded (never competes with first paint); root scope; sw.js itself never from HTTP cache
@@ -43,22 +45,22 @@ export default function Pwa() {
   // not over the reading page, the login flow or the admin/writer tools
   if (!show || /^\/(s\/[^/]+\/\d+|login|admin|write|membership)/.test(path)) return null;
   return (
-    <div role="region" aria-label="Install the app"
+    <div role="region" aria-label={t("pwa.region")}
       className="fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-md items-center gap-3 rounded-lg bg-sheet p-3 shadow-lg ring-1 ring-rule sm:bottom-4">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/icons/icon-192.png" alt="" width={40} height={40} className="rounded-lg" />
       <div className="min-w-0 flex-1 text-sm">
-        <p className="ml font-bold">ഇതൾ ഫോണിൽ ആപ്പായി</p>
+        <p className="font-bold">{t("pwa.title")}</p>
         {ios
-          ? <p className="text-mute">Tap <Share size={14} className="inline align-[-2px]" aria-label="Share" /> then &ldquo;Add to Home Screen&rdquo;.</p>
-          : <p className="text-mute">Opens like an app. No Play Store.</p>}
+          ? <p className="text-mute"><Share size={14} className="inline align-[-2px]" aria-hidden /> {t("pwa.ios")}</p>
+          : <p className="text-mute">{t("pwa.android")}</p>}
       </div>
       {!ios && bip && (
         <button className="btn btn-ink min-h-11 px-3 text-sm" onClick={async () => { await bip.prompt(); await bip.userChoice; close(); }}>
-          <Download size={16} aria-hidden /> Install
+          <Download size={16} aria-hidden /> {t("pwa.install")}
         </button>
       )}
-      <button onClick={close} className="inline-flex min-h-11 min-w-11 items-center justify-center text-mute" aria-label="Not now"><X size={18} /></button>
+      <button onClick={close} className="inline-flex min-h-11 min-w-11 items-center justify-center text-mute" aria-label={t("pwa.later")}><X size={18} /></button>
     </div>
   );
 }

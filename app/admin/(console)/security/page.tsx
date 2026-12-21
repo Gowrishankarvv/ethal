@@ -14,8 +14,8 @@ export default async function Security() {
     <section>
       <h1 className="text-3xl">Security</h1>
       <p className="mt-1 text-mute">Admin logins: password, then a 2-step code. 5 wrong tries in 15 minutes locks the login for 15 minutes.</p>
-      {error && <p role="alert" className="mt-4 rounded-md bg-margin/10 p-3 text-sm font-semibold text-margin">Login log not available. Run 0007_admin_auth.sql in the SQL Editor.</p>}
-      <p className="mt-4 text-[15px]">Failed tries in the last 15 minutes: <b className={recentFails ? "text-margin" : ""}>{recentFails}</b></p>
+      {error && <p role="alert" className="mt-4 rounded-md bg-danger/10 p-3 text-sm font-semibold text-danger">Login log not available. Run 0007_admin_auth.sql in the SQL Editor.</p>}
+      <p className="mt-4 text-[15px]">Failed tries in the last 15 minutes: <b className={recentFails ? "text-danger" : ""}>{recentFails}</b></p>
       <div className="relative mt-4 overflow-x-auto">
         <table className="w-full min-w-[38rem] text-left text-[15px]">
           <thead className="border-b border-rule text-sm text-mute"><tr><th className="py-2 pr-4">Time (IST)</th><th className="pr-4">Email</th><th className="pr-4">IP</th><th className="pr-4">Step</th><th className="pr-4">Result</th></tr></thead>
@@ -26,7 +26,7 @@ export default async function Security() {
                 <td className="pr-4">{r.email}</td>
                 <td className="whitespace-nowrap pr-4 font-mono text-sm">{r.ip ?? "?"}</td>
                 <td className="pr-4">{r.step}</td>
-                <td className={`whitespace-nowrap pr-4 font-semibold ${r.ok ? "" : "text-margin"}`}>{r.ok ? "OK" : `Failed${r.reason ? ` · ${r.reason}` : ""}`}</td>
+                <td className={`whitespace-nowrap pr-4 font-semibold ${r.ok ? "" : "text-danger"}`}>{r.ok ? "OK" : `Failed${r.reason ? ` · ${r.reason}` : ""}`}</td>
               </tr>
             ))}
             {!rows.length && !error && <tr><td colSpan={5} className="py-6 text-mute">No admin logins yet.</td></tr>}

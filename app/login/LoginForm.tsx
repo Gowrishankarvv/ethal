@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase/client";
+import { usePick } from "@/lib/i18n/client";
 
 /**
  * WhatsApp first, email as fallback (when NEXT_PUBLIC_PHONE_LOGIN=1). Phone codes go out through the
@@ -8,6 +9,7 @@ import { supabaseBrowser } from "@/lib/supabase/client";
  */
 export default function LoginForm({ next }: { next: string }) {
   const sb = supabaseBrowser();
+  const p = usePick();
   const phoneOn = process.env.NEXT_PUBLIC_PHONE_LOGIN === "1";
   const [mode, setMode] = useState<"phone" | "email">(phoneOn ? "phone" : "email");
   const [phone, setPhone] = useState("");
@@ -43,35 +45,35 @@ export default function LoginForm({ next }: { next: string }) {
       {!sent ? (
         <>
           {mode === "phone" ? (
-            <label className="block"><span className="lbl">WhatsApp number</span>
+            <label className="block"><span className="lbl">{p("വാട്സ്ആപ്പ് നമ്പർ", "WhatsApp number")}</span>
               <div className="flex gap-2"><span className="field w-20 text-center">+91</span>
                 <input className="field" inputMode="tel" autoComplete="tel-national" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="98xxxxxxxx" /></div>
-              <span className="mt-1 block text-sm text-mute">We send a 6-digit code on WhatsApp.</span>
+              <span className="mt-1 block text-sm text-mute">{p("വാട്സ്ആപ്പിൽ 6 അക്ക കോഡ് അയയ്ക്കും.", "We send a 6-digit code on WhatsApp.")}</span>
             </label>
           ) : (
-            <label className="block"><span className="lbl">Email</span>
+            <label className="block"><span className="lbl">{p("ഇമെയിൽ", "Email")}</span>
               <input className="field" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
           )}
           <button className="btn btn-ink w-full" disabled={busy || (mode === "phone" ? digits.length < 10 : !email.includes("@"))} onClick={send}>
-            {busy ? "Sending…" : mode === "phone" ? "Send code on WhatsApp" : "Send code"}
+            {busy ? p("അയയ്ക്കുന്നു…", "Sending…") : mode === "phone" ? p("വാട്സ്ആപ്പിൽ കോഡ് അയയ്ക്കുക", "Send code on WhatsApp") : p("കോഡ് അയയ്ക്കുക", "Send code")}
           </button>
-          {phoneOn && <button className="w-full text-sm text-mute underline" onClick={() => switchTo(mode === "phone" ? "email" : "phone")}>{mode === "phone" ? "No WhatsApp? Use email instead" : "Use WhatsApp instead"}</button>}
+          {phoneOn && <button className="w-full text-sm text-mute underline" onClick={() => switchTo(mode === "phone" ? "email" : "phone")}>{mode === "phone" ? p("വാട്സ്ആപ്പ് ഇല്ലേ? ഇമെയിൽ ഉപയോഗിക്കൂ", "No WhatsApp? Use email instead") : p("വാട്സ്ആപ്പ് ഉപയോഗിക്കൂ", "Use WhatsApp instead")}</button>}
         </>
       ) : (
         <>
           <p className="rounded-md bg-wash p-3 text-[15px]">
-            {mode === "phone" ? <>Code sent on WhatsApp to {fullPhone}.</> : <>Code sent to {email}. You can also tap the link in the email.</>}
+            {mode === "phone" ? p(`${fullPhone}-ലേക്ക് വാട്സ്ആപ്പിൽ കോഡ് അയച്ചു.`, `Code sent on WhatsApp to ${fullPhone}.`) : p(`${email}-ലേക്ക് കോഡ് അയച്ചു. ഇമെയിലിലെ ലിങ്കിൽ തൊട്ടാലും മതി.`, `Code sent to ${email}. You can also tap the link in the email.`)}
           </p>
-          <label className="block"><span className="lbl">6-digit code</span>
+          <label className="block"><span className="lbl">{p("6 അക്ക കോഡ്", "6-digit code")}</span>
             <input className="field text-center text-2xl tracking-[.5em]" inputMode="numeric" autoComplete="one-time-code" maxLength={6} autoFocus value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} /></label>
-          <button className="btn btn-ink w-full" disabled={busy || code.length < 6} onClick={verify}>Log in</button>
-          <button className="w-full text-sm text-mute underline" onClick={() => { setSent(false); setCode(""); }}>Change {mode === "phone" ? "number" : "email"}</button>
+          <button className="btn btn-ink w-full" disabled={busy || code.length < 6} onClick={verify}>{p("ലോഗിൻ", "Log in")}</button>
+          <button className="w-full text-sm text-mute underline" onClick={() => { setSent(false); setCode(""); }}>{mode === "phone" ? p("നമ്പർ മാറ്റുക", "Change number") : p("ഇമെയിൽ മാറ്റുക", "Change email")}</button>
         </>
       )}
       {err && (
-        <div role="alert" className="rounded-md bg-margin/10 p-3 text-sm font-semibold text-margin">
+        <div role="alert" className="rounded-md bg-danger/10 p-3 text-sm font-semibold text-danger">
           <p>{err}</p>
-          {mode === "phone" && <button className="btn btn-line mt-3 w-full" onClick={() => switchTo("email")}>Log in with email instead</button>}
+          {mode === "phone" && <button className="btn btn-line mt-3 w-full" onClick={() => switchTo("email")}>{p("ഇമെയിൽ വഴി ലോഗിൻ ചെയ്യൂ", "Log in with email instead")}</button>}
         </div>
       )}
     </div>

@@ -1,3 +1,4 @@
+import { cache } from "react";
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { createClient as createAdmin } from "@supabase/supabase-js";
@@ -24,17 +25,18 @@ export function adminClient() {
   });
 }
 
-export type Profile = { id: string; display_name: string; role: "reader" | "writer" | "admin" };
+export type Profile = { id: string; display_name: string; role: "reader" | "writer" | "admin"; reader_prefs?: { accent?: string; lang?: string } | null };
 
-export async function getSession() {
+/** Once per request (React cache): header, page and language lookups share one auth check + profile query. */
+export const getSession = cache(async function getSession() {
   if (!supabaseReady()) return { supabase: null, user: null, profile: null as Profile | null, memberUntil: null as string | null };
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { supabase, user: null, profile: null as Profile | null, memberUntil: null as string | null };
   const [{ data: profile }, { data: m }] = await Promise.all([
-    supabase.from("profiles").select("id, display_name, role").eq("id", user.id).single<Profile>(),
+    supabase.from("profiles").select("id, display_name, role, reader_prefs").eq("id", user.id).single<Profile>(),
     supabase.from("memberships").select("ends_at").eq("user_id", user.id).maybeSingle(),
   ]);
   const memberUntil = m && new Date(m.ends_at) > new Date() ? (m.ends_at as string) : null;
   return { supabase, user, profile, memberUntil };
-}
+});

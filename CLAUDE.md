@@ -29,6 +29,8 @@ Membership revenue minus platform % is shared among writers by members' premium 
 - Keep `docs/PLAN.md` updated: tick finished items, add what you learned.
 
 ## Design direction (keep it)
+Colours: 5 reader-chosen accents (`data-accent`, default ithal red); never hard-code red, use `margin`/`accent`/`danger` tokens.
+Language: every reader-facing string needs ml + en (`lib/i18n`); admin console stays English.
 "School notebook": paper #fbfbf8, blue rules #cfdaea, one red margin line #d1453b, ink #1e2b4a.
 Fonts: Manjari (Malayalam UI/headings), Noto Serif Malayalam (reading), Hanken Grotesk (Latin UI).
 The reader page (ruled lines + margin) is the signature: never clutter it.

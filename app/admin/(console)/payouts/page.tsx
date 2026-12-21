@@ -81,8 +81,8 @@ export default async function Payouts({ searchParams }: { searchParams: Promise<
     const share = realShare.get(r.writer_id) ?? 0, paid = Number(r.paid_paise);
     return (
       <span className="tabular-nums">
-        <span className={paid > share ? "font-bold text-margin" : paid > 0 && paid === share ? "text-ok" : ""}>{rupees(paid)}</span>
-        {paid > share && <span className="block text-xs font-bold text-margin">{rupees(paid - share)} over share</span>}
+        <span className={paid > share ? "font-bold text-danger" : paid > 0 && paid === share ? "text-ok" : ""}>{rupees(paid)}</span>
+        {paid > share && <span className="block text-xs font-bold text-danger">{rupees(paid - share)} over share</span>}
         {paid > 0 && paid < share && <span className="block text-xs text-mute">{rupees(share - paid)} to pay</span>}
       </span>
     );
@@ -98,8 +98,8 @@ export default async function Payouts({ searchParams }: { searchParams: Promise<
         Shares are live until the month is closed. Platform keeps {cfg.platform}%; the rest is split among monetized writers by members&apos; premium reads.
         {withDemo && " Shares below include demo data; the payout check always uses the real share."}
       </p>
-      {error && <p role="alert" className="mt-4 rounded-md bg-margin/10 p-3 text-sm font-semibold text-margin">Could not load the month report. Is migration 0010 applied?</p>}
-      {sp.error && <p role="alert" className="mt-4 rounded-md bg-margin/10 p-3 text-sm font-semibold text-margin">{sp.error}</p>}
+      {error && <p role="alert" className="mt-4 rounded-md bg-danger/10 p-3 text-sm font-semibold text-danger">Could not load the month report. Is migration 0010 applied?</p>}
+      {sp.error && <p role="alert" className="mt-4 rounded-md bg-danger/10 p-3 text-sm font-semibold text-danger">{sp.error}</p>}
       {sp.ok && <p role="status" className="mt-4 rounded-md bg-wash p-3 text-sm">Payout saved.</p>}
 
       <form className="mt-4 flex flex-wrap items-end gap-2">
@@ -110,8 +110,8 @@ export default async function Payouts({ searchParams }: { searchParams: Promise<
       </form>
 
       {prompt && promptAmt > 0 && (
-        <div id="over" role="alert" className="mt-4 rounded-md bg-margin/10 p-4 ring-2 ring-margin">
-          <p className="flex items-center gap-2 font-bold text-margin"><TriangleAlert size={18} aria-hidden /> {rupees(promptAmt)} is more than <span className="ml">{prompt.pen_name}</span>&apos;s share ({rupees(Number(prompt.share_paise))}).</p>
+        <div id="over" role="alert" className="mt-4 rounded-md bg-danger/10 p-4 ring-2 ring-danger">
+          <p className="flex items-center gap-2 font-bold text-danger"><TriangleAlert size={18} aria-hidden /> {rupees(promptAmt)} is more than <span className="ml">{prompt.pen_name}</span>&apos;s share ({rupees(Number(prompt.share_paise))}).</p>
           <p className="mt-1 text-sm">Why are you paying {rupees(promptAmt - Number(prompt.share_paise))} extra? The reason is saved with the payout.</p>
           <form action={markPaid} className="mt-3">
             <Hidden /><input type="hidden" name="writer_id" value={prompt.writer_id} />
@@ -128,8 +128,8 @@ export default async function Payouts({ searchParams }: { searchParams: Promise<
       )}
 
       {over.length > 0 && (
-        <div className="mt-4 rounded-md bg-margin/10 p-4 ring-1 ring-margin">
-          <p className="flex items-center gap-2 font-bold text-margin"><TriangleAlert size={18} aria-hidden /> {over.length === 1 ? "1 payout is" : `${over.length} payouts are`} higher than the share.</p>
+        <div className="mt-4 rounded-md bg-danger/10 p-4 ring-1 ring-danger">
+          <p className="flex items-center gap-2 font-bold text-danger"><TriangleAlert size={18} aria-hidden /> {over.length === 1 ? "1 payout is" : `${over.length} payouts are`} higher than the share.</p>
           <ul className="mt-1 text-sm">
             {over.map((r) => <li key={r.writer_id}><span className="ml">{r.pen_name}</span>: paid {rupees(Number(r.paid_paise))}, share {rupees(Number(r.share_paise))} ({rupees(Number(r.paid_paise) - Number(r.share_paise))} over). Reason: {pay.get(r.writer_id)?.reason ? <q>{pay.get(r.writer_id)!.reason}</q> : <b>none recorded</b>}</li>)}
           </ul>
@@ -142,7 +142,7 @@ export default async function Payouts({ searchParams }: { searchParams: Promise<
         {rows.map((r) => {
           const bad = Number(r.paid_paise) > (realShare.get(r.writer_id) ?? 0);
           return (
-            <li key={r.writer_id} className={`py-3 ${bad ? "bg-margin/5" : ""}`}>
+            <li key={r.writer_id} className={`py-3 ${bad ? "bg-danger/5" : ""}`}>
               <p className="flex justify-between gap-2"><b className="ml">{r.pen_name}</b>{!r.monetized && <span className="text-xs text-mute">not monetized</span>}</p>
               <dl className="mt-1 grid grid-cols-3 gap-2 text-sm">
                 <div><dt className="text-mute">Reads</dt><dd className="tabular-nums">{count(Number(r.premium_reads))}</dd></div>
@@ -161,7 +161,7 @@ export default async function Payouts({ searchParams }: { searchParams: Promise<
           <thead className="border-b border-rule text-sm text-mute"><tr><th className="py-2">Writer</th><th className="text-right">Premium reads</th><th className="text-right">Share</th><th className="text-right">Paid</th><th>UPI</th><th>Record payout (total for month)</th></tr></thead>
           <tbody className="divide-y divide-rule">
             {rows.map((r) => (
-              <tr key={r.writer_id} className={Number(r.paid_paise) > (realShare.get(r.writer_id) ?? 0) ? "bg-margin/5" : ""}>
+              <tr key={r.writer_id} className={Number(r.paid_paise) > (realShare.get(r.writer_id) ?? 0) ? "bg-danger/5" : ""}>
                 <td className="py-2"><span className="ml">{r.pen_name}</span>{!r.monetized && <span className="block text-xs text-mute">not monetized</span>}</td>
                 <td className="text-right tabular-nums">{count(Number(r.premium_reads))}</td>
                 <td className="text-right tabular-nums">{rupees(Number(r.share_paise))}</td>

@@ -4,7 +4,9 @@ import { Lock } from "lucide-react";
 import { getStory, earlyNow } from "@/lib/data";
 import EarlyBadge from "@/components/EarlyBadge";
 import { myFollows } from "@/lib/catalog";
-import { genreMl } from "@/lib/genres";
+import { genreName } from "@/lib/genres";
+import { L } from "@/lib/i18n/client";
+import { getLang } from "@/lib/i18n/server";
 import { getSession } from "@/lib/supabase/server";
 import SampleNote from "@/components/SampleNote";
 import Cover from "@/components/Cover";
@@ -17,7 +19,7 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
   const { slug } = await params;
   const s = await getStory(slug);
   if (!s) notFound();
-  const [{ user, memberUntil }, follows] = await Promise.all([getSession(), myFollows()]);
+  const [{ user, memberUntil }, follows, lang] = await Promise.all([getSession(), myFollows(), getLang()]);
   const first = s.chapters[0];
   const w = s.writer;
   return (
@@ -26,10 +28,10 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
       <div className="grid gap-6 sm:grid-cols-[13rem_1fr] sm:items-start">
         <div className="mx-auto w-40 sm:w-full"><Cover title={s.story.title} writer={w.pen_name} genre={s.story.genre} url={s.story.cover_url} size="lg" /></div>
         <div className="min-w-0">
-          <p className="ml text-sm text-mute">{genreMl(s.story.genre)} · {s.chapters.length} അധ്യായങ്ങൾ</p>
+          <p className="text-sm text-mute">{genreName(s.story.genre, lang)} · <L ml={`${s.chapters.length} അധ്യായങ്ങൾ`} en={`${s.chapters.length} chapter${s.chapters.length === 1 ? "" : "s"}`} /></p>
           <h1 className="ml mt-1 text-3xl sm:text-4xl">{s.story.title}</h1>
           <p className="ml mt-4 text-[1.0625rem] leading-relaxed text-ink/85">{s.story.summary}</p>
-          {first && <Link href={`/s/${slug}/${first.number}`} className="btn btn-ink mt-6 min-h-11"><span className="ml">വായിച്ചു തുടങ്ങാം</span> <span className="text-sm font-normal opacity-80">Read chapter 1</span></Link>}
+          {first && <Link href={`/s/${slug}/${first.number}`} className="btn btn-ink mt-6 min-h-11"><L ml="വായിച്ചു തുടങ്ങാം" en="Read chapter 1" /></Link>}
           <div><ContinueReading slug={slug} /></div>
         </div>
       </div>
@@ -39,7 +41,7 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
           <Avatar name={w.pen_name} url={w.avatar_url} size={52} />
           <span className="min-w-0">
             <span className="ml block text-lg font-bold leading-snug">{w.pen_name}</span>
-            {w.monetization_status === "approved" ? <MonetizedBadge /> : <span className="ml whitespace-nowrap text-sm text-mute">എഴുത്തുകാർ</span>}
+            {w.monetization_status === "approved" ? <MonetizedBadge /> : <L ml="എഴുത്തുകാർ" en="Writer" className="whitespace-nowrap text-sm text-mute" />}
           </span>
         </Link>
         <FollowButton writerId={w.id} following={follows.has(w.id)} count={w.followers_count ?? 0} loggedIn={!!user} self={user?.id === w.id} compact />
@@ -52,12 +54,12 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
             <Link href={`/s/${slug}/${c.number}`} className="flex min-h-12 items-center gap-3 px-2 py-2 hover:bg-wash">
               <span className="w-7 shrink-0 text-right text-mute">{c.number}</span>
               <span className="ml min-w-0 flex-1">{c.title}</span>
-              {c.is_premium && !memberUntil && <span className="inline-flex shrink-0 items-center gap-1 text-sm text-margin"><Lock size={14} aria-hidden /><span className="ml">അംഗങ്ങൾക്ക്</span></span>}
+              {c.is_premium && !memberUntil && <span className="inline-flex shrink-0 items-center gap-1 text-sm text-accent"><Lock size={14} aria-hidden /><L ml="അംഗങ്ങൾക്ക്" en="Members" /></span>}
               {earlyNow(c) && <EarlyBadge until={c.members_until!} member={!!memberUntil} />}
             </Link>
           </li>
         ))}
-        {!s.chapters.length && <li className="ml p-3 text-mute">അധ്യായങ്ങൾ ഇനിയും വന്നിട്ടില്ല. No chapters yet.</li>}
+        {!s.chapters.length && <li className="p-3 text-mute"><L ml="അധ്യായങ്ങൾ ഇനിയും വന്നിട്ടില്ല." en="No chapters yet." /></li>}
       </ol>
     </article>
   );

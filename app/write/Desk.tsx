@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { BookOpen, IndianRupee, Plus, Users, FileText, ExternalLink } from "lucide-react";
 import { rupees } from "@/lib/guard";
-import { genreMl } from "@/lib/genres";
+import { genreName } from "@/lib/genres";
+import { getLang } from "@/lib/i18n/server";
 import Heading from "@/components/Heading";
 import Cover from "@/components/Cover";
 import FollowersLabel from "@/components/FollowersLabel";
@@ -11,10 +12,13 @@ import { createStory, saveProfile } from "./actions";
 type Me = { pen_name: string; bio: string; instagram: string | null; payout_upi: string | null; slug: string; avatar_url: string | null; followers_count: number; monetization_status: string; created_at: string };
 type StoryRow = { id: number; title: string; status: string; slug: string; genre: string; cover_url: string | null };
 
-export default function Desk({ me, userId, stories, report, chapters, storyReads = [], cfg, month, error, readOnly }: {
+export default async function Desk({ me, userId, stories, report, chapters, storyReads = [], cfg, month, error, readOnly }: {
   me: Me; userId: string; stories: StoryRow[]; report: { writer_id: string; premium_reads: number; share_paise: number }[];
   chapters: { story_id: number; status: string }[]; storyReads?: { story_id: number; reads: number }[]; cfg: { minFollowers: number; minChapters: number; minDays: number }; month: string; error?: string; readOnly: boolean;
 }) {
+  const lang = await getLang();
+  const en = lang === "en";
+  const p = (ml: string, e: string) => (en ? e : ml);
   const mine = report.find((r) => r.writer_id === userId);
   const readsBy = new Map(storyReads.map((r) => [Number(r.story_id), Number(r.reads)]));
   const published = chapters.filter((c) => c.status === "published").length;
@@ -33,7 +37,7 @@ export default function Desk({ me, userId, stories, report, chapters, storyReads
   const status = me.monetization_status ?? "none";
   return (
     <section className="mx-auto max-w-5xl">
-      <p className="ml mb-3 text-sm text-mute">എഴുത്തുമേശ <span className="[font-family:var(--font-sans)]">· Writer desk · {month}</span></p>
+      <p className="mb-3 text-sm text-mute">{p("എഴുത്തുമേശ", "Writer desk")} · {month}</p>
       <div className="flex flex-wrap items-center gap-4">
         <Avatar name={me.pen_name} url={me.avatar_url} size={64} />
         <div className="min-w-0 flex-1">
@@ -43,33 +47,32 @@ export default function Desk({ me, userId, stories, report, chapters, storyReads
             {status === "approved" && <MonetizedBadge />}
           </p>
         </div>
-        <Link href={`/w/${me.slug}`} className="btn btn-line min-h-11 px-3 text-sm"><ExternalLink size={16} aria-hidden /> Public page</Link>
+        <Link href={`/w/${me.slug}`} className="btn btn-line min-h-11 px-3 text-sm"><ExternalLink size={16} aria-hidden /> {p("പൊതു പേജ്", "Public page")}</Link>
       </div>
-      {error && <p role="alert" className="mt-4 rounded-md bg-margin/10 p-3 text-sm font-semibold text-margin">{error}</p>}
+      {error && <p role="alert" className="mt-4 rounded-md bg-danger/10 p-3 text-sm font-semibold text-danger">{error}</p>}
 
       <ul className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {stats.map(({ icon: Icon, ml, en, v }) => (
-          <li key={en} className="rounded-md bg-sheet p-4 ring-1 ring-rule">
+        {stats.map(({ icon: Icon, ml, en: enL, v }) => (
+          <li key={enL} className="rounded-md bg-sheet p-4 ring-1 ring-rule">
             <Icon size={18} aria-hidden className="text-mute" />
             <p className="mt-2 text-3xl font-bold tabular-nums">{v}</p>
-            <p className="ml text-[0.95rem]">{ml}</p>
-            <p className="text-xs text-mute">{en}</p>
+            <p className="text-[0.95rem]">{en ? enL : ml}</p>
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-xs text-mute">{status === "approved" ? "The share changes until the month ends, as more members join and read." : "Reads by members count here. A share of membership money starts once your monetization is approved."}</p>
+      <p className="mt-2 text-xs text-mute">{status === "approved" ? p("മാസം തീരുന്നതുവരെ പങ്ക് മാറിക്കൊണ്ടിരിക്കും, കൂടുതൽ അംഗങ്ങൾ ചേരുകയും വായിക്കുകയും ചെയ്യുമ്പോൾ.", "The share changes until the month ends, as more members join and read.") : p("അംഗങ്ങളുടെ വായന ഇവിടെ എണ്ണും. വരുമാന പദ്ധതി അംഗീകരിച്ചാൽ അംഗത്വ തുകയിൽ നിന്ന് പങ്ക് തുടങ്ങും.", "Reads by members count here. A share of membership money starts once your monetization is approved.")}</p>
 
       {status !== "approved" && (
         <div className="mt-8 rounded-md bg-sheet p-4 ring-1 ring-rule">
-          <Heading as="h2" ml="വരുമാന പദ്ധതി" en={status === "pending" ? "Monetization · application under review" : status === "paused" ? "Monetization · paused" : "Monetization · progress"} />
-          <p className="mt-1 text-sm text-mute">Earning from members&apos; reads opens when you reach all three. Applying comes soon.</p>
+          <Heading as="h2" ml={status === "pending" ? "വരുമാന പദ്ധതി · അപേക്ഷ പരിശോധനയിൽ" : status === "paused" ? "വരുമാന പദ്ധതി · നിർത്തിവച്ചു" : "വരുമാന പദ്ധതി · പുരോഗതി"} en={status === "pending" ? "Monetization · application under review" : status === "paused" ? "Monetization · paused" : "Monetization · progress"} />
+          <p className="mt-1 text-sm text-mute">{p("മൂന്നും എത്തുമ്പോൾ അംഗങ്ങളുടെ വായനയിൽ നിന്ന് വരുമാനം തുടങ്ങാം. അപേക്ഷ ഉടൻ വരും.", "Earning from members’ reads opens when you reach all three. Applying comes soon.")}</p>
           <ul className="mt-4 grid gap-4 sm:grid-cols-3">
             {goals.map((g) => {
               const pct = Math.min(100, Math.round((g.have / Math.max(1, g.need)) * 100));
               return (
                 <li key={g.en}>
-                  <p className="flex justify-between gap-2 text-sm"><span><span className="ml">{g.ml}</span> · {g.en}</span><span className="tabular-nums">{Math.min(g.have, g.need)}/{g.need}</span></p>
-                  <div className="mt-1 h-2 rounded-full bg-wash" role="progressbar" aria-valuemin={0} aria-valuemax={g.need} aria-valuenow={Math.min(g.have, g.need)} aria-label={g.en}>
+                  <p className="flex justify-between gap-2 text-sm"><span>{en ? g.en : g.ml}</span><span className="tabular-nums">{Math.min(g.have, g.need)}/{g.need}</span></p>
+                  <div className="mt-1 h-2 rounded-full bg-wash" role="progressbar" aria-valuemin={0} aria-valuemax={g.need} aria-valuenow={Math.min(g.have, g.need)} aria-label={en ? g.en : g.ml}>
                     <div className={`h-2 rounded-full ${pct >= 100 ? "bg-ok" : "bg-ink"}`} style={{ width: `${pct}%` }} />
                   </div>
                 </li>
@@ -79,8 +82,8 @@ export default function Desk({ me, userId, stories, report, chapters, storyReads
         </div>
       )}
 
-      <Heading as="h2" ml="എന്റെ കഥകൾ" en={`Your stories · ${stories.length}`} className="mt-10">
-        {!readOnly && <a href="#new-story" className="btn btn-ink min-h-11"><Plus size={18} aria-hidden /> <span className="ml">പുതിയ കഥ</span> New story</a>}
+      <Heading as="h2" ml={`എന്റെ കഥകൾ · ${stories.length}`} en={`Your stories · ${stories.length}`} className="mt-10">
+        {!readOnly && <a href="#new-story" className="btn btn-ink min-h-11"><Plus size={18} aria-hidden /> {p("പുതിയ കഥ", "New story")}</a>}
       </Heading>
       <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
         {stories.map((s) => {
@@ -89,34 +92,34 @@ export default function Desk({ me, userId, stories, report, chapters, storyReads
             <>
               <Cover title={s.title} writer={me.pen_name} genre={s.genre} url={s.cover_url} />
               <p className="mt-2 text-sm">
-                <span className={s.status === "published" ? "font-semibold text-ok" : "font-semibold text-mute"}>{s.status === "published" ? "Published" : "Draft"}</span>
-                <span className="text-mute"> · {ch.length} ch · {readsBy.get(s.id) ?? 0} reads</span>
-                <span className="ml block text-mute">{genreMl(s.genre)}</span>
+                <span className={s.status === "published" ? "font-semibold text-ok" : "font-semibold text-mute"}>{s.status === "published" ? p("പ്രസിദ്ധീകരിച്ചു", "Published") : p("ഡ്രാഫ്റ്റ്", "Draft")}</span>
+                <span className="text-mute"> · {p(`${ch.length} ഭാഗം`, `${ch.length} ch`)} · {p(`${readsBy.get(s.id) ?? 0} വായന`, `${readsBy.get(s.id) ?? 0} reads`)}</span>
+                <span className="block text-mute">{genreName(s.genre, lang)}</span>
               </p>
             </>
           );
           return <li key={s.id} className="min-w-0">{readOnly ? <div className="p-1">{body}</div> : <Link href={`/write/${s.id}`} className="block rounded-md p-1 hover:bg-wash">{body}</Link>}</li>;
         })}
-        {!stories.length && <li className="ml col-span-full rounded-md bg-wash p-4 text-mute">ഇനിയും കഥകളില്ല. No stories yet.</li>}
+        {!stories.length && <li className="col-span-full rounded-md bg-wash p-4 text-mute">{p("ഇനിയും കഥകളില്ല.", "No stories yet.")}</li>}
       </ul>
 
       {!readOnly && (
         <>
           <form id="new-story" action={createStory} className="mt-8 grid scroll-mt-4 gap-3 rounded-md border border-rule bg-sheet p-4 sm:grid-cols-[1fr_14rem_auto]">
-            <label><span className="lbl">New story title</span><input name="title" required className="field ml" placeholder="കഥയുടെ പേര്" /></label>
-            <label><span className="lbl">Web address (English)</span><input name="slug" className="field" placeholder="ameya" /></label>
-            <button className="btn btn-ink min-h-11 self-end">Start</button>
+            <label><span className="lbl">{p("പുതിയ കഥയുടെ പേര്", "New story title")}</span><input name="title" required className="field ml" placeholder={p("കഥയുടെ പേര്", "Story title")} /></label>
+            <label><span className="lbl">{p("വെബ് വിലാസം (ഇംഗ്ലീഷിൽ)", "Web address (English)")}</span><input name="slug" className="field" placeholder="ameya" /></label>
+            <button className="btn btn-ink min-h-11 self-end">{p("തുടങ്ങുക", "Start")}</button>
           </form>
 
           <Heading as="h2" ml="എന്നെക്കുറിച്ച്" en="Your profile" className="mt-12" />
           <form action={saveProfile} className="mt-3 grid gap-3">
-            <label><span className="lbl">Pen name</span><input name="pen_name" defaultValue={me.pen_name} className="field ml" /></label>
-            <label><span className="lbl">About you</span><textarea name="bio" rows={3} defaultValue={me.bio} className="field ml" /></label>
+            <label><span className="lbl">{p("തൂലികാനാമം", "Pen name")}</span><input name="pen_name" defaultValue={me.pen_name} className="field ml" /></label>
+            <label><span className="lbl">{p("നിങ്ങളെക്കുറിച്ച്", "About you")}</span><textarea name="bio" rows={3} defaultValue={me.bio} className="field ml" /></label>
             <div className="grid gap-3 sm:grid-cols-2">
-              <label><span className="lbl">Instagram (without @)</span><input name="instagram" defaultValue={me.instagram ?? ""} className="field" /></label>
-              <label><span className="lbl">UPI ID for payouts (private)</span><input name="payout_upi" defaultValue={me.payout_upi ?? ""} className="field" /></label>
+              <label><span className="lbl">{p("ഇൻസ്റ്റഗ്രാം (@ ഇല്ലാതെ)", "Instagram (without @)")}</span><input name="instagram" defaultValue={me.instagram ?? ""} className="field" /></label>
+              <label><span className="lbl">{p("പേയൗട്ടിനുള്ള UPI ID (സ്വകാര്യം)", "UPI ID for payouts (private)")}</span><input name="payout_upi" defaultValue={me.payout_upi ?? ""} className="field" /></label>
             </div>
-            <div><button className="btn btn-ink min-h-11">Save profile</button></div>
+            <div><button className="btn btn-ink min-h-11">{p("പ്രൊഫൈൽ സേവ് ചെയ്യുക", "Save profile")}</button></div>
           </form>
         </>
       )}

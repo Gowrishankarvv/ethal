@@ -8,8 +8,13 @@
   --color-ink: #1e2b4a;
   --color-mute: #626c84;
   --color-rule: #cfdaea;
-  --color-margin: #d1453b;
-  --color-margin-dark: #b2362d;
+  /* accent (Section 8 colour switch): line + filled buttons, its hover, small text, and the gradient partner */
+  --color-margin: var(--acc-l);
+  --color-margin-dark: var(--acc-ld);
+  --color-accent: var(--acc-t);
+  --color-accent-2: var(--acc-2);
+  /* errors and warnings: always red, whatever accent is chosen */
+  --color-danger: #b2362d;
   --color-wash: #eef2f8;
   --color-ok: #2f7a5a;
   --color-on-ink: #ffffff;
@@ -19,6 +24,17 @@
   --font-ml: "Manjari", "Hanken Grotesk", system-ui, sans-serif;
   --font-read: "Noto Serif Malayalam", "Source Serif 4 Variable", Georgia, serif;
 }
+
+/* Accent sets. "ithal" is the original red and the default; only accent colours change, paper and ink stay.
+   l/ld = light mode line+button / hover, t = small text on light paper (4.5:1+), n/nd = night line+text / button,
+   m/md = mint paper, 2 = gradient partner (decoration only, never text). Contrast checked in docs/PLAN.md (Section 8). */
+html {
+  --acc-l: #d1453b; --acc-ld: #b2362d; --acc-t: #b2362d; --acc-n: #e0675e; --acc-nd: #bb463e; --acc-m: #c2453b; --acc-md: #a8362d; --acc-2: #f0a35e;
+}
+html[data-accent="mashi"] { --acc-l: #2f5bd3; --acc-ld: #2549b0; --acc-t: #2f5bd3; --acc-n: #7f9ef0; --acc-nd: #2f5bd3; --acc-m: #2a52bf; --acc-md: #2549b0; --acc-2: #7fb2ff; }
+html[data-accent="pacha"] { --acc-l: #2f7a5a; --acc-ld: #256148; --acc-t: #2f7a5a; --acc-n: #64b892; --acc-nd: #2f7a5a; --acc-m: #256148; --acc-md: #1d4d39; --acc-2: #a7c957; }
+html[data-accent="plum"]  { --acc-l: #6b2d5c; --acc-ld: #55234a; --acc-t: #6b2d5c; --acc-n: #d08cc0; --acc-nd: #6b2d5c; --acc-m: #6b2d5c; --acc-md: #55234a; --acc-2: #c9a227; }
+html[data-accent="kadal"] { --acc-l: #0f766e; --acc-ld: #0b5d57; --acc-t: #0f766e; --acc-n: #4fc1b6; --acc-nd: #0f766e; --acc-m: #0d6962; --acc-md: #0b5d57; --acc-2: #5fd0c0; }
 
 html { background: var(--color-paper); color: var(--color-ink); }
 /* never scroll sideways on phones; clip (not hidden) keeps position: sticky working */
@@ -78,19 +94,20 @@ label > span.lbl { display: block; margin-bottom: .35rem; font-size: .9rem; font
    data-theme: paper (default) | sepia | night ; "auto" follows the phone (prefers-color-scheme). */
 html[data-theme="sepia"] {
   --color-paper: #f4ecd8; --color-sheet: #fbf4e3; --color-ink: #3b2f22; --color-mute: #6f6150;
+  --color-accent: var(--acc-ld); /* sepia is darker paper: small accent text needs the darker step (pacha was 4.40) */
   --color-rule: #e2d3b3; --color-wash: #efe4cc; --color-on-ink: #fbf4e3; --color-ink-hover: #54442f;
 }
 html[data-theme="night"] {
   color-scheme: dark;
   --color-paper: #12161d; --color-sheet: #181d26; --color-ink: #e3e7ef; --color-mute: #a0a9bb;
-  --color-rule: #283141; --color-margin: #e0675e; --color-margin-dark: #bb463e; --color-wash: #202734;
+  --color-rule: #283141; --color-margin: var(--acc-n); --color-margin-dark: var(--acc-nd); --color-accent: var(--acc-n); --color-danger: #e0675e; --color-wash: #202734;
   --color-ok: #64b892; --color-on-ink: #12161d; --color-ink-hover: #c9d0dc;
 }
 @media (prefers-color-scheme: dark) {
   html[data-theme="auto"] {
     color-scheme: dark;
     --color-paper: #12161d; --color-sheet: #181d26; --color-ink: #e3e7ef; --color-mute: #a0a9bb;
-    --color-rule: #283141; --color-margin: #e0675e; --color-margin-dark: #bb463e; --color-wash: #202734;
+    --color-rule: #283141; --color-margin: var(--acc-n); --color-margin-dark: var(--acc-nd); --color-accent: var(--acc-n); --color-danger: #e0675e; --color-wash: #202734;
     --color-ok: #64b892; --color-on-ink: #12161d; --color-ink-hover: #c9d0dc;
   }
 }
@@ -110,13 +127,13 @@ html[data-font="gayathri"] .reading { font-family: "Gayathri", var(--font-ml); }
 /* member themes (Section 5): mint ruled paper and a blue night. All text pairs checked at 4.5:1 or more. */
 html[data-theme="mint"] {
   --color-paper: #edf5ef; --color-sheet: #f6fbf7; --color-ink: #1b3a2e; --color-mute: #4d6a5d;
-  --color-rule: #c3dccd; --color-margin: #c2453b; --color-margin-dark: #a8362d; --color-wash: #e0eee5;
+  --color-rule: #c3dccd; --color-margin: var(--acc-m); --color-margin-dark: var(--acc-md); --color-accent: var(--acc-md); --color-wash: #e0eee5;
   --color-on-ink: #f6fbf7; --color-ink-hover: #2a5444;
 }
 html[data-theme="bluenight"] {
   color-scheme: dark;
   --color-paper: #0e1a2d; --color-sheet: #132239; --color-ink: #e3eaf6; --color-mute: #9db0cd;
-  --color-rule: #24385a; --color-margin: #e0675e; --color-margin-dark: #bb463e; --color-wash: #1a2b47;
+  --color-rule: #24385a; --color-margin: var(--acc-n); --color-margin-dark: var(--acc-nd); --color-accent: var(--acc-n); --color-danger: #e0675e; --color-wash: #1a2b47;
   --color-ok: #64b892; --color-on-ink: #0e1a2d; --color-ink-hover: #c8d3e6;
 }
 html[data-theme="bluenight"] .btn-red { background: var(--color-margin-dark); }

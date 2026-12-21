@@ -1,5 +1,6 @@
 "use client";
 import { useState, useTransition } from "react";
+import { useT } from "@/lib/i18n/client";
 import { usePathname, useRouter } from "next/navigation";
 import { Star } from "lucide-react";
 import { rateStory } from "@/app/actions";
@@ -10,17 +11,18 @@ export default function RateStory({ storyId, loggedIn }: { storyId: number; logg
   const [msg, setMsg] = useState("");
   const [pending, start] = useTransition();
   const router = useRouter(); const path = usePathname();
+  const t = useT();
   const pick = (n: number) => {
     if (!loggedIn) return router.push(`/login?next=${encodeURIComponent(path)}`);
     setStars(n);
-    start(async () => { const r = await rateStory(storyId, n); setMsg(r.ok ? "നന്ദി! Thanks." : r.error ?? ""); });
+    start(async () => { const r = await rateStory(storyId, n); setMsg(r.ok ? t("rate.thanks") : r.error ?? ""); });
   };
   return (
     <div className="mt-8 text-center">
-      <p className="ml font-bold">ഈ കഥ എങ്ങനെയുണ്ട്?</p>
-      <div className="mt-1 inline-flex" role="radiogroup" aria-label="Rate this story">
+      <p className="font-bold">{t("rate.q")}</p>
+      <div className="mt-1 inline-flex" role="radiogroup" aria-label={t("rate.label")}>
         {[1, 2, 3, 4, 5].map((n) => (
-          <button key={n} role="radio" aria-checked={stars === n} aria-label={`${n} star${n > 1 ? "s" : ""}`} disabled={pending}
+          <button key={n} role="radio" aria-checked={stars === n} aria-label={t("rate.stars", { n })} disabled={pending}
             onClick={() => pick(n)} className="inline-flex min-h-11 min-w-11 items-center justify-center">
             <Star size={28} className={n <= stars ? "fill-amber-400 text-amber-500" : "text-mute"} />
           </button>

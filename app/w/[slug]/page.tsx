@@ -25,7 +25,7 @@ export default async function WriterPage({ params }: { params: Promise<{ slug: s
           <div className="mt-4"><FollowButton writerId={writer.id} following={follows.has(writer.id)} count={writer.followers_count ?? 0} loggedIn={!!user} self={user?.id === writer.id} /></div>
         </div>
       </div>
-      <Heading ml="കഥകൾ" en={`Stories · ${stories.length}`} className="mt-10" />
+      <Heading ml={`കഥകൾ · ${stories.length}`} en={`Stories · ${stories.length}`} className="mt-10" />
       <div className="mt-4"><StoryGrid stories={cards} /></div>
     </section>
   );

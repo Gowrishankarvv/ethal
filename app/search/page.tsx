@@ -6,8 +6,12 @@ import SearchBox from "@/components/SearchBox";
 import { StoryGrid } from "@/components/StoryCard";
 import WriterCard from "@/components/WriterCard";
 import Pager from "@/components/Pager";
+import { L } from "@/lib/i18n/client";
+import { getLang } from "@/lib/i18n/server";
 
-export const metadata: Metadata = { title: "Search · Ithal" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getLang()) === "en" ? "Search · Ithal" : "തിരയുക · ഇതൾ" };
+}
 
 export default async function SearchPage({ searchParams }: { searchParams: Promise<{ q?: string; page?: string }> }) {
   const sp = await searchParams;
@@ -20,21 +24,21 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     <section>
       <Heading as="h1" ml="തിരയുക" en="Search" />
       <div className="mt-4 max-w-xl"><SearchBox q={q} autoFocus={!q} /></div>
-      {!q && <p className="ml mt-6 text-mute">കഥയുടെ പേരോ എഴുത്തുകാരുടെ പേരോ ടൈപ്പ് ചെയ്യൂ. <span className="[font-family:var(--font-sans)]">Type a story title or a writer&apos;s name.</span></p>}
+      {!q && <p className="mt-6 text-mute"><L ml="കഥയുടെ പേരോ എഴുത്തുകാരുടെ പേരോ ടൈപ്പ് ചെയ്യൂ." en="Type a story title or a writer’s name." /></p>}
       {writers && writers.writers.length > 0 && (
         <div className="mt-8">
-          <Heading ml="എഴുത്തുകാർ" en={`Writers · ${writers.total}`} as="h2" />
+          <Heading ml={`എഴുത്തുകാർ · ${writers.total}`} en={`Writers · ${writers.total}`} as="h2" />
           <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">{writers.writers.map((w) => <li key={w.id}><WriterCard w={w} /></li>)}</ul>
         </div>
       )}
       {stories && (
         <div className="mt-8">
-          <Heading ml="കഥകൾ" en={`Stories · ${stories.total}`} as="h2" />
-          <div className="mt-3"><StoryGrid stories={stories.stories} empty={`"${q}" എന്നതിന് ഒന്നും കിട്ടിയില്ല. Nothing found.`} /></div>
+          <Heading ml={`കഥകൾ · ${stories.total}`} en={`Stories · ${stories.total}`} as="h2" />
+          <div className="mt-3"><StoryGrid stories={stories.stories} empty={(await getLang()) === "en" ? `Nothing found for "${q}".` : `"${q}" എന്നതിന് ഒന്നും കിട്ടിയില്ല.`} /></div>
           <Pager page={stories.page} pages={stories.pages} href={(n) => `/search?q=${encodeURIComponent(q)}&page=${n}`} />
         </div>
       )}
-      {q && <p className="mt-10 text-sm text-mute"><Link className="underline" href="/">← <span className="ml">എല്ലാ കഥകളും</span></Link></p>}
+      {q && <p className="mt-10 text-sm text-mute"><Link className="underline" href="/">← <L ml="എല്ലാ കഥകളും" en="All stories" /></Link></p>}
     </section>
   );
 }

@@ -37,7 +37,7 @@ export default async function Orders({ searchParams }: { searchParams: Promise<{
                 <td>{(p.profiles as unknown as { display_name: string } | null)?.display_name ?? "?"}</td>
                 <td>{rupees(p.amount_paise)}</td>
                 <td className={p.status === "paid" ? "font-semibold text-ok" : "text-mute"}>{p.status}</td>
-                <td className="text-sm">{isDemo(p.razorpay_order_id) && <span className="rounded-sm bg-margin/10 px-1.5 py-0.5 text-xs font-bold uppercase text-margin">Demo</span>} <span className="text-mute">{p.razorpay_order_id}</span></td>
+                <td className="text-sm">{isDemo(p.razorpay_order_id) && <span className="rounded-sm bg-danger/10 px-1.5 py-0.5 text-xs font-bold uppercase text-danger">Demo</span>} <span className="text-mute">{p.razorpay_order_id}</span></td>
               </tr>
             ))}
             {!rows?.length && <tr><td colSpan={5} className="px-3 py-6 text-center text-mute">{stuck ? "No unfinished payments." : "No payments yet."}</td></tr>}

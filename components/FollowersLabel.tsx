@@ -1,8 +1,6 @@
-/** "12 പിന്തുടരുന്നവർ · followers": Malayalam first, English label after; the pair never splits inside a word. */
+import { T } from "@/lib/i18n/client";
+
+/** "12 പിന്തുടരുന്നവർ" / "12 followers", in the interface language. */
 export default function FollowersLabel({ n }: { n: number }) {
-  return (
-    <span className="tabular-nums">
-      {n} <span className="ml">പിന്തുടരുന്നവർ</span> · <span className="whitespace-nowrap">{n === 1 ? "follower" : "followers"}</span>
-    </span>
-  );
+  return <span className="tabular-nums"><T k={n === 1 ? "followers.one" : "followers"} vars={{ n }} /></span>;
 }

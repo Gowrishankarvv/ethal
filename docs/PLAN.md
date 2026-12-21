@@ -218,4 +218,10 @@ Each step: build → `npx tsc --noEmit` + `npm run build` → test at localhost:
 Design: docs/design/final/home-desktop.html + home-mobile.html + cover-*.svg. Order: 1 admin fixes → 2 Section 8 → 3 perf base → 4 0011_home.sql → 5 home + admin banners → 6 perf → 7 test/report. Screenshots after every phase, push only on owner's word.
 Owner rules for the daily read counter (0011): only for trending, Top 10 and streak (month_report / payouts stay on premium reads); streak from the same table; RLS own rows only, writers see counts never who read; demo accounts never counted.
 - [x] Phase 1: plural ("1 payment"), Action needed boxes on one line with a sub-line, "Unfinished payments" (membership, created > 1 h) + /admin/orders?status=stuck filter
-- [ ] Phase 2: Section 8 colour + ml/en
+- [x] Phase 2: Section 8 colour + ml/en
+  - 5 colours (ithal default, mashi, pacha, plum, kadal) via `data-accent` + `--acc-*` vars; `--color-danger` stays red for errors.
+  - Small accent text uses a darker step (ithal #b2362d) for 4.5:1; sepia uses the dark step too (pacha was 4.40). All 25 colour × background pairs pass 4.5.
+  - Language: one at a time, cookie `thaal_lang` (server renders it, no flash) + localStorage + `profiles.reader_prefs.lang`. Default ml. Admin stays English.
+  - `lib/i18n/` (ml.ts, en.ts, server getLang/getT/getPick, client useT/usePick/<L>). Pickers in header palette menu, reader Aa panel, /account.
+  - Mobile header: login link hidden below sm (bottom nav has it) so 360–390 px never overflow.
+  - Learned: `getSession` wrapped in React `cache()` (one Supabase call per request).

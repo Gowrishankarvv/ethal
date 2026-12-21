@@ -7,11 +7,13 @@ import Heading from "@/components/Heading";
 import GenreChips from "@/components/GenreChips";
 import { StoryGrid } from "@/components/StoryCard";
 import Pager from "@/components/Pager";
+import { getLang } from "@/lib/i18n/server";
 
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const g = genreOf((await params).slug);
-  return { title: g ? `${g.ml} · ${g.value} · Ithal` : "Ithal" };
+  const en = (await getLang()) === "en";
+  return { title: g ? (en ? `${g.value} · Ithal` : `${g.ml} · ഇതൾ`) : "Ithal" };
 }
 
 /** One genre: New / Popular, 24 per page. */
@@ -21,17 +23,17 @@ export default async function GenrePage({ params, searchParams }: { params: Prom
   if (!g) notFound();
   const sp = await searchParams;
   const tab: Tab = sp.tab === "popular" ? "popular" : "new";
-  const list = await storiesPage({ tab, genre: g.slug, page: Number(sp.page) || 1 });
+  const [list, lang] = await Promise.all([storiesPage({ tab, genre: g.slug, page: Number(sp.page) || 1 }), getLang()]);
   const href = (t: Tab, n = 1) => `/genre/${g.slug}?${new URLSearchParams({ ...(t !== "new" ? { tab: t } : {}), ...(n > 1 ? { page: String(n) } : {}) })}`;
   return (
     <section>
-      <Heading as="h1" ml={g.ml} en={`${g.value} · ${list.total}`} />
+      <Heading as="h1" ml={`${g.ml} · ${list.total}`} en={`${g.value} · ${list.total}`} />
       <div className="mt-4"><GenreChips current={g.slug} /></div>
-      <div className="mt-3 flex gap-1 border-b border-rule" role="tablist" aria-label="Sort">
+      <div className="mt-3 flex gap-1 border-b border-rule" role="tablist" aria-label={lang === "en" ? "Sort" : "ക്രമം"}>
         {([["new", "പുതിയത്", "New"], ["popular", "ജനപ്രിയം", "Popular"]] as const).map(([t, ml, en]) => (
           <Link key={t} role="tab" aria-selected={tab === t} href={href(t)}
             className={`-mb-px inline-flex min-h-11 items-center border-b-2 px-3 ${tab === t ? "border-margin font-bold text-ink" : "border-transparent text-mute"}`}>
-            <span className="ml">{ml}</span>&nbsp;<span className="text-sm font-normal">{en}</span>
+            {lang === "en" ? en : ml}
           </Link>
         ))}
       </div>

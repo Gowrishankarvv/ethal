@@ -13,3 +13,7 @@ export const genreOf = (value: string | null | undefined) =>
   GENRES.find((g) => g.value.toLowerCase() === (value ?? "").toLowerCase() || g.slug === value);
 
 export const genreMl = (value: string | null | undefined) => genreOf(value)?.ml ?? value ?? "";
+
+/** Genre name in the interface language (stories.genre stores the English value). */
+export const genreName = (value: string | null | undefined, lang: "ml" | "en") =>
+  lang === "en" ? (genreOf(value)?.value ?? value ?? "") : genreMl(value);
