@@ -25,6 +25,9 @@ export async function proxy(request: NextRequest) {
   const rewriteTo = area !== "main" && path === "/" ? new URL(`/${area}${request.nextUrl.search}`, request.url) : null;
   const pass = () => (rewriteTo ? NextResponse.rewrite(rewriteTo, { request }) : NextResponse.next({ request }));
   const guardedPath = rewriteTo ? `/${area}` : path;
+  // for server code: the page asked for (path + query) and the area. Set here, so a client cannot fake them.
+  request.headers.set("x-ithal-url", path + request.nextUrl.search);
+  request.headers.set("x-ithal-area", area);
 
   let response = pass();
   if (!supabaseReady()) {
@@ -58,7 +61,7 @@ export async function proxy(request: NextRequest) {
     const url = request.nextUrl.clone();
     // the admin console has its own login (password + 2FA); everything else uses the reader login
     url.pathname = guardedPath.startsWith("/admin") ? "/admin/login" : "/login";
-    url.search = `?next=${encodeURIComponent(path)}`;
+    url.search = `?next=${encodeURIComponent(path + request.nextUrl.search)}`;
     return NextResponse.redirect(url);
   }
   return response;

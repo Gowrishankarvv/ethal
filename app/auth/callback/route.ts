@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 // one-time email links verified by hash (Supabase "token_hash" links, e.g. from auth.admin.generateLink)
 const OTP_TYPES: EmailOtpType[] = ["magiclink", "email", "signup", "invite", "recovery", "email_change"];
 
-const safeNext = (n: string | null) => (n && n.startsWith("/") && !n.startsWith("//") ? n : "/");
+import { safeNext } from "@/lib/safe-next";
 
 export async function GET(req: Request) {
   const url = new URL(req.url);

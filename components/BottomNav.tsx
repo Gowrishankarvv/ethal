@@ -8,6 +8,8 @@ export default function BottomNav({ loggedIn, writer, writeHref }: { loggedIn: b
   const path = usePathname();
   // the reading page stays clean (CLAUDE.md: never clutter it); chapter nav is at the end of the text
   if (/^\/s\/[^/]+\/\d+/.test(path)) return null;
+  // the Admin Console has its own tabs at the top
+  if (path === "/admin" || path.startsWith("/admin/")) return null;
   const tabs = [
     { href: "/", ml: "കഥകൾ", icon: BookOpen, on: path === "/" || path.startsWith("/s/") || path.startsWith("/genre") },
     { href: "/writers", ml: "എഴുത്തുകാർ", icon: Users, on: path.startsWith("/writers") || path.startsWith("/w/") },

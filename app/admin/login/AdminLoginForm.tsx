@@ -4,7 +4,7 @@ import { KeyRound, ShieldCheck } from "lucide-react";
 import { adminPassword, adminSecondStep, adminVerify, type AdminLoginState } from "./actions";
 
 /** Password → (first time: scan QR) → 6-digit code. All checks and logging happen in the server actions. */
-export default function AdminLoginForm({ start }: { start: "password" | "second" }) {
+export default function AdminLoginForm({ start, next }: { start: "password" | "second"; next: string }) {
   const [st, setSt] = useState<AdminLoginState>({ step: "password" });
   const [pending, run] = useTransition();
   const [booting, setBooting] = useState(start === "second");
@@ -31,6 +31,7 @@ export default function AdminLoginForm({ start }: { start: "password" | "second"
 
   return (
     <form action={submit(adminVerify)} className="mt-6 grid gap-3">
+      <input type="hidden" name="next" value={next} />
       {err}
       {st.step === "enroll" ? (
         <div className="rounded-md border border-rule p-4">

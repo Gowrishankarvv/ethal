@@ -1,4 +1,5 @@
 import LoginForm from "./LoginForm";
+import { safeNext } from "@/lib/safe-next";
 import DemoLogin from "./DemoLogin";
 import { demoOn } from "@/lib/demo-login";
 import { supabaseReady } from "@/lib/config";
@@ -23,7 +24,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <h1 className="text-4xl">Log in</h1>
       <p className="mt-2 text-mute">We send a 6-digit code. No password.</p>
       {msg && <p role="alert" className="mt-4 rounded-md bg-margin/10 p-3 text-sm font-semibold text-margin">{msg}</p>}
-      <LoginForm next={next && next.startsWith("/") && !next.startsWith("//") ? next : "/"} />
+      <LoginForm next={safeNext(next)} />
       {demoOn() && <DemoLogin />}
     </section>
   );

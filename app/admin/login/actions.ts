@@ -1,6 +1,7 @@
 "use server";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { safeAdminNext } from "@/lib/safe-next";
 import { adminClient, createClient, getSession } from "@/lib/supabase/server";
 
 /**
@@ -107,5 +108,5 @@ export async function adminVerify(prev: AdminLoginState, fd: FormData): Promise<
     return { ...prev, error: "That code did not work. Wait for a new code and try again." };
   }
   await log(email, ip, prev.step === "enroll" ? "enroll" : "mfa", true);
-  redirect("/admin");
+  redirect(safeAdminNext(String(fd.get("next") ?? "")));
 }

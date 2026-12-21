@@ -5,12 +5,14 @@ import { getSession } from "@/lib/supabase/server";
 import { membershipPrice } from "@/lib/api";
 import BottomNav from "./BottomNav";
 import { isDemoUser } from "@/lib/demo-login";
+import { headers } from "next/headers";
 
 /**
  * Phones: one row (logo · Join · account) and a bottom tab bar. Desktop: logo, nav, search, Join, account.
  */
 export default async function Header() {
-  const [{ user, profile, memberUntil }, price] = await Promise.all([getSession(), membershipPrice()]);
+  const [{ user, profile, memberUntil }, price, h] = await Promise.all([getSession(), membershipPrice(), headers()]);
+  const adminArea = h.get("x-ithal-area") === "admin";
   const demo = isDemoUser(user);
   const showJoin = !demo && !memberUntil && profile?.role !== "admin" && profile?.role !== "writer";
   return (
@@ -33,7 +35,7 @@ export default async function Header() {
           ? <Link href="/account" className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-md text-mute hover:text-ink" aria-label="Account"><UserRound size={22} aria-hidden /><span className="hidden sm:inline">Account</span></Link>
           : <Link href="/login" className="tab inline-flex min-h-11 shrink-0 items-center">Log in</Link>}
       </header>
-      <BottomNav loggedIn={!!user} writer={profile?.role === "writer" || profile?.role === "admin"} writeHref={areaHref("write")} />
+      {!adminArea && <BottomNav loggedIn={!!user} writer={profile?.role === "writer" || profile?.role === "admin"} writeHref={areaHref("write")} />}
     </>
   );
 }
