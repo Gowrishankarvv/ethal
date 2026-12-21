@@ -13,6 +13,11 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // self-hosted fonts: file names carry a version (.v1), so they never change in place
+        source: "/fonts/:file*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
         // the service worker must always be fresh, and may only load our own scripts
         source: "/sw.js",
         headers: [

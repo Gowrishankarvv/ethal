@@ -1,14 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/source-serif-4/opsz.css";
-import "@fontsource/hanken-grotesk/400.css";
-import "@fontsource/hanken-grotesk/600.css";
-import "@fontsource/hanken-grotesk/700.css";
-import "@fontsource/manjari/400.css";
-import "@fontsource/manjari/700.css";
-import "@fontsource/noto-serif-malayalam/400.css";
-import "@fontsource/noto-serif-malayalam/500.css";
-// members' extra reading font: the file downloads only when a member picks it
-import "@fontsource/gayathri/400.css";
 import "./globals.css";
 import { SITE } from "@/lib/config";
 import Header from "@/components/Header";
@@ -35,6 +25,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <head>
         {/* reader settings (theme, text size) before first paint: no flash */}
         <script dangerouslySetInnerHTML={{ __html: PREFS_SCRIPT }} />
+        {/* the interface font every page paints with first (fonts are declared in globals.css) */}
+        <link rel="preload" href="/fonts/manjari-ml-400.v1.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/manjari-ml-700.v1.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        {lang === "en" && <link rel="preload" href="/fonts/manjari-latin-400.v1.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />}
       </head>
       <body className="min-h-dvh" suppressHydrationWarning>
         <LangProvider lang={lang}>

@@ -32,7 +32,9 @@ Membership revenue minus platform % is shared among writers by members' premium 
 Colours: 5 reader-chosen accents (`data-accent`, default ithal red); never hard-code red, use `margin`/`accent`/`danger` tokens.
 Language: every reader-facing string needs ml + en (`lib/i18n`); admin console stays English.
 "School notebook": paper #fbfbf8, blue rules #cfdaea, one red margin line #d1453b, ink #1e2b4a.
-Fonts: Manjari (Malayalam UI/headings), Noto Serif Malayalam (reading), Hanken Grotesk (Latin UI).
+Fonts (self-hosted in `public/fonts`, declared in `app/globals.css`): Manjari 400/700 for all UI and headings
+(Malayalam + Latin), Noto Serif Malayalam 400/600 for reading, Gayathri 400 only when a reader picks it.
+Malayalam + Latin subsets only. No other font families (Hanken Grotesk and Source Serif were removed in Phase 3).
 The reader page (ruled lines + margin) is the signature: never clutter it.
 
 ### UI component libraries (reference, borrow carefully)

@@ -10,8 +10,11 @@ import RateStory from "@/components/RateStory";
 import { ratingsOn, readingMinutes } from "@/lib/catalog";
 import { L } from "@/lib/i18n/client";
 import { getLang } from "@/lib/i18n/server";
+import { preload } from "react-dom";
 
 export default async function ChapterPage({ params }: { params: Promise<{ slug: string; n: string }> }) {
+  // the reading font paints the chapter text: fetch it alongside the page, not after the CSS
+  preload("/fonts/nsm-ml-400.v1.woff2", { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
   const { slug, n } = await params;
   const [c, price, cfg, lang] = await Promise.all([getChapter(slug, Number(n)), membershipPrice(), settings(), getLang()]);
   if (!c) notFound();
