@@ -1,104 +1,56 @@
-import { genreOf } from "@/lib/genres";
-
-type Layout = "label" | "stripes" | "page" | "grid" | "band";
-/** Each genre gets one notebook-style layout so the shelf is easy to scan. */
-const LAYOUT: Record<string, Layout> = {
-  Novel: "label", "Short story": "label", Thriller: "stripes", Romance: "page", Poems: "page", Horror: "band", Kids: "grid",
-};
+import { coverArt, pickCover, titleSize, INK } from "@/lib/cover-art";
 
 /**
- * A story cover. Uploaded image when there is one; otherwise a generated school-notebook cover with the title
- * and writer written on it (both wrap, never cut mid-word). Text is real text, so the link reads it out.
+ * A story cover, 2:3 like a book. The writer's uploaded image when there is one; otherwise a generated cover
+ * (lib/cover-art.ts): genre motif + palette + layout picked from the title, so every story keeps its own cover.
+ * The title and writer are real HTML text on top of the art (readable, selectable, read out by screen readers)
+ * and scale with the cover's width, so the same cover works in a grid, a strip or the story page.
+ * size "xs" (56px thumbnails next to a written title): art only, no text.
  */
 export default function Cover({ title, writer, genre, url, size = "md" }: {
   title: string; writer?: string | null; genre?: string | null; url?: string | null; size?: "xs" | "sm" | "md" | "lg";
 }) {
-  // thumbnails next to a written title: genre colour + that genre's pattern + the title's first letter, no box
-  if (size === "xs" && !url) {
-    const g0 = genreOf(genre);
-    const tint0 = g0?.tint ?? "#3d5a8a";
-    const pattern: Record<Layout, string> = {
-      label: "repeating-linear-gradient(to bottom, transparent 0 9px, rgba(255,255,255,.13) 9px 10px)",
-      stripes: "repeating-linear-gradient(135deg, rgba(255,255,255,.12) 0 5px, transparent 5px 11px)",
-      page: "repeating-linear-gradient(to bottom, transparent 0 9px, rgba(255,255,255,.18) 9px 10px)",
-      grid: "linear-gradient(rgba(255,255,255,.14) 1px, transparent 1px) 0 0 / 9px 9px, linear-gradient(90deg, rgba(255,255,255,.14) 1px, transparent 1px) 0 0 / 9px 9px",
-      band: "linear-gradient(transparent 62%, rgba(0,0,0,.22) 62% 78%, transparent 78%)",
-    };
-    const first = Array.from(new Intl.Segmenter("ml", { granularity: "grapheme" }).segment(title.trim()))[0]?.segment ?? "";
-    return (
-      <span aria-hidden className="relative grid aspect-[3/4] w-full place-items-center overflow-hidden rounded-[3px_6px_6px_3px] shadow-[0_1px_2px_rgba(30,43,74,.25)]"
-        style={{ background: `linear-gradient(90deg, rgba(0,0,0,.22) 0 9%, transparent 9%), ${pattern[LAYOUT[g0?.value ?? ""] ?? "label"]}, ${tint0}` }}>
-        <span className="ml pl-[9%] text-[1.6rem] font-bold leading-none text-white [text-shadow:0_1px_2px_rgba(0,0,0,.3)]">{first}</span>
-      </span>
-    );
-  }
-  const radius = "rounded-[4px_8px_8px_4px]";
-  const shadow = "shadow-[0_1px_2px_rgba(30,43,74,.25),0_4px_12px_-6px_rgba(30,43,74,.3)]";
+  const radius = size === "xs" ? "rounded-[2px_5px_5px_2px]" : "rounded-[3px_8px_8px_3px]";
+  const shadow = "shadow-[0_1px_2px_rgba(20,25,40,.3),0_6px_14px_-6px_rgba(20,25,40,.45)]";
   if (url) {
     return (
       <span className="relative block">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={url} alt="" loading="lazy" className={`aspect-[3/4] w-full object-cover ${shadow} ${radius}`} />
+        <img src={url} alt="" loading="lazy" className={`aspect-[2/3] w-full object-cover ${shadow} ${radius}`} />
         <span className="sr-only">{title}{writer ? `, ${writer}` : ""}</span>
       </span>
     );
   }
-  const g = genreOf(genre);
-  const tint = g?.tint ?? "#3d5a8a";
-  const layout = LAYOUT[g?.value ?? ""] ?? "label";
-  const t = size === "lg" ? "text-[1.2rem]" : size === "sm" ? "text-[0.9rem]" : "text-[1.02rem]";
-  const spine = "linear-gradient(90deg, rgba(0,0,0,.2) 0 5%, rgba(255,255,255,.08) 5% 6%, transparent 6%)";
-  const Title = ({ className = "" }: { className?: string }) => (
-    <span className={`ml line-clamp-4 block font-bold leading-[1.35] [overflow-wrap:break-word] [word-break:normal] ${t} ${className}`}>{title}</span>
-  );
-  const Writer = ({ className = "" }: { className?: string }) =>
-    writer ? <span className={`ml mt-1 line-clamp-2 block text-[0.75rem] leading-snug [overflow-wrap:break-word] ${className}`}>{writer}</span> : null;
-  const box = `relative flex aspect-[3/4] w-full flex-col overflow-hidden ${shadow} ${radius}`;
 
-  if (layout === "page") {
-    // a written page: ruled lines, red margin, title in ink
-    return (
-      <span className={`${box} justify-between bg-sheet py-[12%] pl-[22%] pr-[8%] text-ink`}
-        style={{ backgroundImage: `linear-gradient(90deg, transparent calc(16% - 1px), var(--color-margin) calc(16% - 1px) calc(16% + 1px), transparent calc(16% + 1px)), linear-gradient(to bottom, transparent calc(1.35em - 1px), var(--color-rule) calc(1.35em - 1px))`, backgroundSize: "100% 100%, 100% 1.35em" }}>
-        <Title />
-        <span className="block border-t-2 pt-1" style={{ borderColor: tint }}><Writer className="text-mute" /></span>
-      </span>
-    );
-  }
-  if (layout === "stripes") {
-    return (
-      <span className={`${box} justify-end p-[10%] text-white`}
-        style={{ background: `${spine}, repeating-linear-gradient(135deg, rgba(255,255,255,.07) 0 10px, transparent 10px 22px), ${tint}` }}>
-        <span className="mb-3 block h-1 w-10 bg-margin" />
-        <Title />
-        <Writer className="text-white/80" />
-      </span>
-    );
-  }
-  if (layout === "band") {
-    return (
-      <span className={`${box} justify-center text-white`} style={{ background: `${spine}, radial-gradient(circle at 70% 20%, rgba(255,255,255,.12), transparent 55%), ${tint}` }}>
-        <span className="block bg-black/35 px-[10%] py-[8%]"><Title /><Writer className="text-white/75" /></span>
-      </span>
-    );
-  }
-  if (layout === "grid") {
-    // maths notebook: squared paper, bright tint
-    return (
-      <span className={`${box} justify-between p-[10%] text-ink`}
-        style={{ background: `linear-gradient(rgba(255,255,255,.55) 1px, transparent 1px) 0 0 / 14px 14px, linear-gradient(90deg, rgba(255,255,255,.55) 1px, transparent 1px) 0 0 / 14px 14px, ${tint}` }}>
-        <span className="block rounded-md bg-sheet p-[8%] shadow-sm"><Title /></span>
-        <span className="block self-start rounded-sm bg-sheet/90 px-2 py-0.5"><Writer className="mt-0 text-ink/80" /></span>
-      </span>
-    );
-  }
-  // label: the classic notebook – coloured board, white name label with lines
+  const spec = pickCover(title, writer, genre);
+  const thumb = size === "xs";
+  // the art string is built only from our own constants (never user text), so inner HTML is safe here
+  const art = <svg viewBox="0 0 200 300" preserveAspectRatio="none" aria-hidden className="absolute inset-0 h-full w-full"
+    dangerouslySetInnerHTML={{ __html: coverArt(spec, { thumb }) }} />;
+  const box = `relative block aspect-[2/3] w-full overflow-hidden ${shadow} ${radius}`;
+  if (thumb) return <span aria-hidden className={box}>{art}<span className="cover-grain absolute inset-0" /></span>;
+
+  const light = spec.palette[4] === "light";
+  const scrim = light ? "rgba(0,0,0,.38)" : "rgba(255,255,255,.5)";
+  const textBox = {
+    top: "top-0 pt-[11%] pb-[22%]",
+    bottom: "bottom-0 pt-[22%] pb-[10%]",
+    band: "top-1/2 -translate-y-1/2 py-[16%]",
+  }[spec.layout];
+  const bg = {
+    top: `linear-gradient(to bottom, ${scrim}, transparent)`,
+    bottom: `linear-gradient(to top, ${scrim}, transparent)`,
+    band: `linear-gradient(to bottom, transparent, ${light ? "rgba(0,0,0,.4)" : "rgba(255,255,255,.62)"} 22% 78%, transparent)`,
+  }[spec.layout];
   return (
-    <span className={`${box} justify-center p-[9%]`} style={{ background: `${spine}, ${tint}` }}>
-      <span className="block rounded-sm bg-sheet px-[8%] pb-[7%] pt-[5%] text-ink shadow-[0_0_0_2px_rgba(255,255,255,.35)]"
-        style={{ backgroundImage: "linear-gradient(to bottom, transparent calc(1.35em - 1px), var(--color-rule) calc(1.35em - 1px))", backgroundSize: "100% 1.35em" }}>
-        <Title />
-        <Writer className="text-mute" />
+    <span className={`${box} [container-type:inline-size]`}>
+      {art}
+      <span className="cover-grain absolute inset-0" aria-hidden />
+      <span className={`absolute inset-x-0 block pl-[13%] pr-[8%] ${textBox}`}
+        style={{ background: bg, color: INK[spec.palette[4]], textShadow: light ? "0 1px 3px rgba(0,0,0,.45)" : "none" }}>
+        <span className="ml line-clamp-4 block font-bold leading-[1.28] [overflow-wrap:break-word] [text-wrap:balance]"
+          style={{ fontSize: `${titleSize(title)}cqw` }}>{title}</span>
+        {writer && <span className="ml mt-[4%] line-clamp-2 block leading-snug opacity-90 [overflow-wrap:break-word]" style={{ fontSize: "7.5cqw" }}>{writer}</span>}
       </span>
     </span>
   );

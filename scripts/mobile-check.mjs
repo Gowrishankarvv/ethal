@@ -4,6 +4,7 @@
  *   widths: 360, 375, 390, 440 (phone) and 1280 (desktop); override with WIDTHS=375,1280
  *   --stress  also puts a very long Malayalam word into every heading before measuring
  *   --dark    emulates prefers-color-scheme: dark
+ *   --light   emulates prefers-color-scheme: light (the Mac may be in dark mode)
  *   --full    full-page screenshots (up to 5000px tall)
  * Reports per page/width: sideways scroll (measured with the overflow-x: clip safety net switched OFF),
  * the elements that stick out, console errors / uncaught exceptions, and tap targets under 44px (phones).
@@ -72,7 +73,7 @@ await send("Page.enable");
 await send("Runtime.enable");
 await send("Log.enable");
 await send("Network.enable");
-if (flag("--dark")) await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "dark" }] });
+if (flag("--dark") || flag("--light")) await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: flag("--dark") ? "dark" : "light" }] });
 if (cookieFile) {
   const host = new URL(BASE).hostname;
   for (const pair of fs.readFileSync(cookieFile, "utf8").split("; ")) {
@@ -131,7 +132,7 @@ for (const p of PATHS) {
         const shot = await send("Page.captureScreenshot", full
           ? { format: "png", captureBeyondViewport: true, clip: { x: 0, y: 0, width: w, height: full.result.value, scale: 1 } }
           : { format: "png", captureBeyondViewport: false });
-        fs.writeFileSync(path.join(outDir, `${p.replace(/\W+/g, "_").replace(/^_|_$/g, "") || "home"}${flag("--dark") ? "_dark" : ""}_${w}.png`), Buffer.from(shot.data, "base64"));
+        fs.writeFileSync(path.join(outDir, `${p.replace(/\W+/g, "_").replace(/^_|_$/g, "") || "home"}${flag("--dark") ? "_dark" : flag("--light") ? "_light" : ""}_${w}.png`), Buffer.from(shot.data, "base64"));
       }
     }
   }

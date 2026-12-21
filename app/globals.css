@@ -110,3 +110,12 @@ html[data-font="manjari"] .reading { font-family: var(--font-ml); }
 /* night: white on the lighter red is under 4.5:1, use the darker red for filled buttons */
 html[data-theme="night"] .btn-red { background: var(--color-margin-dark); }
 @media (prefers-color-scheme: dark) { html[data-theme="auto"] .btn-red { background: var(--color-margin-dark); } }
+
+/* Generated covers: a fine paper grain over the art (one small SVG noise tile, cached once by the browser). */
+.cover-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .4 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 120px 120px;
+  mix-blend-mode: overlay;
+  opacity: .35;
+  pointer-events: none;
+}
