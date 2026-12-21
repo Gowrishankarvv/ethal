@@ -24,7 +24,14 @@ export default function PayButton({ label, next }: { label: string; next: string
     if (!(await loadCheckout())) { setBusy(false); return setErr(pick("പണമടയ്ക്കൽ വിൻഡോ തുറക്കാനായില്ല. ഇന്റർനെറ്റ് നോക്കൂ.", "Could not load the payment window. Check your connection.")); }
     const r = await fetch("/api/membership/order", { method: "POST" });
     const o = await r.json();
-    if (!r.ok) { setBusy(false); return setErr(o.error || pick("പണമടയ്ക്കൽ തുടങ്ങാനായില്ല", "Could not start payment")); }
+    if (!r.ok) {
+      setBusy(false);
+      // the API answers in English; say it in the reader's language for the cases we know
+      if (r.status === 401) { window.location.href = `/login?next=${encodeURIComponent(location.pathname + location.search)}`; return; }
+      if (r.status === 403) return setErr(pick("ഡെമോ അക്കൗണ്ടിൽ പണമടയ്ക്കൽ ഇല്ല. പണമടയ്ക്കാൻ സ്വന്തം അക്കൗണ്ടിൽ ലോഗിൻ ചെയ്യൂ.", "Demo account: payments are off. Log in with your own account to pay."));
+      if (r.status === 503) return setErr(pick("പണമടയ്ക്കൽ ഇപ്പോൾ ലഭ്യമല്ല. കുറച്ചു കഴിഞ്ഞ് ശ്രമിക്കൂ.", "Payments are not available right now. Try again later."));
+      return setErr(pick("പണമടയ്ക്കൽ തുടങ്ങാനായില്ല. വീണ്ടും ശ്രമിക്കൂ.", "Could not start payment. Try again."));
+    }
     new window.Razorpay!({
       key: o.keyId, order_id: o.orderId, amount: o.amount, currency: "INR", name: o.name, description: o.description,
       theme: { color: "#1e2b4a" },
