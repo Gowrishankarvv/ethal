@@ -16,7 +16,7 @@ const MAX = 1024 * 1024; // avatars bucket limit (0012)
  * The browser uploads into avatars/<writer id>/ (0012 storage rules); the server action only links the file.
  * No picture: the letter circle, as before.
  */
-export default function AvatarStudio({ userId, name, url }: { userId: string; name: string; url: string | null }) {
+export default function AvatarStudio({ userId, name, url, demo = false }: { userId: string; name: string; url: string | null; demo?: boolean }) {
   const tr = usePick();
   const router = useRouter();
   const [img, setImg] = useState<ImageBitmap | null>(null);
@@ -112,10 +112,10 @@ export default function AvatarStudio({ userId, name, url }: { userId: string; na
       ) : (
         <div className="mt-2 flex flex-wrap items-center gap-4">
           <Avatar name={name} url={url} size={72} />
-          <label className="btn btn-line min-h-11 cursor-pointer">
+          {demo ? <span className="text-sm text-mute">{tr("ഡെമോ അക്കൗണ്ടിൽ ചിത്രം ചേർക്കാനാകില്ല.", "Demo account: adding a picture is off.")}</span> : <label className="btn btn-line min-h-11 cursor-pointer">
             <ImageUp size={18} aria-hidden /> {url ? tr("ചിത്രം മാറ്റുക", "Change picture") : tr("ചിത്രം ചേർക്കുക", "Add a picture")}
             <input type="file" accept="image/webp,image/png,image/jpeg" className="sr-only" disabled={busy} onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />
-          </label>
+          </label>}
           {url && <button type="button" onClick={remove} disabled={busy} className="inline-flex min-h-11 items-center gap-1.5 text-sm text-danger underline"><Trash2 size={16} aria-hidden /> {tr("ചിത്രം നീക്കുക", "Remove picture")}</button>}
         </div>
       )}

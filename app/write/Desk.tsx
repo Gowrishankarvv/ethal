@@ -13,9 +13,9 @@ import AvatarStudio from "./AvatarStudio";
 type Me = { pen_name: string; bio: string; instagram: string | null; payout_upi: string | null; slug: string; avatar_url: string | null; followers_count: number; monetization_status: string; created_at: string };
 type StoryRow = { id: number; title: string; status: string; slug: string; genre: string; cover_url: string | null };
 
-export default async function Desk({ me, userId, stories, report, chapters, storyReads = [], cfg, month, error, readOnly }: {
+export default async function Desk({ me, userId, stories, report, chapters, storyReads = [], cfg, month, error, readOnly, demo = false }: {
   me: Me; userId: string; stories: StoryRow[]; report: { writer_id: string; premium_reads: number; share_paise: number }[];
-  chapters: { story_id: number; status: string }[]; storyReads?: { story_id: number; reads: number }[]; cfg: { minFollowers: number; minChapters: number; minDays: number }; month: string; error?: string; readOnly: boolean;
+  chapters: { story_id: number; status: string }[]; storyReads?: { story_id: number; reads: number }[]; cfg: { minFollowers: number; minChapters: number; minDays: number }; month: string; error?: string; readOnly: boolean; demo?: boolean;
 }) {
   const lang = await getLang();
   const en = lang === "en";
@@ -113,7 +113,7 @@ export default async function Desk({ me, userId, stories, report, chapters, stor
           </form>
 
           <Heading as="h2" ml="എന്നെക്കുറിച്ച്" en="Your profile" className="mt-12" />
-          <AvatarStudio userId={userId} name={me.pen_name} url={me.avatar_url} />
+          <AvatarStudio userId={userId} name={me.pen_name} url={me.avatar_url} demo={demo} />
           <form action={saveProfile} className="mt-3 grid gap-3">
             <label><span className="lbl">{p("തൂലികാനാമം", "Pen name")}</span><input name="pen_name" defaultValue={me.pen_name} className="field ml" /></label>
             <label><span className="lbl">{p("നിങ്ങളെക്കുറിച്ച്", "About you")}</span><textarea name="bio" rows={3} defaultValue={me.bio} className="field ml" /></label>

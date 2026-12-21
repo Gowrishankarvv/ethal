@@ -4,6 +4,7 @@ import { adminClient } from "@/lib/supabase/server";
 import { settings } from "@/lib/api";
 import Heading from "@/components/Heading";
 import Desk from "./Desk";
+import { isDemoUser } from "@/lib/demo-login";
 import { L } from "@/lib/i18n/client";
 
 /** The signed-in writer's own desk. Admins see other writers only read-only from /admin/writers. */
@@ -28,6 +29,6 @@ export default async function WriteHome({ searchParams }: { searchParams: Promis
     settings(),
     adminClient().rpc("story_month_reads", { p_month: month, p_writer: user.id }), // server-only RPC, scoped to this writer
   ]);
-  return <Desk me={me} userId={user.id} stories={stories ?? []} report={report ?? []} chapters={chapters ?? []} storyReads={storyReads ?? []} cfg={cfg} month={month} error={error} readOnly={false} />;
+  return <Desk me={me} userId={user.id} stories={stories ?? []} report={report ?? []} chapters={chapters ?? []} storyReads={storyReads ?? []} cfg={cfg} month={month} error={error} readOnly={false} demo={isDemoUser(user)} />;
 }
 
