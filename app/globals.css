@@ -165,3 +165,31 @@ html[data-theme="night"] .btn-red { background: var(--color-margin-dark); }
   opacity: .35;
   pointer-events: none;
 }
+
+/* ---------- home (Phase 5): motion only where it explains something; all of it off with reduced motion ---------- */
+@keyframes home-drift { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(60px, -30px) scale(1.15); } }
+@keyframes home-drift2 { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-80px, 40px) scale(1.2); } }
+@keyframes home-rain { from { background-position: 0 0; } to { background-position: -40px 260px; } }
+@keyframes home-float { 0%, 100% { transform: translateY(0) rotate(2deg); } 50% { transform: translateY(-12px) rotate(-1deg); } }
+@keyframes home-fill { from { width: 0; } to { width: 100%; } }
+@keyframes home-flame { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.18); } }
+.home-slider .blob { position: absolute; border-radius: 50%; filter: blur(60px); opacity: .55; animation: home-drift 14s ease-in-out infinite; }
+.home-slider .blob.b2 { animation: home-drift2 18s ease-in-out infinite; }
+.home-slider .rainfx { position: absolute; inset: 0; pointer-events: none; animation: home-rain 1.4s linear infinite;
+  background-image: repeating-linear-gradient(100deg, transparent 0 18px, rgba(255,255,255,.07) 18px 19px); }
+.home-slider .flt { animation: home-float 6s ease-in-out infinite; }
+.home-slider .slide { transition: opacity .8s ease, transform .8s ease; }
+.home-slider .bar i { display: block; height: 100%; background: #fff; border-radius: 3px; animation: home-fill 6s linear forwards; }
+.home-card .bk { transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s; }
+.home-card:hover .bk { transform: translateY(-8px) rotate(-1.5deg); box-shadow: 0 22px 30px -10px rgba(30,43,74,.45); }
+.home-mood { transition: transform .3s; }
+.home-mood:hover { transform: translateY(-4px); }
+.home-flame { display: inline-block; animation: home-flame 1.6s ease-in-out infinite; }
+.home-row { display: flex; gap: 1.25rem; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 4px 8px; scrollbar-width: none; }
+.home-row > * { scroll-snap-align: start; flex: none; }
+.home-h { font-family: var(--font-read); font-weight: 600; font-size: 1.3rem; line-height: 1.35; }
+@media (min-width: 640px) { .home-h { font-size: 1.625rem; } }
+@media (prefers-reduced-motion: reduce) {
+  .home-slider *, .home-card .bk, .home-mood, .home-flame { animation: none !important; transition: none !important; }
+  .home-card:hover .bk, .home-mood:hover { transform: none; }
+}

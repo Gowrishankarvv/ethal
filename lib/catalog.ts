@@ -11,7 +11,7 @@ import type { Story, Writer } from "./types";
  * Only published stories and active writers; payout fields are never selected.
  */
 const PAGE_SIZE = 24;
-const STORY_COLS = "id, slug, writer_id, title, summary, genre, cover_url, status, updated_at, featured_at";
+export const STORY_COLS = "id, slug, writer_id, title, summary, genre, cover_url, status, updated_at, featured_at";
 
 export type Tab = "new" | "popular";
 export type StoryCardData = Story & { writer: Pick<Writer, "slug" | "pen_name"> | null; reads?: number };
@@ -22,7 +22,7 @@ async function popularIds() {
   return ((data ?? []) as { story_id: number; reads: number }[]).sort((a, b) => b.reads - a.reads);
 }
 
-async function attachWriters(stories: Story[]): Promise<StoryCardData[]> {
+export async function attachWriters(stories: Story[]): Promise<StoryCardData[]> {
   const ids = [...new Set(stories.map((s) => s.writer_id))];
   if (!ids.length) return [];
   const { data } = await adminClient().from("writers").select("id, slug, pen_name").in("id", ids);
@@ -129,7 +129,7 @@ async function chapterWords(ids: number[]): Promise<{ story_id: number; words: n
 }
 
 /** Adds chapter count, total reading time and (when ratings are switched on) the average rating. */
-async function enrich(stories: StoryCardData[], reads: Map<number, number>): Promise<RankedStory[]> {
+export async function enrich(stories: StoryCardData[], reads: Map<number, number>): Promise<RankedStory[]> {
   if (!stories.length) return [];
   const sb = adminClient();
   const ids = stories.map((s) => s.id);
@@ -145,7 +145,7 @@ async function enrich(stories: StoryCardData[], reads: Map<number, number>): Pro
 }
 
 /** Top 10 by members' reads this month; topped up with the newest stories when there are fewer. */
-async function trendingRaw(limit: number): Promise<RankedStory[]> {
+export async function trendingRaw(limit: number): Promise<RankedStory[]> {
   if (!supabaseReady()) return [];
   const sb = adminClient();
   const ranked = (await popularIds()).slice(0, 50);

@@ -14,7 +14,7 @@ const nextConfig: NextConfig = {
       },
       {
         // self-hosted fonts: file names carry a version (.v1), so they never change in place
-        source: "/fonts/:file*",
+        source: "/:dir(fonts|art)/:file*",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
       {
