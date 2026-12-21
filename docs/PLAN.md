@@ -213,3 +213,9 @@ Each step: build → `npx tsc --noEmit` + `npm run build` → test at localhost:
 - [x] rupees() always 2 decimals (₹1,23,456.00)
 - [ ] Owner screenshots with his admin login (375 + 1280, light + dark)
 - [ ] Before launch: move overview counts into one SQL function (now pages through rows, fine for beta); real reports table (Stage 4)
+
+### Home redesign + performance + cleanup (owner OK 22 Dec 2026, before Google login)
+Design: docs/design/final/home-desktop.html + home-mobile.html + cover-*.svg. Order: 1 admin fixes → 2 Section 8 → 3 perf base → 4 0011_home.sql → 5 home + admin banners → 6 perf → 7 test/report. Screenshots after every phase, push only on owner's word.
+Owner rules for the daily read counter (0011): only for trending, Top 10 and streak (month_report / payouts stay on premium reads); streak from the same table; RLS own rows only, writers see counts never who read; demo accounts never counted.
+- [x] Phase 1: plural ("1 payment"), Action needed boxes on one line with a sub-line, "Unfinished payments" (membership, created > 1 h) + /admin/orders?status=stuck filter
+- [ ] Phase 2: Section 8 colour + ml/en

@@ -37,6 +37,12 @@ export const monthLabel = (month: string) =>
 
 export const count = (n: number) => n.toLocaleString("en-IN");
 
+/** "1 payment", "2 payments" (Indian digit grouping). */
+export const plural = (n: number, one: string, many = one + "s") => `${count(n)} ${n === 1 ? one : many}`;
+
+/** Membership payments started but not finished: status "created", older than 1 hour, newer than 7 days. */
+export const stuckWindow = (now = new Date()) => ({ before: new Date(now.getTime() - 3_600_000).toISOString(), after: new Date(now.getTime() - 7 * 86_400_000).toISOString() });
+
 /** The "Hide demo data" switch is on unless the URL says ?demo=1. */
 export const showDemo = (sp: { demo?: string }) => sp.demo === "1";
 

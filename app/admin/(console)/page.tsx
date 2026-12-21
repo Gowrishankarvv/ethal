@@ -3,7 +3,7 @@ import { ChevronRight } from "lucide-react";
 import { requireRole, istMonth, rupees } from "@/lib/guard";
 import { adminClient } from "@/lib/supabase/server";
 import { settings } from "@/lib/api";
-import { chunks, count, demoUserIds, fetchAll, isDemoOrder, istDay, istMidnight, monthLabel, prevMonth, showDemo, type ReportRow } from "@/lib/admin-data";
+import { chunks, count, demoUserIds, plural, stuckWindow, fetchAll, isDemoOrder, istDay, istMidnight, monthLabel, prevMonth, showDemo, type ReportRow } from "@/lib/admin-data";
 import DemoSwitch from "./DemoSwitch";
 import Bars from "./Bars";
 
@@ -22,7 +22,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
   const days = Array.from({ length: 30 }, (_, i) => istDay(new Date(now.getTime() - (29 - i) * 86_400_000)));
   const monthStart = istMidnight(`${month}-01`);
   const from = new Date(Math.min(monthStart.getTime(), istMidnight(days[0]).getTime())).toISOString();
-  const hourAgo = new Date(now.getTime() - 3_600_000).toISOString(), weekAgo = new Date(now.getTime() - 7 * 86_400_000).toISOString();
+  const stuckAt = stuckWindow(now);
 
   const [demoIds, pays, members, reads, { data: report }, { data: lastReport }, { count: pendingApps }, { data: stuck }, cfg] = await Promise.all([
     withDemo ? Promise.resolve(new Set<string>()) : demoUserIds(),
@@ -32,7 +32,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
     supabase.rpc("month_report", { p_month: month, p_include_demo: withDemo }),
     supabase.rpc("month_report", { p_month: prevMonth(month) }), // payouts are real money: never with demo data
     a.from("writers").select("id", { count: "exact", head: true }).eq("monetization_status", "pending"),
-    a.from("payments").select("razorpay_order_id, user_id").eq("status", "created").lt("created_at", hourAgo).gt("created_at", weekAgo).limit(1000),
+    a.from("payments").select("razorpay_order_id, user_id").eq("status", "created").lt("created_at", stuckAt.before).gt("created_at", stuckAt.after).limit(1000),
     settings(),
   ]);
   const real = (uid: string) => !demoIds.has(uid);
@@ -88,18 +88,18 @@ export default async function Overview({ searchParams }: { searchParams: Promise
   const ordersToCheck = (stuck ?? []).filter(keepPay).length;
 
   const cards: [string, string, string][] = [
-    ["Revenue this month", rupees(monthPaise), `${monthLabel(month)} · ${count(monthN)} payments`],
-    ["Revenue today", rupees(todayPays.reduce((s, p) => s + p.amount_paise, 0)), `${count(todayPays.length)} payments`],
+    ["Revenue this month", rupees(monthPaise), `${monthLabel(month)} · ${plural(monthN, "payment")}`],
+    ["Revenue today", rupees(todayPays.reduce((s, p) => s + p.amount_paise, 0)), plural(todayPays.length, "payment")],
     ["Active members", count(activeMembers), "membership not expired"],
     ["New members", count(newMembers), "first payment this month"],
     ["Premium reads", count(monthReads.length), "this month, by members"],
     ["Writers' share", rupees(writersShare), `monetized writers · platform keeps ${cfg.platform}%`],
   ];
-  const actions: [string, number, string][] = [
-    ["Pending applications", pendingApps ?? 0, "/admin/applications"],
-    ["Open reports", 0, "/admin/reports"], // reports table comes in Stage 4
-    ["Orders to check", ordersToCheck, "/admin/orders"],
-    ["Payouts pending", payoutsPending, `/admin/payouts?month=${prevMonth(month)}`],
+  const actions: [string, number, string, string][] = [
+    ["Pending applications", pendingApps ?? 0, "/admin/applications", "monetization"],
+    ["Open reports", 0, "/admin/reports", "copyright, content"], // reports table comes in Stage 4
+    ["Unfinished payments", ordersToCheck, "/admin/orders?status=stuck", "membership, not paid after 1 h"],
+    ["Payouts pending", payoutsPending, `/admin/payouts?month=${prevMonth(month)}`, `${monthLabel(prevMonth(month))}, paid < share`],
   ];
   const q = withDemo ? "?demo=1" : "";
 
@@ -110,7 +110,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
         <DemoSwitch hidden={!withDemo} href={withDemo ? "/admin" : "/admin?demo=1"} />
       </div>
       <p className="mt-1 text-sm text-mute">
-        {hiddenDemo ? <>Demo data hidden: {count(hiddenDemo.n)} demo payments ({rupees(hiddenDemo.paise)}) and everything by @thaal.invalid accounts are left out.</> : <>Showing demo data too. Shares still count only monetized writers.</>}
+        {hiddenDemo ? <>Demo data hidden: {plural(hiddenDemo.n, "demo payment")} ({rupees(hiddenDemo.paise)}) and everything by @thaal.invalid accounts are left out.</> : <>Showing demo data too. Shares still count only monetized writers.</>}
       </p>
 
       <ul className="mt-5 grid grid-cols-2 gap-3 xl:grid-cols-3">
@@ -125,11 +125,11 @@ export default async function Overview({ searchParams }: { searchParams: Promise
 
       <div className="mt-5 rounded-md border-l-4 border-margin bg-sheet p-4 ring-1 ring-rule">
         <h2 className="text-lg font-bold [font-family:var(--font-sans)]">Action needed</h2>
-        <ul className="mt-2 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
-          {actions.map(([k, n, href]) => (
+        <ul className="mt-2 grid gap-2 [grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))]">
+          {actions.map(([k, n, href, sub]) => (
             <li key={k}>
-              <Link href={href} className="flex min-h-11 items-center justify-between gap-2 rounded-md bg-wash px-3 hover:ring-1 hover:ring-ink">
-                <span>{k}</span>
+              <Link href={href} className="flex min-h-14 items-center justify-between gap-2 rounded-md bg-wash px-3 py-1.5 hover:ring-1 hover:ring-ink">
+                <span className="min-w-0"><span className="block whitespace-nowrap">{k}</span><span className="block truncate text-xs text-mute">{sub}</span></span>
                 <span className={`min-w-7 rounded-full px-2 text-center text-sm font-bold ${n ? "bg-margin text-white" : "bg-rule text-mute"}`}>{count(n)}</span>
               </Link>
             </li>

@@ -3,7 +3,7 @@ import { TriangleAlert } from "lucide-react";
 import { requireRole, istMonth, rupees } from "@/lib/guard";
 import { adminClient } from "@/lib/supabase/server";
 import { settings } from "@/lib/api";
-import { count, demoUserIds, fetchAll, isDemoOrder, monthLabel, showDemo, type ReportRow } from "@/lib/admin-data";
+import { count, plural, demoUserIds, fetchAll, isDemoOrder, monthLabel, showDemo, type ReportRow } from "@/lib/admin-data";
 import Pager from "@/components/Pager";
 import DemoSwitch from "../DemoSwitch";
 import { markPaid } from "../actions";
@@ -182,7 +182,7 @@ export default async function Payouts({ searchParams }: { searchParams: Promise<
         {[...byMonth.entries()].sort((x, y) => y[0].localeCompare(x[0])).map(([m, v]) => (
           <li key={m} className="flex flex-wrap items-center justify-between gap-2 py-1">
             <Link className="inline-flex min-h-11 items-center underline" href={keep({ month: m, page: undefined })}>{monthLabel(m)}</Link>
-            <span className="tabular-nums">{rupees(v.paise)} · {count(v.n)} payments{v.demo > 0 && <span className="text-sm text-mute"> · {rupees(v.demo)} demo hidden</span>}</span>
+            <span className="tabular-nums">{rupees(v.paise)} · {plural(v.n, "payment")}{v.demo > 0 && <span className="text-sm text-mute"> · {rupees(v.demo)} demo hidden</span>}</span>
           </li>
         ))}
         {!byMonth.size && <li className="py-3 text-mute">No payments yet.</li>}
