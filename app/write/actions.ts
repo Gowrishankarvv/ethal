@@ -88,3 +88,39 @@ export async function deleteChapter(fd: FormData) {
   await supabase.from("chapters").delete().eq("id", Number(fd.get("cid")));
   redirect(`/write/${storyId}`);
 }
+
+// ---------- covers (0009): the browser uploads to covers/<writer id>/, the server only links the file ----------
+const coverBase = (writerId: string) => `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/covers/${writerId}/`;
+const COVER_FILE = /^[A-Za-z0-9._-]+\.(webp|png|jpe?g)$/;
+
+/** Remove the old cover file if it was one of ours (best effort: a leftover file is harmless). */
+async function dropOldCover(supabase: Awaited<ReturnType<typeof writer>>["supabase"], writerId: string, oldUrl: string | null) {
+  const base = coverBase(writerId);
+  if (oldUrl?.startsWith(base)) await supabase.storage.from("covers").remove([`${writerId}/${oldUrl.slice(base.length)}`]);
+}
+
+/** Link an uploaded cover to a story. Returns an error message, or null when saved. */
+export async function setCover(storyId: number, url: string): Promise<string | null> {
+  const s = await requireRole(["writer", "admin"]);
+  if (isDemoUser(s.user)) return DEMO_READ_ONLY;
+  const { data: story } = await s.supabase.from("stories").select("id, writer_id, cover_url").eq("id", storyId).maybeSingle();
+  if (!story) return "Story not found.";
+  const base = coverBase(story.writer_id);
+  if (!url.startsWith(base) || !COVER_FILE.test(url.slice(base.length))) return "That cover file is not in your covers folder.";
+  const { error } = await s.supabase.from("stories").update({ cover_url: url, updated_at: new Date().toISOString() }).eq("id", storyId);
+  if (error) return error.message;
+  if (story.cover_url !== url) await dropOldCover(s.supabase, story.writer_id, story.cover_url);
+  revalidatePath(`/write/${storyId}`); revalidatePath("/", "layout");
+  return null;
+}
+
+export async function removeCover(fd: FormData) {
+  const storyId = Number(fd.get("id"));
+  const { supabase } = await writer(`/write/${storyId}`);
+  const { data: story } = await supabase.from("stories").select("writer_id, cover_url").eq("id", storyId).maybeSingle();
+  if (!story) return;
+  await supabase.from("stories").update({ cover_url: null, updated_at: new Date().toISOString() }).eq("id", storyId);
+  await dropOldCover(supabase, story.writer_id, story.cover_url);
+  revalidatePath(`/write/${storyId}`); revalidatePath("/", "layout");
+  redirect(`/write/${storyId}?saved=cover`);
+}

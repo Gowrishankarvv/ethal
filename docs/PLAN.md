@@ -198,3 +198,8 @@ Each step: build → `npx tsc --noEmit` + `npm run build` → test at localhost:
 - [x] Admin settings switches pf_early_access / pf_member_themes (no migration, settings table)
 - [x] Membership page free vs member table
 - [ ] Stage E items later
+
+### Cover v2 Part B + C (21 Dec 2026)
+- [x] 0009_covers.sql written + PGlite tested (78/78 with 0001→0009): bucket 2 MB webp/png/jpeg, own folder covers/<writer id>/, demo accounts blocked, cover_url guard
+- [x] Story edit page: upload (2:3 drag/zoom crop → 800×1200 webp, jpeg fallback), remove cover, cover maker (6 templates, 7 pictures, palettes, mirror, save + PNG download)
+- [ ] Owner runs 0009, then test a real upload with a non-demo writer account
