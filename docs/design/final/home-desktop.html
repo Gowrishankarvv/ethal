@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ml">
+<head>
+<meta charset="utf-8">
+<title>ഇതൾ ഹോം</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manjari:wght@400;700&family=Noto+Serif+Malayalam:wght@400;600&display=swap">
+<style>
+body{margin:0;background:#fbfaf7;color:#1e2b4a;font-family:Manjari,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#1e2b4a;text-decoration:none}a:hover{color:#d1453b}
+button{font-family:inherit;cursor:pointer}
+.sf{font-family:'Noto Serif Malayalam',serif}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(60px,-30px) scale(1.15)}100%{transform:translate(0,0) scale(1)}}
+@keyframes drift2{0%{transform:translate(0,0)}50%{transform:translate(-80px,40px) scale(1.2)}100%{transform:translate(0,0)}}
+@keyframes rain{from{background-position:0 0}to{background-position:-40px 260px}}
+@keyframes float{0%,100%{transform:translateY(0) rotate(2deg)}50%{transform:translateY(-12px) rotate(-1deg)}}
+@keyframes fill{from{width:0}to{width:100%}}
+@keyframes shine{from{transform:translateX(-120%) skewX(-20deg)}to{transform:translateX(320%) skewX(-20deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes flame{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+.blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.55;animation:drift 14s ease-in-out infinite}
+.blob.b2{animation:drift2 18s ease-in-out infinite}
+.rainfx{position:absolute;inset:0;background-image:repeating-linear-gradient(100deg,transparent 0 18px,rgba(255,255,255,.07) 18px 19px);animation:rain 1.4s linear infinite;pointer-events:none}
+.flt{animation:float 6s ease-in-out infinite}
+.slide{transition:opacity .8s ease,transform .8s ease}
+.bar i{display:block;height:100%;background:#fff;border-radius:3px;animation:fill 6s linear forwards}
+.bk{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}.card:hover .bk{transform:translateY(-8px) rotate(-1.5deg);box-shadow:0 22px 30px -10px rgba(30,43,74,.45)}
+.mood{transition:transform .3s}.mood:hover{transform:translateY(-4px)}
+.shine{position:absolute;top:0;bottom:0;width:30%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);animation:shine 3.6s ease-in-out infinite}
+.rise{animation:rise .7s ease both}.fl{display:inline-block;animation:flame 1.6s ease-in-out infinite}
+.row{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 8px;scrollbar-width:none}.row>*{scroll-snap-align:start;flex:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-direction:column">
+
+<header style="position:sticky;top:0;z-index:5;background:rgba(251,250,247,.88);backdrop-filter:blur(12px);border-bottom:1px solid #ebe8e1">
+<div style="max-width:1240px;margin:0 auto;padding:0 24px;height:72px;display:flex;align-items:center;gap:36px">
+<a href="#" style="font-weight:700;font-size:28px;line-height:1;display:flex;align-items:center;gap:10px"><span style="width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,#d1453b,#e8875a);display:inline-flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2c4 5 6 9 6 12a6 6 0 0 1-12 0c0-3 2-7 6-12z"/></svg></span>ഇതൾ</a>
+<nav style="display:flex;gap:28px;font-size:15px"><a href="#" style="font-weight:700">കഥകൾ</a><a href="#" style="color:#5d6680">എഴുത്തുകാർ</a><a href="#" style="color:#5d6680">പുസ്തകക്കട</a></nav>
+<label style="margin-left:auto;width:300px;height:42px;border-radius:12px;background:#f1efe9;display:flex;align-items:center;gap:10px;padding:0 14px;color:#7a8196"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input placeholder="കഥകൾ, എഴുത്തുകാർ തിരയുക" style="border:0;background:none;outline:none;font:15px Manjari,sans-serif;flex:1;color:#1e2b4a"></label>
+<a href="#" style="font-size:15px;color:#3a4663">ലോഗിൻ</a>
+<a href="#" style="height:42px;display:inline-flex;align-items:center;gap:8px;padding:0 18px;border-radius:12px;color:#fff;font-weight:700;font-size:14px;background:linear-gradient(135deg,#d1453b,#e46a4a);box-shadow:0 8px 18px -8px rgba(209,69,59,.7)">അംഗമാകൂ · ₹49</a>
+</div></header>
+
+<main style="max-width:1240px;width:100%;margin:0 auto;padding:28px 24px 0;box-sizing:border-box">
+
+<section style="position:relative;height:400px;border-radius:24px;overflow:hidden;color:#fff;background:#141a30">
+<sc-for list="{{slides}}" as="s" hint-placeholder-count="1">
+<div class="slide" style="position:absolute;inset:0;opacity:{{s.op}};transform:{{s.tf}};background:{{s.bg}}">
+<div class="blob" style="width:420px;height:420px;left:-80px;top:-120px;background:{{s.c1}}"></div>
+<div class="blob b2" style="width:380px;height:380px;right:120px;bottom:-160px;background:{{s.c2}}"></div>
+<sc-if value="{{s.rain}}" hint-placeholder-val="{{true}}"><div class="rainfx"></div></sc-if>
+<div style="position:relative;height:100%;display:flex;align-items:center;gap:48px;padding:0 64px 0 72px">
+<div style="flex:1;max-width:600px">
+<div style="display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;padding:6px 12px;border-radius:20px;background:rgba(255,255,255,.12);backdrop-filter:blur(6px)"><span style="width:7px;height:7px;border-radius:50%;background:{{s.dot}};box-shadow:0 0 12px {{s.dot}}"></span>{{s.kick}}</div>
+<h1 class="sf" style="font-weight:600;font-size:52px;line-height:1.15;margin:16px 0 10px">{{s.title}}</h1>
+<p style="font-size:15px;color:rgba(255,255,255,.75);margin:0 0 6px">{{s.meta}}</p>
+<p class="sf" style="font-size:16px;line-height:1.75;color:rgba(255,255,255,.85);margin:14px 0 26px;max-width:520px">{{s.line}}</p>
+<div style="display:flex;gap:12px;align-items:center"><a href="#" style="height:48px;display:inline-flex;align-items:center;gap:8px;padding:0 24px;border-radius:13px;background:#fff;color:#1e2b4a;font-weight:700;font-size:15px;box-shadow:0 10px 24px -10px rgba(0,0,0,.5)">{{s.cta}}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><span style="font-size:13px;color:rgba(255,255,255,.7)">{{s.note}}</span></div>
+</div>
+<div class="flt" style="margin-left:auto;margin-right:40px;position:relative">
+<div style="position:absolute;inset:20px -20px -30px;background:{{s.dot}};filter:blur(50px);opacity:.45"></div>
+<img src="{{s.img}}" alt="" style="position:relative;display:block;width:200px;height:300px;object-fit:cover;border-radius:4px 10px 10px 4px;box-shadow:0 30px 50px -12px rgba(0,0,0,.65)">
+</div></div></div>
+</sc-for>
+<div style="position:absolute;left:72px;bottom:28px;display:flex;gap:8px;align-items:center">
+<sc-for list="{{slides}}" as="s" hint-placeholder-count="4"><button aria-label="{{s.kick}}" onClick="{{s.go}}" class="bar" style="width:{{s.dw}};height:5px;border:0;padding:0;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden;transition:width .4s"><sc-if value="{{s.on}}" hint-placeholder-val="{{false}}"><i></i></sc-if></button></sc-for>
+</div>
+<div style="position:absolute;right:24px;bottom:24px;display:flex;gap:8px">
+<button aria-label="മുമ്പത്തെ" onClick="{{prev}}" style="width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+<button aria-label="അടുത്തത്" onClick="{{next}}" style="width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+</div>
+</section>
+
+<div style="display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;margin-top:20px">
+<a href="#" style="display:flex;gap:16px;align-items:center;padding:12px 20px 12px 12px;border-radius:18px;background:#fff;border:1px solid #ebe8e1">
+<img src="/_blob/ad9c430bac81d52134549d245db34fa4" alt="" style="width:52px;height:78px;object-fit:cover;border-radius:3px 6px 6px 3px">
+<div style="flex:1"><div style="font-size:12px;color:#6b7489">തുടർന്ന് വായിക്കാം</div><div style="font-weight:700;font-size:17px;margin:2px 0 8px">പതിമൂന്നാം വിളക്ക് · ഭാഗം 3</div>
+<div style="height:6px;border-radius:4px;background:#f1efe9"><div style="width:43%;height:6px;border-radius:4px;background:linear-gradient(90deg,#d1453b,#f0a35e)"></div></div></div>
+<div style="text-align:center;padding-left:16px;border-left:1px solid #ebe8e1"><div style="font-size:22px;font-weight:700;color:#d1453b"><span class="fl"><svg width="20" height="20" viewBox="0 0 24 24" fill="#e8743b" aria-hidden="true"><path d="M12 2c4 5 6 9 6 12a6 6 0 0 1-12 0c0-2 1-4 2-5 0 2 1 3 2 3 0-4 1-7 2-10z"/></svg></span> 5</div><div style="font-size:11px;color:#6b7489">ദിവസം തുടർച്ച</div></div>
+</a>
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-content:center">
+<sc-for list="{{chips}}" as="c" hint-placeholder-count="7"><button onClick="{{c.pick}}" style="height:40px;padding:0 16px;border-radius:20px;border:0;font-size:14px;background:{{c.bg}};color:{{c.fg}};transition:all .25s">{{c.label}}</button></sc-for>
+</div></div>
+
+<h2 class="sf" style="font-weight:600;font-size:26px;margin:52px 0 6px">ഇന്ന് എന്ത് വായിക്കണം?</h2>
+<p style="margin:0 0 18px;color:#6b7489;font-size:14px">മൂഡ് തിരഞ്ഞെടുക്കൂ, ഇതൾ കഥ കണ്ടെത്തും</p>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px">
+<sc-for list="{{moods}}" as="m" hint-placeholder-count="4">
+<a href="#" class="mood" style="position:relative;height:128px;border-radius:18px;overflow:hidden;padding:18px;color:#fff;background:{{m.bg}};display:flex;flex-direction:column;justify-content:flex-end">
+<img src="{{m.img}}" alt="" style="position:absolute;right:-18px;top:-10px;width:110px;height:165px;object-fit:cover;border-radius:6px;transform:rotate(12deg);opacity:.4">
+<div style="position:relative;font-weight:700;font-size:18px">{{m.t}}</div><div style="position:relative;font-size:12.5px;opacity:.85">{{m.s}}</div></a>
+</sc-for></div>
+
+<div style="display:flex;align-items:flex-end;justify-content:space-between;margin:52px 0 18px"><div><h2 class="sf" style="font-weight:600;font-size:26px;margin:0">ഇപ്പോൾ ട്രെൻഡിങ്</h2><p style="margin:4px 0 0;color:#6b7489;font-size:14px">ഈ ആഴ്ച ഏറ്റവും കൂടുതൽ വായിച്ചവ</p></div><a href="#" style="font-weight:700;font-size:14px">എല്ലാം കാണുക →</a></div>
+<div class="row">
+<sc-for list="{{trend}}" as="b" hint-placeholder-count="7">
+<a href="#" class="card" style="width:160px">
+<div style="position:relative"><img class="bk" src="{{b.img}}" alt="" style="display:block;width:160px;height:240px;object-fit:cover;border-radius:3px 9px 9px 3px;box-shadow:0 12px 20px -8px rgba(30,43,74,.4)">
+<div style="position:absolute;inset:auto 0 0 0;height:50%;border-radius:0 0 9px 3px;background:linear-gradient(transparent,rgba(0,0,0,.7));pointer-events:none"></div>
+<div class="sf" style="position:absolute;left:14px;right:12px;bottom:12px;color:#fff;font-size:15px;line-height:1.3;pointer-events:none">{{b.t}}</div>
+<button aria-label="ലൈബ്രറിയിൽ ചേർക്കുക" onClick="{{b.mark}}" style="position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:10px;border:0;background:rgba(255,255,255,.92);color:#1e2b4a;display:flex;align-items:center;justify-content:center"><svg width="15" height="15" viewBox="0 0 24 24" fill="{{b.mf}}" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button></div>
+<div style="font-weight:700;font-size:15px;margin-top:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{b.t}}</div>
+<div style="font-size:13px;color:#6b7489">{{b.w}}</div><div style="font-size:12px;color:#7a8196;margin-top:3px">{{b.r}} വായന · {{b.g}}</div></a>
+</sc-for></div>
+
+<section style="position:relative;margin-top:56px;border-radius:24px;overflow:hidden;padding:36px 48px;display:flex;align-items:center;gap:44px;color:#fff;background:linear-gradient(115deg,#24123f 0%,#5b2a6e 45%,#c2577a 80%,#f0a35e 100%)">
+<div class="shine"></div>
+<img class="flt" src="/_blob/8b8e73ba965a3c26c9725e4bc6a6603e" alt="" style="position:relative;width:130px;height:195px;object-fit:cover;border-radius:3px 8px 8px 3px;box-shadow:8px 8px 0 -1px #fff4e6,0 24px 36px -10px rgba(0,0,0,.6)">
+<div style="position:relative;flex:1"><div style="font-size:13px;font-weight:700;color:#ffd7b0">പുതിയ പ്രിന്റ് പുസ്തകം</div>
+<h3 class="sf" style="font-weight:600;font-size:32px;margin:8px 0;line-height:1.25">അമേയ, ഇനി കയ്യിലെടുത്ത് വായിക്കാം</h3>
+<p style="margin:0;font-size:15px;color:rgba(255,255,255,.82);line-height:1.6;max-width:520px">അഗ്നി ഗീതുവിന്റെ ആദ്യ നോവൽ. 212 പേജ്, എഴുത്തുകാരി ഒപ്പിട്ട് നേരിട്ട് അയച്ചുതരും. കേരളത്തിൽ 4–6 ദിവസം.</p></div>
+<div style="position:relative;text-align:right"><div style="font:700 34px system-ui">₹249 <s style="font-size:15px;font-weight:500;opacity:.85">₹299</s></div>
+<a href="#" style="margin-top:12px;height:48px;display:inline-flex;align-items:center;padding:0 24px;border-radius:13px;background:#fff;color:#24123f;font-weight:700">ഓർഡർ ചെയ്യുക</a></div>
+</section>
+
+<div style="display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;margin-top:56px">
+<div>
+<h2 class="sf" style="font-weight:600;font-size:26px;margin:0 0 18px">ടോപ്പ് 10 · ഈ ആഴ്ച</h2>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px">
+<sc-for list="{{top}}" as="x" hint-placeholder-count="6">
+<a href="#" style="display:flex;align-items:center;gap:14px;padding:8px;border-radius:14px">
+<span class="sf" style="font-size:40px;font-weight:600;width:36px;text-align:center;background:linear-gradient(180deg,#d1453b,#f0a35e);-webkit-background-clip:text;background-clip:text;color:transparent">{{x.n}}</span>
+<img src="{{x.img}}" alt="" style="width:46px;height:69px;object-fit:cover;border-radius:2px 5px 5px 2px">
+<div style="min-width:0"><div style="font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{x.t}}</div><div style="font-size:12.5px;color:#6b7489">{{x.w}} · {{x.r}}</div></div></a>
+</sc-for></div></div>
+<div style="border-radius:22px;padding:26px;background:linear-gradient(160deg,#fff 0%,#fdf0e6 100%);border:1px solid #f0e4d6">
+<div style="font-size:13px;font-weight:700;color:#b5532c">എഴുത്തുകാരി · ഈ ആഴ്ച</div>
+<div style="display:flex;align-items:center;gap:16px;margin:16px 0">
+<div style="width:72px;height:72px;border-radius:50%;padding:3px;background:conic-gradient(#d1453b,#f0a35e,#c2577a,#d1453b)"><div class="sf" style="width:100%;height:100%;border-radius:50%;background:#2c3a5c;color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px">ശ്രീ</div></div>
+<div><div style="font-weight:700;font-size:20px">ശ്രീനില</div><div style="font-size:13px;color:#6b7489">12 കഥകൾ · 3.4K ഫോളോവർമാർ</div></div></div>
+<p class="sf" style="margin:0 0 18px;font-size:15px;line-height:1.75;color:#3a4663">മഴയും ചായക്കടകളും ബസ് സ്റ്റോപ്പുകളും. സാധാരണ മനുഷ്യരുടെ ചെറിയ പ്രണയങ്ങൾ എഴുതുന്നു.</p>
+<div style="display:flex;gap:10px"><button onClick="{{follow}}" style="height:44px;flex:1;border-radius:12px;border:0;font-weight:700;font-size:14px;background:{{fbg}};color:{{ffg}};transition:all .25s">{{flabel}}</button><a href="#" style="height:44px;padding:0 16px;border-radius:12px;border:1px solid #e3d6c6;display:inline-flex;align-items:center;font-size:14px">കഥകൾ കാണുക</a></div>
+</div></div>
+
+<div style="display:flex;align-items:flex-end;justify-content:space-between;margin:56px 0 18px"><div><h2 class="sf" style="font-weight:600;font-size:26px;margin:0">പുസ്തകക്കട</h2><p style="margin:4px 0 0;color:#6b7489;font-size:14px">എഴുത്തുകാർ നേരിട്ട് അയക്കുന്ന പ്രിന്റ് പുസ്തകങ്ങൾ</p></div><a href="#" style="font-weight:700;font-size:14px">കട മുഴുവൻ →</a></div>
+<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px">
+<sc-for list="{{store}}" as="p" hint-placeholder-count="4">
+<a href="#" class="card">
+<div style="height:220px;border-radius:18px;background:{{p.bg}};display:flex;align-items:center;justify-content:center"><img class="bk" src="{{p.img}}" alt="" style="width:116px;height:174px;object-fit:cover;border-radius:2px 6px 6px 2px;box-shadow:5px 5px 0 -1px #fffaf0,5px 5px 0 0 #d8cbb5,0 16px 22px -8px rgba(30,43,74,.45)"></div>
+<div style="font-weight:700;font-size:15px;margin-top:14px">{{p.t}}</div><div style="font-size:13px;color:#6b7489">{{p.w}}</div>
+<div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px"><div><span style="font:700 18px system-ui">₹{{p.price}}</span> <s style="font:12px system-ui;color:#7a8196">{{p.mrp}}</s></div><span style="width:40px;height:40px;border-radius:12px;background:#1e2b4a;color:#fff;display:inline-flex;align-items:center;justify-content:center"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h11.5l2-8H6.5"/></svg></span></div></a>
+</sc-for>
+<a href="#" style="border-radius:18px;padding:24px;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(160deg,#1e2b4a,#3b2f63);color:#fff">
+<span style="width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;margin-bottom:16px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f0a35e" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>
+<div class="sf" style="font-size:19px;line-height:1.4">നിങ്ങളുടെ പുസ്തകവും ഇവിടെ വിൽക്കാം</div>
+<div style="font-size:13px;line-height:1.6;opacity:.75;margin-top:8px">ഓർഡർ വന്നാൽ നിങ്ങൾ അയക്കുക. ഇതളിന് 10% മാത്രം.</div>
+<div style="color:#f0a35e;font-weight:700;font-size:14px;margin-top:16px">വിൽപന തുടങ്ങാം →</div></a>
+</div>
+
+<div style="display:flex;align-items:flex-end;justify-content:space-between;margin:56px 0 18px"><h2 class="sf" style="font-weight:600;font-size:26px;margin:0">പ്രണയം</h2><a href="#" style="font-weight:700;font-size:14px">എല്ലാം കാണുക →</a></div>
+<div class="row">
+<sc-for list="{{love}}" as="b" hint-placeholder-count="7">
+<a href="#" class="card" style="width:160px">
+<div style="position:relative"><img class="bk" src="{{b.img}}" alt="" style="display:block;width:160px;height:240px;object-fit:cover;border-radius:3px 9px 9px 3px;box-shadow:0 12px 20px -8px rgba(30,43,74,.4)">
+<div style="position:absolute;inset:auto 0 0 0;height:50%;border-radius:0 0 9px 3px;background:linear-gradient(transparent,rgba(0,0,0,.7));pointer-events:none"></div>
+<div class="sf" style="position:absolute;left:14px;right:12px;bottom:12px;color:#fff;font-size:15px;line-height:1.3;pointer-events:none">{{b.t}}</div></div>
+<div style="font-weight:700;font-size:15px;margin-top:14px">{{b.t}}</div><div style="font-size:13px;color:#6b7489">{{b.w}} · {{b.r}} വായന</div></a>
+</sc-for></div>
+
+<section style="position:relative;overflow:hidden;margin-top:64px;border-radius:26px;padding:44px 56px;color:#fff;background:linear-gradient(120deg,#d1453b 0%,#c2577a 50%,#5b2a6e 100%);display:flex;align-items:center;gap:40px">
+<div class="blob" style="width:300px;height:300px;right:-60px;top:-120px;background:#f0a35e"></div>
+<div style="position:relative;flex:1"><h2 class="sf" style="font-weight:600;font-size:32px;margin:0 0 10px">മാസം ₹49-ന് എല്ലാ കഥകളും</h2>
+<div style="display:flex;flex-wrap:wrap;gap:10px 24px;font-size:15px;opacity:.92"><span>✓ പ്രീമിയം ഭാഗങ്ങൾ</span><span>✓ പുതിയ ഭാഗങ്ങൾ ആദ്യം</span><span>✓ രാത്രി തീമുകൾ, ഗായത്രി ഫോണ്ട്</span><span>✓ എഴുത്തുകാർക്ക് നേരിട്ട് വരുമാനം</span></div></div>
+<a href="#" style="position:relative;height:52px;display:inline-flex;align-items:center;padding:0 28px;border-radius:14px;background:#fff;color:#c0392b;font-weight:700;font-size:16px;box-shadow:0 12px 24px -10px rgba(0,0,0,.4)">അംഗമാകൂ</a>
+</section>
+<p style="font-size:12px;color:#7a8196;margin:14px 0 0">കഥകൾ, എണ്ണം, വില എല്ലാം സാമ്പിൾ.</p>
+</main>
+
+<footer style="margin-top:56px;border-top:1px solid #ebe8e1;padding:28px 24px;text-align:center;font-size:13px;color:#6b7489">ഇതൾ · മലയാളം വായനയുടെ ഇടം · എഴുത്തുകാർക്ക് · സഹായം · നിബന്ധനകൾ</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":3250}}'>
+class Component extends DCLogic {
+  constructor(p){super(p);this.state={i:0,chip:0,marks:{},fol:false};}
+  componentDidMount(){
+    const mq=window.matchMedia('(prefers-reduced-motion: reduce)');
+    const run=()=>{clearInterval(this.t);if(!mq.matches)this.t=setInterval(()=>this.setState({i:(this.state.i+1)%4}),6000);};
+    run();this.mq=mq;this.run=run;mq.addEventListener('change',run);
+  }
+  componentWillUnmount(){clearInterval(this.t);this.mq&&this.mq.removeEventListener('change',this.run);}
+  go(n){this.setState({i:(n+4)%4});this.run&&this.run();}
+  renderVals(){
+    const B='/_blob/',K=B+'11ab34d14eb756c8c9f78ea876a571e3',RN=B+'f2ce13b583bbae91a234121b1189c6a2',V=B+'ad9c430bac81d52134549d245db34fa4',BU=B+'eb24783064a4eb5b91322a3b7280236a',T=B+'418c154dddae73d6cbd146587a3b4f09',L=B+'0676a0c247e961db6ad982d2c67a6464',MO=B+'8b8e73ba965a3c26c9725e4bc6a6603e',H=B+'1748d1c80f32158ab77b3212130986dc';
+    const S=[
+      {kick:'ഇന്നത്തെ കഥ',title:'ചായക്കടയിലെ മഴ',meta:'ശ്രീനില · പ്രണയം · 4 ഭാഗം · ★ 4.8',line:'മഴ തോർന്നിട്ടും അവൾ ആ ചായക്കടയിൽ നിന്ന് ഇറങ്ങിയില്ല. ആരെയോ കാത്തിരിക്കുന്ന പോലെ.',cta:'ആദ്യ ഭാഗം വായിക്കൂ',note:'സൗജന്യം',img:RN,bg:'linear-gradient(120deg,#121a33 0%,#263459 55%,#4a3a6b 100%)',c1:'#4b6fb8',c2:'#c2577a',dot:'#7fb2ff',rain:true},
+      {kick:'പുതിയ പ്രിന്റ് പുസ്തകം',title:'അമേയ',meta:'അഗ്നി ഗീതു · നോവൽ · 212 പേജ്',line:'ഒരു പെൺകുട്ടി, ഒരു നഗരം, പറയാതെ പോയ ഒരുപാട് കാര്യങ്ങൾ. ഇനി കയ്യിലെടുത്ത് വായിക്കാം.',cta:'ഓർഡർ ചെയ്യുക · ₹249',note:'വീട്ടിലെത്തും',img:MO,bg:'linear-gradient(120deg,#1a0f30 0%,#4a2463 55%,#9b3f6e 100%)',c1:'#8a4fd1',c2:'#f0a35e',dot:'#f3c6ff',rain:false},
+      {kick:'അംഗത്വം',title:'മാസം ₹49-ന് എല്ലാം',meta:'പ്രീമിയം ഭാഗങ്ങൾ · ആദ്യ വായന · രാത്രി തീമുകൾ',line:'നിങ്ങൾ വായിക്കുന്ന ഓരോ ഭാഗവും എഴുത്തുകാരന് നേരിട്ട് വരുമാനമാകും.',cta:'അംഗമാകൂ',note:'എപ്പോൾ വേണമെങ്കിലും നിർത്താം',img:V,bg:'linear-gradient(120deg,#2a0f12 0%,#7a2a22 55%,#d1663b 100%)',c1:'#f0a35e',c2:'#d1453b',dot:'#ffc56b',rain:false},
+      {kick:'എഴുത്തുകാർക്ക്',title:'നിങ്ങളുടെ കഥയും ഇവിടെ',meta:'സൗജന്യമായി പ്രസിദ്ധീകരിക്കാം · വായനയ്ക്ക് വരുമാനം',line:'ഫോളോവർമാരെ നേടൂ, മോണിറ്റൈസേഷൻ തുടങ്ങൂ, പുസ്തകം കടയിൽ വിൽക്കൂ.',cta:'എഴുതി തുടങ്ങാം',note:'700+ എഴുത്തുകാർ കാത്തിരിക്കുന്നു',img:K,bg:'linear-gradient(120deg,#0f2a2a 0%,#1f5a55 55%,#4f9a7a 100%)',c1:'#5fc9a0',c2:'#f4c88a',dot:'#9ff0cf',rain:false}];
+    const i=this.state.i;
+    const slides=S.map((s,n)=>({...s,op:n===i?1:0,tf:n===i?'none':'scale(1.04)',on:n===i,dw:n===i?'44px':'14px',go:()=>this.go(n)}));
+    const CH=['എല്ലാം','നോവൽ','ചെറുകഥ','ത്രില്ലർ','പ്രണയം','കവിത','ഹൊറർ','ഓർമ്മക്കുറിപ്പ്'];
+    const chips=CH.map((label,n)=>{const on=n===this.state.chip;return{label,bg:on?'linear-gradient(135deg,#1e2b4a,#3b2f63)':'#f1efe9',fg:on?'#fff':'#3a4663',pick:()=>this.setState({chip:n})};});
+    const moods=[{t:'മഴക്കാല കഥകൾ',s:'ജനലരികിൽ ഇരുന്ന് വായിക്കാൻ',img:RN,bg:'linear-gradient(135deg,#26324f,#5d6f96)'},{t:'5 മിനിറ്റ് വായന',s:'ബസ്സിലും ചായക്കിടയിലും',img:BU,bg:'linear-gradient(135deg,#8f3a1c,#c9692f)'},{t:'രാത്രി വായന',s:'ഉറക്കത്തിന് മുൻപ്',img:MO,bg:'linear-gradient(135deg,#1a1440,#5b2a6e)'},{t:'ഹൃദയം തൊടുന്നവ',s:'കണ്ണ് നിറയ്ക്കുന്ന കഥകൾ',img:L,bg:'linear-gradient(135deg,#a8455e,#e48aa0)'}];
+    const mk=(arr)=>arr.map((b,n)=>{const key=b.t;const on=!!this.state.marks[key];return{...b,mf:on?'currentColor':'none',mark:(e)=>{e&&e.preventDefault&&e.preventDefault();this.setState({marks:{...this.state.marks,[key]:!on}});}};});
+    const trend=mk([{t:'പതിമൂന്നാം വിളക്ക്',w:'കടൽക്കാക്ക',g:'ത്രില്ലർ',r:'12.4K',img:V},{t:'കായലോരം',w:'ശ്രീനില',g:'നോവൽ',r:'9.8K',img:K},{t:'അവസാന ബസ്',w:'കടൽക്കാക്ക',g:'ചെറുകഥ',r:'7.1K',img:BU},{t:'തീവണ്ടി ഓർമ്മകൾ',w:'മേഘരാഗം',g:'നോവൽ',r:'6.3K',img:T},{t:'കത്തുകളുടെ കാലം',w:'പുഴയോരം',g:'പ്രണയം',r:'5.9K',img:L},{t:'അമ്മൂമ്മയുടെ കുന്ന്',w:'മഞ്ചാടി',g:'ചെറുകഥ',r:'4.2K',img:H},{t:'നിലാവിന്റെ വീട്',w:'അഗ്നി',g:'പ്രണയം',r:'3.1K',img:MO}]);
+    const top=[['ചായക്കടയിലെ മഴ','ശ്രീനില','8.7K',RN],['പതിമൂന്നാം വിളക്ക്','കടൽക്കാക്ക','12.4K',V],['കായലോരം','ശ്രീനില','9.8K',K],['അവസാന ബസ്','കടൽക്കാക്ക','7.1K',BU],['തീവണ്ടി ഓർമ്മകൾ','മേഘരാഗം','6.3K',T],['കത്തുകളുടെ കാലം','പുഴയോരം','5.9K',L]].map((a,n)=>({n:n+1,t:a[0],w:a[1],r:a[2],img:a[3]}));
+    const store=[{t:'അമേയ',w:'അഗ്നി ഗീതു · നോവൽ',price:249,mrp:'₹299',img:MO,bg:'linear-gradient(160deg,#efe6f7,#f7e6ee)'},{t:'ഏക',w:'അഗ്നി ഗീതു · കഥകൾ',price:199,mrp:'',img:K,bg:'linear-gradient(160deg,#fbeedd,#f6e1d3)'},{t:'പതിമൂന്നാം വിളക്ക്',w:'കടൽക്കാക്ക · ത്രില്ലർ',price:279,mrp:'',img:V,bg:'linear-gradient(160deg,#f3e9e2,#ecdcd3)'},{t:'അവസാന ബസ്',w:'കടൽക്കാക്ക · കഥകൾ',price:179,mrp:'₹220',img:BU,bg:'linear-gradient(160deg,#fdf0dc,#f5e2c8)'}];
+    const love=[{t:'ചായക്കടയിലെ മഴ',w:'ശ്രീനില',r:'8.7K',img:RN},{t:'കത്തുകളുടെ കാലം',w:'പുഴയോരം',r:'5.9K',img:L},{t:'നിലാവിന്റെ വീട്',w:'അഗ്നി',r:'3.1K',img:MO},{t:'മഴയുടെ താൾ',w:'അഗ്നി',r:'2.8K',img:K},{t:'വേനൽ',w:'മഞ്ചാടി',r:'2.2K',img:H},{t:'യാത്ര',w:'മേഘരാഗം',r:'1.9K',img:T},{t:'ഇടവഴി',w:'പുഴയോരം',r:'1.4K',img:BU}];
+    const f=this.state.fol;
+    return {slides,chips,moods,trend,top,store,love,prev:()=>this.go(i-1),next:()=>this.go(i+1),
+      follow:()=>this.setState({fol:!f}),flabel:f?'ഫോളോ ചെയ്യുന്നു ✓':'＋ ഫോളോ ചെയ്യുക',fbg:f?'#e9f4ec':'linear-gradient(135deg,#d1453b,#e46a4a)',ffg:f?'#1f7a3f':'#fff'};
+  }
+}
+</script>
+</body>
+</html>

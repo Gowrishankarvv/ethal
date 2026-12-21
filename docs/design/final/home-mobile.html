@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ml">
+<head>
+<meta charset="utf-8">
+<title>ഇതൾ ഹോം മൊബൈൽ</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manjari:wght@400;700&family=Noto+Serif+Malayalam:wght@400;600&display=swap">
+<style>
+body{margin:0;background:#fbfaf7;color:#1e2b4a;font-family:Manjari,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#1e2b4a;text-decoration:none}a:hover{color:#d1453b}
+button{font-family:inherit;cursor:pointer}
+.sf{font-family:'Noto Serif Malayalam',serif}
+@keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(40px,-30px) scale(1.2)}}
+@keyframes rain{from{background-position:0 0}to{background-position:-30px 220px}}
+@keyframes float{0%,100%{transform:translateY(0) rotate(2deg)}50%{transform:translateY(-10px) rotate(-1deg)}}
+@keyframes fill{from{width:0}to{width:100%}}
+@keyframes shine{from{transform:translateX(-120%) skewX(-20deg)}to{transform:translateX(420%) skewX(-20deg)}}
+.blob{position:absolute;border-radius:50%;filter:blur(50px);opacity:.55;animation:drift 12s ease-in-out infinite}
+.rainfx{position:absolute;inset:0;background-image:repeating-linear-gradient(100deg,transparent 0 14px,rgba(255,255,255,.08) 14px 15px);animation:rain 1.3s linear infinite}
+.flt{animation:float 6s ease-in-out infinite}.slide{transition:opacity .8s ease}
+.bar i{display:block;height:100%;background:#fff;border-radius:3px;animation:fill 6s linear forwards}
+.shine{position:absolute;top:0;bottom:0;width:30%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);animation:shine 3.6s ease-in-out infinite}
+.row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:4px 16px 8px;scrollbar-width:none}.row>*{scroll-snap-align:start;flex:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="width:390px;height:3000px;position:relative;overflow:hidden;background:#fbfaf7">
+<header style="height:64px;padding:0 16px;display:flex;align-items:center;justify-content:space-between">
+<a href="#" style="font-weight:700;font-size:25px;display:flex;align-items:center;gap:8px"><span style="width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#d1453b,#e8875a);display:inline-flex;align-items:center;justify-content:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2c4 5 6 9 6 12a6 6 0 0 1-12 0c0-3 2-7 6-12z"/></svg></span>ഇതൾ</a>
+<div style="display:flex;gap:8px"><button aria-label="തിരയുക" style="width:44px;height:44px;border-radius:12px;border:0;background:#f1efe9;color:#3a4663;display:flex;align-items:center;justify-content:center"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><a href="#" style="height:44px;display:inline-flex;align-items:center;padding:0 14px;border-radius:12px;color:#fff;font-weight:700;font-size:13px;background:linear-gradient(135deg,#d1453b,#e46a4a)">അംഗമാകൂ</a></div>
+</header>
+<div style="padding:0 16px">
+
+<section style="position:relative;height:440px;border-radius:22px;overflow:hidden;color:#fff;background:#141a30">
+<sc-for list="{{slides}}" as="s" hint-placeholder-count="1">
+<div class="slide" style="position:absolute;inset:0;opacity:{{s.op}};background:{{s.bg}}">
+<div class="blob" style="width:260px;height:260px;left:-60px;top:-60px;background:{{s.c1}}"></div>
+<div class="blob" style="width:240px;height:240px;right:-80px;bottom:60px;background:{{s.c2}}"></div>
+<sc-if value="{{s.rain}}" hint-placeholder-val="{{true}}"><div class="rainfx"></div></sc-if>
+<div class="flt" style="position:absolute;top:30px;left:50%;margin-left:-66px"><img src="{{s.img}}" alt="" style="display:block;width:132px;height:198px;object-fit:cover;border-radius:3px 8px 8px 3px;box-shadow:0 24px 36px -10px rgba(0,0,0,.65)"></div>
+<div style="position:absolute;left:0;right:0;bottom:0;padding:0 20px 44px;text-align:center;background:linear-gradient(transparent,rgba(10,14,30,.6) 40%)">
+<div style="display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;padding:5px 11px;border-radius:20px;background:rgba(255,255,255,.14)"><span style="width:6px;height:6px;border-radius:50%;background:{{s.dot}}"></span>{{s.kick}}</div>
+<h1 class="sf" style="font-weight:600;font-size:28px;line-height:1.25;margin:10px 0 4px">{{s.title}}</h1>
+<p style="font-size:13px;color:rgba(255,255,255,.75);margin:0 0 14px">{{s.meta}}</p>
+<a href="#" style="height:46px;display:flex;align-items:center;justify-content:center;border-radius:13px;background:#fff;color:#1e2b4a;font-weight:700;font-size:14px">{{s.cta}}</a></div></div>
+</sc-for>
+<div style="position:absolute;left:0;right:0;bottom:18px;display:flex;gap:6px;justify-content:center">
+<sc-for list="{{slides}}" as="s" hint-placeholder-count="4"><button aria-label="{{s.kick}}" onClick="{{s.go}}" class="bar" style="width:{{s.dw}};height:5px;border:0;padding:0;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden;transition:width .4s"><sc-if value="{{s.on}}" hint-placeholder-val="{{false}}"><i></i></sc-if></button></sc-for>
+</div></section>
+
+<a href="#" style="display:flex;gap:12px;align-items:center;padding:10px 14px 10px 10px;border-radius:16px;background:#fff;border:1px solid #ebe8e1;margin-top:14px">
+<img src="/_blob/ad9c430bac81d52134549d245db34fa4" alt="" style="width:40px;height:60px;object-fit:cover;border-radius:2px 5px 5px 2px">
+<div style="flex:1;min-width:0"><div style="font-size:11.5px;color:#6b7489">തുടർന്ന് വായിക്കാം</div><div style="font-weight:700;font-size:15px;margin:1px 0 7px">പതിമൂന്നാം വിളക്ക് · 3</div><div style="height:5px;border-radius:4px;background:#f1efe9"><div style="width:43%;height:5px;border-radius:4px;background:linear-gradient(90deg,#d1453b,#f0a35e)"></div></div></div>
+<div style="text-align:center;padding-left:12px;border-left:1px solid #ebe8e1"><div style="font-size:18px;font-weight:700;color:#d1453b">5</div><div style="font-size:10.5px;color:#6b7489">ദിവസം</div></div></a>
+
+<div class="row" style="margin-top:14px">
+<sc-for list="{{chips}}" as="c" hint-placeholder-count="5"><button onClick="{{c.pick}}" style="height:40px;padding:0 15px;border-radius:20px;border:0;font-size:13.5px;background:{{c.bg}};color:{{c.fg}}">{{c.label}}</button></sc-for></div>
+
+<h2 class="sf" style="font-weight:600;font-size:21px;margin:30px 0 12px">ഇന്ന് എന്ത് വായിക്കണം?</h2>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+<sc-for list="{{moods}}" as="m" hint-placeholder-count="4">
+<a href="#" style="position:relative;height:96px;border-radius:16px;overflow:hidden;padding:12px 14px;color:#fff;background:{{m.bg}};display:flex;flex-direction:column;justify-content:flex-end">
+<img src="{{m.img}}" alt="" style="position:absolute;right:-16px;top:-12px;width:70px;height:105px;object-fit:cover;border-radius:5px;transform:rotate(12deg);opacity:.4">
+<div style="position:relative;font-weight:700;font-size:15px">{{m.t}}</div></a>
+</sc-for></div>
+
+<div style="display:flex;justify-content:space-between;align-items:center;margin:30px 0 12px"><h2 class="sf" style="font-weight:600;font-size:21px;margin:0">ഇപ്പോൾ ട്രെൻഡിങ്</h2><a href="#" style="font-weight:700;font-size:13px">എല്ലാം</a></div>
+<div class="row">
+<sc-for list="{{trend}}" as="b" hint-placeholder-count="4">
+<a href="#" style="width:112px"><div style="position:relative"><img src="{{b.img}}" alt="" style="display:block;width:112px;height:168px;object-fit:cover;border-radius:3px 8px 8px 3px;box-shadow:0 10px 16px -8px rgba(30,43,74,.45)"><div style="position:absolute;inset:auto 0 0 0;height:50%;border-radius:0 0 8px 3px;background:linear-gradient(transparent,rgba(0,0,0,.7))"></div><div class="sf" style="position:absolute;left:10px;right:8px;bottom:9px;color:#fff;font-size:12.5px;line-height:1.3">{{b.t}}</div></div>
+<div style="font-weight:700;font-size:13px;margin-top:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{b.t}}</div><div style="font-size:11.5px;color:#6b7489">{{b.w}}</div></a>
+</sc-for></div>
+
+<section style="position:relative;margin-top:30px;border-radius:20px;overflow:hidden;padding:18px;display:flex;gap:16px;align-items:center;color:#fff;background:linear-gradient(115deg,#24123f 0%,#5b2a6e 50%,#c2577a 100%)">
+<div class="shine"></div>
+<img src="/_blob/8b8e73ba965a3c26c9725e4bc6a6603e" alt="" style="position:relative;width:72px;height:108px;object-fit:cover;border-radius:2px 6px 6px 2px;box-shadow:5px 5px 0 -1px #fff4e6">
+<div style="position:relative;flex:1"><div style="font-size:11.5px;font-weight:700;color:#ffd7b0">പുതിയ പ്രിന്റ് പുസ്തകം</div><div class="sf" style="font-size:18px;font-weight:600;margin:4px 0 6px">അമേയ, ഇനി കയ്യിൽ</div>
+<div style="display:flex;align-items:center;justify-content:space-between"><span style="font:700 19px system-ui">₹249 <s style="font-size:11px;opacity:.85">₹299</s></span><a href="#" style="height:40px;display:inline-flex;align-items:center;padding:0 14px;border-radius:11px;background:#fff;color:#24123f;font-weight:700;font-size:13px">ഓർഡർ</a></div></div>
+</section>
+
+<h2 class="sf" style="font-weight:600;font-size:21px;margin:30px 0 10px">ടോപ്പ് 10 · ഈ ആഴ്ച</h2>
+<sc-for list="{{top}}" as="x" hint-placeholder-count="4">
+<a href="#" style="display:flex;align-items:center;gap:12px;padding:7px 0">
+<span class="sf" style="font-size:30px;font-weight:600;width:28px;text-align:center;background:linear-gradient(180deg,#d1453b,#f0a35e);-webkit-background-clip:text;background-clip:text;color:transparent">{{x.n}}</span>
+<img src="{{x.img}}" alt="" style="width:40px;height:60px;object-fit:cover;border-radius:2px 5px 5px 2px">
+<div style="min-width:0;flex:1"><div style="font-weight:700;font-size:14.5px">{{x.t}}</div><div style="font-size:12px;color:#6b7489">{{x.w}} · {{x.r}}</div></div></a>
+</sc-for>
+
+<div style="margin-top:26px;border-radius:20px;padding:18px;background:linear-gradient(160deg,#fff,#fdf0e6);border:1px solid #f0e4d6">
+<div style="font-size:12px;font-weight:700;color:#b5532c">എഴുത്തുകാരി · ഈ ആഴ്ച</div>
+<div style="display:flex;align-items:center;gap:12px;margin:12px 0">
+<div style="width:56px;height:56px;border-radius:50%;padding:3px;background:conic-gradient(#d1453b,#f0a35e,#c2577a,#d1453b)"><div class="sf" style="width:100%;height:100%;border-radius:50%;background:#2c3a5c;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px">ശ്രീ</div></div>
+<div style="flex:1"><div style="font-weight:700;font-size:17px">ശ്രീനില</div><div style="font-size:12px;color:#6b7489">12 കഥകൾ · 3.4K ഫോളോവർമാർ</div></div></div>
+<button onClick="{{follow}}" style="height:44px;width:100%;border-radius:12px;border:0;font-weight:700;font-size:14px;background:{{fbg}};color:{{ffg}}">{{flabel}}</button></div>
+
+<div style="display:flex;justify-content:space-between;align-items:center;margin:30px 0 12px"><h2 class="sf" style="font-weight:600;font-size:21px;margin:0">പുസ്തകക്കട</h2><a href="#" style="font-weight:700;font-size:13px">കട മുഴുവൻ</a></div>
+<div class="row">
+<sc-for list="{{store}}" as="p" hint-placeholder-count="3">
+<a href="#" style="width:150px"><div style="height:160px;border-radius:16px;background:{{p.bg}};display:flex;align-items:center;justify-content:center"><img src="{{p.img}}" alt="" style="width:82px;height:123px;object-fit:cover;border-radius:2px 5px 5px 2px;box-shadow:4px 4px 0 -1px #fffaf0,4px 4px 0 0 #d8cbb5,0 12px 18px -8px rgba(30,43,74,.45)"></div>
+<div style="font-weight:700;font-size:13.5px;margin-top:10px">{{p.t}}</div><div style="font-size:11.5px;color:#6b7489">{{p.w}}</div>
+<div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px"><span style="font:700 16px system-ui">₹{{p.price}}</span><span style="width:36px;height:36px;border-radius:11px;background:#1e2b4a;color:#fff;display:inline-flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h11.5l2-8H6.5"/></svg></span></div></a>
+</sc-for></div>
+
+<div style="display:flex;justify-content:space-between;align-items:center;margin:30px 0 12px"><h2 class="sf" style="font-weight:600;font-size:21px;margin:0">പ്രണയം</h2><a href="#" style="font-weight:700;font-size:13px">എല്ലാം</a></div>
+<div class="row">
+<sc-for list="{{love}}" as="b" hint-placeholder-count="4">
+<a href="#" style="width:112px"><div style="position:relative"><img src="{{b.img}}" alt="" style="display:block;width:112px;height:168px;object-fit:cover;border-radius:3px 8px 8px 3px;box-shadow:0 10px 16px -8px rgba(30,43,74,.45)"><div style="position:absolute;inset:auto 0 0 0;height:50%;border-radius:0 0 8px 3px;background:linear-gradient(transparent,rgba(0,0,0,.7))"></div><div class="sf" style="position:absolute;left:10px;right:8px;bottom:9px;color:#fff;font-size:12.5px;line-height:1.3">{{b.t}}</div></div>
+<div style="font-weight:700;font-size:13px;margin-top:9px">{{b.t}}</div><div style="font-size:11.5px;color:#6b7489">{{b.w}}</div></a>
+</sc-for></div>
+
+<section style="position:relative;overflow:hidden;margin-top:30px;border-radius:20px;padding:22px;color:#fff;background:linear-gradient(130deg,#d1453b,#c2577a 55%,#5b2a6e)">
+<div class="blob" style="width:180px;height:180px;right:-50px;top:-70px;background:#f0a35e"></div>
+<h2 class="sf" style="position:relative;font-weight:600;font-size:22px;margin:0 0 8px">മാസം ₹49-ന് എല്ലാ കഥകളും</h2>
+<div style="position:relative;font-size:13.5px;line-height:1.8;opacity:.92">✓ പ്രീമിയം ഭാഗങ്ങൾ<br>✓ പുതിയ ഭാഗങ്ങൾ ആദ്യം<br>✓ എഴുത്തുകാർക്ക് നേരിട്ട് വരുമാനം</div>
+<a href="#" style="position:relative;margin-top:14px;height:46px;display:flex;align-items:center;justify-content:center;border-radius:13px;background:#fff;color:#c0392b;font-weight:700">അംഗമാകൂ</a>
+</section>
+<p style="font-size:11.5px;color:#7a8196;margin:12px 0 0">കഥകൾ, എണ്ണം, വില എല്ലാം സാമ്പിൾ.</p>
+</div>
+
+<nav style="position:absolute;left:0;right:0;bottom:0;height:80px;padding-bottom:14px;box-sizing:border-box;background:rgba(251,250,247,.95);backdrop-filter:blur(12px);border-top:1px solid #ebe8e1;display:flex;justify-content:space-around;align-items:center">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="5">
+<button onClick="{{t.pick}}" style="border:0;background:none;width:64px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10.5px;font-weight:{{t.fw}};color:{{t.fg}}">
+<span style="width:48px;height:28px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:{{t.bg}};transition:background .3s"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{t.d}}"/></svg></span>{{t.label}}</button>
+</sc-for></nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":3000}}'>
+class Component extends DCLogic {
+  constructor(p){super(p);this.state={i:0,chip:0,tab:0,fol:false};}
+  componentDidMount(){
+    const mq=window.matchMedia('(prefers-reduced-motion: reduce)');
+    const run=()=>{clearInterval(this.t);if(!mq.matches)this.t=setInterval(()=>this.setState({i:(this.state.i+1)%4}),6000);};
+    run();this.mq=mq;this.run=run;mq.addEventListener('change',run);
+  }
+  componentWillUnmount(){clearInterval(this.t);this.mq&&this.mq.removeEventListener('change',this.run);}
+  renderVals(){
+    const B='/_blob/',K=B+'11ab34d14eb756c8c9f78ea876a571e3',RN=B+'f2ce13b583bbae91a234121b1189c6a2',V=B+'ad9c430bac81d52134549d245db34fa4',BU=B+'eb24783064a4eb5b91322a3b7280236a',T=B+'418c154dddae73d6cbd146587a3b4f09',L=B+'0676a0c247e961db6ad982d2c67a6464',MO=B+'8b8e73ba965a3c26c9725e4bc6a6603e',H=B+'1748d1c80f32158ab77b3212130986dc';
+    const S=[
+      {kick:'ഇന്നത്തെ കഥ',title:'ചായക്കടയിലെ മഴ',meta:'ശ്രീനില · 4 ഭാഗം · ★ 4.8',cta:'ആദ്യ ഭാഗം വായിക്കൂ · സൗജന്യം',img:RN,bg:'linear-gradient(160deg,#121a33,#263459 55%,#4a3a6b)',c1:'#4b6fb8',c2:'#c2577a',dot:'#7fb2ff',rain:true},
+      {kick:'പുതിയ പ്രിന്റ് പുസ്തകം',title:'അമേയ',meta:'അഗ്നി ഗീതു · ₹249',cta:'ഓർഡർ ചെയ്യുക',img:MO,bg:'linear-gradient(160deg,#1a0f30,#4a2463 55%,#9b3f6e)',c1:'#8a4fd1',c2:'#f0a35e',dot:'#f3c6ff',rain:false},
+      {kick:'അംഗത്വം',title:'മാസം ₹49-ന് എല്ലാം',meta:'പ്രീമിയം ഭാഗങ്ങൾ · ആദ്യ വായന',cta:'അംഗമാകൂ',img:V,bg:'linear-gradient(160deg,#2a0f12,#7a2a22 55%,#d1663b)',c1:'#f0a35e',c2:'#d1453b',dot:'#ffc56b',rain:false},
+      {kick:'എഴുത്തുകാർക്ക്',title:'നിങ്ങളുടെ കഥയും ഇവിടെ',meta:'സൗജന്യമായി പ്രസിദ്ധീകരിക്കാം',cta:'എഴുതി തുടങ്ങാം',img:K,bg:'linear-gradient(160deg,#0f2a2a,#1f5a55 55%,#4f9a7a)',c1:'#5fc9a0',c2:'#f4c88a',dot:'#9ff0cf',rain:false}];
+    const i=this.state.i;
+    const slides=S.map((s,n)=>({...s,op:n===i?1:0,on:n===i,dw:n===i?'36px':'12px',go:()=>{this.setState({i:n});this.run&&this.run();}}));
+    const chips=['എല്ലാം','നോവൽ','ചെറുകഥ','ത്രില്ലർ','പ്രണയം','കവിത'].map((label,n)=>{const on=n===this.state.chip;return{label,bg:on?'linear-gradient(135deg,#1e2b4a,#3b2f63)':'#f1efe9',fg:on?'#fff':'#3a4663',pick:()=>this.setState({chip:n})};});
+    const moods=[{t:'മഴക്കാല കഥകൾ',img:RN,bg:'linear-gradient(135deg,#26324f,#5d6f96)'},{t:'5 മിനിറ്റ് വായന',img:BU,bg:'linear-gradient(135deg,#8f3a1c,#c9692f)'},{t:'രാത്രി വായന',img:MO,bg:'linear-gradient(135deg,#1a1440,#5b2a6e)'},{t:'ഹൃദയം തൊടുന്നവ',img:L,bg:'linear-gradient(135deg,#a8455e,#e48aa0)'}];
+    const trend=[{t:'പതിമൂന്നാം വിളക്ക്',w:'കടൽക്കാക്ക',img:V},{t:'കായലോരം',w:'ശ്രീനില',img:K},{t:'അവസാന ബസ്',w:'കടൽക്കാക്ക',img:BU},{t:'തീവണ്ടി ഓർമ്മകൾ',w:'മേഘരാഗം',img:T},{t:'കത്തുകളുടെ കാലം',w:'പുഴയോരം',img:L}];
+    const top=[['ചായക്കടയിലെ മഴ','ശ്രീനില','8.7K',RN],['പതിമൂന്നാം വിളക്ക്','കടൽക്കാക്ക','12.4K',V],['കായലോരം','ശ്രീനില','9.8K',K],['അവസാന ബസ്','കടൽക്കാക്ക','7.1K',BU]].map((a,n)=>({n:n+1,t:a[0],w:a[1],r:a[2],img:a[3]}));
+    const store=[{t:'അമേയ',w:'അഗ്നി ഗീതു',price:249,img:MO,bg:'linear-gradient(160deg,#efe6f7,#f7e6ee)'},{t:'ഏക',w:'അഗ്നി ഗീതു',price:199,img:K,bg:'linear-gradient(160deg,#fbeedd,#f6e1d3)'},{t:'പതിമൂന്നാം വിളക്ക്',w:'കടൽക്കാക്ക',price:279,img:V,bg:'linear-gradient(160deg,#f3e9e2,#ecdcd3)'}];
+    const love=[{t:'ചായക്കടയിലെ മഴ',w:'ശ്രീനില',img:RN},{t:'കത്തുകളുടെ കാലം',w:'പുഴയോരം',img:L},{t:'നിലാവിന്റെ വീട്',w:'അഗ്നി',img:MO},{t:'വേനൽ',w:'മഞ്ചാടി',img:H}];
+    const TD=[['കഥകൾ','M4 19.5V5a2 2 0 0 1 2-2h14v16H6.5A2.5 2.5 0 0 0 4 21.5'],['എഴുത്തുകാർ','M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 7M22 21a7 7 0 0 0-4-6'],['കട','M6 7h12l1 14H5zM9 7a3 3 0 0 1 6 0'],['എഴുതുക','M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z'],['ഞാൻ','M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0']];
+    const tabs=TD.map((t,n)=>{const on=n===this.state.tab;return{label:t[0],d:t[1],fg:on?'#1e2b4a':'#7a8196',fw:on?700:400,bg:on?'linear-gradient(135deg,#fde3dc,#f6e1ef)':'transparent',pick:()=>this.setState({tab:n})};});
+    const f=this.state.fol;
+    return {slides,chips,moods,trend,top,store,love,tabs,follow:()=>this.setState({fol:!f}),flabel:f?'ഫോളോ ചെയ്യുന്നു ✓':'＋ ഫോളോ ചെയ്യുക',fbg:f?'#e9f4ec':'linear-gradient(135deg,#d1453b,#e46a4a)',ffg:f?'#1f7a3f':'#fff'};
+  }
+}
+</script>
+</body>
+</html>
