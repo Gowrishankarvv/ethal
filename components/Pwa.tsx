@@ -19,19 +19,24 @@ export default function Pwa() {
   const path = usePathname();
 
   useEffect(() => {
-    if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") {
-      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    // after the page has loaded (never competes with first paint); root scope; sw.js itself never from HTTP cache
+    let onLoad: (() => void) | undefined;
+    if ("serviceWorker" in navigator && process.env.NODE_ENV === "production" && window.isSecureContext) {
+      const register = () => navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" })
+        .catch((e) => console.warn("Offline support is not available in this browser:", e instanceof Error ? e.message : e));
+      if (document.readyState === "complete") register();
+      else { onLoad = register; window.addEventListener("load", onLoad, { once: true }); }
     }
     const standalone = window.matchMedia("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone;
     let dismissed = false;
     try { dismissed = Date.now() - Number(localStorage.getItem(DISMISS) || 0) < 30 * 86_400_000; } catch {}
     // ask only readers who have already read something here, never on the first visit
-    if (standalone || dismissed || readRecent().length === 0) return;
+    if (standalone || dismissed || readRecent().length === 0) return () => { if (onLoad) window.removeEventListener("load", onLoad); };
     const onBip = (e: Event) => { e.preventDefault(); setBip(e as BIP); setShow(true); };
     window.addEventListener("beforeinstallprompt", onBip);
     const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent) && !/crios|fxios/i.test(navigator.userAgent);
     if (isIos) { setIos(true); setShow(true); }
-    return () => window.removeEventListener("beforeinstallprompt", onBip);
+    return () => { window.removeEventListener("beforeinstallprompt", onBip); if (onLoad) window.removeEventListener("load", onLoad); };
   }, []);
 
   const close = () => { setShow(false); try { localStorage.setItem(DISMISS, String(Date.now())); } catch {} };
