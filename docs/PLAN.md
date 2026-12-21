@@ -225,3 +225,13 @@ Owner rules for the daily read counter (0011): only for trending, Top 10 and str
   - `lib/i18n/` (ml.ts, en.ts, server getLang/getT/getPick, client useT/usePick/<L>). Pickers in header palette menu, reader Aa panel, /account.
   - Mobile header: login link hidden below sm (bottom nav has it) so 360–390 px never overflow.
   - Learned: `getSession` wrapped in React `cache()` (one Supabase call per request).
+  - PWA install card: desktop shows a plain card after the footer (no floating over content); mobile floats above the bottom nav with matching room at page end; closed = hidden 30 days.
+- [ ] Phase 3: performance base
+  - Live "before" (22 Dec, Lighthouse 12 mobile, 2 runs): home perf 80/80, LCP 3.2–3.7 s, 42 requests, 527 KB, 11 font files 329 KB, 1539 DOM nodes;
+    story perf 96/89, 9 fonts 204 KB; chapter perf 93/94, 12 fonts 250 KB, 52 DOM nodes. Desktop home 95.
+  - [x] Fonts: public/fonts (.v1 names, immutable cache), Manjari 400/700 + Noto Serif Malayalam 400/600, ml + latin subsets,
+    Gayathri only when picked, preload Manjari ml 400/700 (+ latin 400 in English) and NSM ml 400 on chapter pages.
+    Local prod build: home 5 font files 162 KB, chapter 7 files 145 KB. Removed 5 @fontsource packages.
+    Note: English text is now Manjari Latin; its bold is lighter than Hanken's. Malayalam is unchanged.
+  - [x] getSession cache() (done in Phase 2)
+  - [ ] Knip dead code: list shown to owner, waiting for yes
