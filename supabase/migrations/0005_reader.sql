@@ -1,4 +1,4 @@
--- 0005_reader.sql  (NOT applied yet: owner runs it in the Supabase SQL Editor. 0004 is kept for the store.)
+-- 0005_reader.sql  (owner runs it in the Supabase SQL Editor. 0004 is kept for the store.)
 -- Section 4: keep reader settings (theme, text size, spacing, font) on the account, so they follow the reader
 -- to a new phone. Until this is run, settings live only in the browser (localStorage) and everything works.
 -- Idempotent: safe to run twice.
@@ -31,9 +31,9 @@ alter table public.ratings enable row level security;
 
 -- auth.users is not readable by signed-in users, so the "confirmed account" check runs as definer
 create or replace function public.is_confirmed() returns boolean
-language sql stable security definer set search_path = public, auth as $
+language sql stable security definer set search_path = public, auth as $$
   select exists (select 1 from auth.users u where u.id = auth.uid() and (u.email_confirmed_at is not null or u.phone_confirmed_at is not null));
-$;
+$$;
 grant execute on function public.is_confirmed() to authenticated;
 
 drop policy if exists "own ratings read" on public.ratings;
@@ -62,5 +62,5 @@ grant execute on function public.story_rating_stats(bigint[]) to service_role;
 -- ---------- Reading time (Section 3) ----------
 -- Word count kept by Postgres itself, so cards can show "N min" without sending chapter text anywhere.
 alter table public.chapters add column if not exists words integer
-  generated always as (coalesce(array_length(regexp_split_to_array(btrim(body), '\s+'), 1), 0)) stored;
+  generated always as (case when btrim(body) = '' then 0 else coalesce(array_length(regexp_split_to_array(btrim(body), '\s+'), 1), 0) end) stored;
 grant select (words) on public.chapters to anon, authenticated;
