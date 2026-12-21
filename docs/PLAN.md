@@ -234,4 +234,6 @@ Owner rules for the daily read counter (0011): only for trending, Top 10 and str
     Local prod build: home 5 font files 162 KB, chapter 7 files 145 KB. Removed 5 @fontsource packages.
     Note: English text is now Manjari Latin; its bold is lighter than Hanken's. Malayalam is unchanged.
   - [x] getSession cache() (done in Phase 2)
-  - [ ] Knip dead code: list shown to owner, waiting for yes
+  - [x] Knip dead code (owner yes, 22 Dec): removed StoryList, sample mode (lib/demo.ts, SampleNote, /setup page and the DEMO_* branches),
+    unused exports (listStories, PAGE_SIZE, cover-art hash/MOTIFS/contrast). Unconfigured DB now answers 503 instead of /setup.
+  - [x] translate="no" on logo, story + chapter titles, pen names and chapter text (Chrome translate turned ഇതൾ into "Petal"); UI text stays translatable.

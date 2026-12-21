@@ -18,7 +18,7 @@ export default async function WriterPage({ params }: { params: Promise<{ slug: s
       <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:items-start sm:text-left">
         <Avatar name={writer.pen_name} url={writer.avatar_url} size={96} />
         <div className="min-w-0 flex-1">
-          <h1 className="ml text-3xl sm:text-4xl">{writer.pen_name}</h1>
+          <h1 translate="no" className="ml text-3xl sm:text-4xl">{writer.pen_name}</h1>
           {writer.monetization_status === "approved" && <div className="mt-1"><MonetizedBadge /></div>}
           {writer.bio && <p className="ml mt-3 max-w-2xl text-[1.0625rem] leading-relaxed text-ink/85">{writer.bio}</p>}
           {writer.instagram && <p className="mt-2"><a className="underline" href={`https://instagram.com/${writer.instagram}`} rel="noopener" target="_blank">@{writer.instagram}</a></p>}

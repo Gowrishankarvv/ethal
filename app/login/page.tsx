@@ -2,8 +2,6 @@ import LoginForm from "./LoginForm";
 import { safeNext } from "@/lib/safe-next";
 import DemoLogin from "./DemoLogin";
 import { demoOn } from "@/lib/demo-login";
-import { supabaseReady } from "@/lib/config";
-import { redirect } from "next/navigation";
 import { getLang } from "@/lib/i18n/server";
 
 /** Why a login link did not work, in words a reader understands. */
@@ -18,7 +16,6 @@ function linkError(code: string | undefined, en: boolean) {
 }
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string }> }) {
-  if (!supabaseReady()) redirect("/setup");
   const { next, error } = await searchParams;
   const en = (await getLang()) === "en";
   const msg = linkError(error, en);

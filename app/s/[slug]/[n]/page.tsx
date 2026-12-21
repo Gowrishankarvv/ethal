@@ -27,8 +27,8 @@ export default async function ChapterPage({ params }: { params: Promise<{ slug: 
       {!c.locked && <ReadingProgress targetId="chapter-text" recent={{ slug, n: c.chapter.number, title: c.chapter.title, story: c.story.title, writer: c.writer.pen_name }} />}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-sm text-mute"><Link href={`/s/${slug}`} className="ml inline-block py-2 underline">{c.story.title}</Link> · <span className="ml">{c.writer.pen_name}</span></p>
-          <h1 className="mt-1 text-2xl sm:text-3xl">{c.chapter.number}. {c.chapter.title}</h1>
+          <p className="text-sm text-mute"><Link href={`/s/${slug}`} className="ml inline-block py-2 underline" translate="no">{c.story.title}</Link> · <span className="ml" translate="no">{c.writer.pen_name}</span></p>
+          <h1 translate="no" className="mt-1 text-2xl sm:text-3xl">{c.chapter.number}. {c.chapter.title}</h1>
           <p className="mb-6 mt-1 text-sm text-mute">{c.locked ? (earlyNow(c.chapter) ? <L ml="അംഗങ്ങൾക്ക് ആദ്യം" en="Members first" /> : <L ml="അംഗങ്ങൾക്ക്" en="Members" />) : <L ml={`${readingMinutes(String(c.body ?? ""))} മിനിറ്റ് വായന`} en={`${readingMinutes(String(c.body ?? ""))} min read`} />}</p>
         </div>
         {!c.locked && <ReaderSettings member={c.member} memberThemes={cfg.memberThemes} loggedIn={c.loggedIn} />}
@@ -50,7 +50,7 @@ export default async function ChapterPage({ params }: { params: Promise<{ slug: 
           </div>
         </div>
       ) : (
-        <div id="chapter-text" className="margin ruled reading bg-sheet py-[2.1rem] pr-4 sm:pr-6">
+        <div id="chapter-text" translate="no" className="margin ruled reading bg-sheet py-[2.1rem] pr-4 sm:pr-6">
           {String(c.body ?? "").split(/\n{2,}/).map((p: string, k: number) => <p key={k}>{p}</p>)}
         </div>
       )}
@@ -59,11 +59,11 @@ export default async function ChapterPage({ params }: { params: Promise<{ slug: 
       {!c.locked && next && (
         <Link href={`/s/${slug}/${next.number}`} className="btn btn-ink mt-8 flex min-h-14 w-full flex-col gap-0 py-3 text-center">
           <L ml="അടുത്ത ഭാഗം →" en="Next chapter →" className="text-lg" />
-          <span className="ml text-sm font-normal opacity-85">{next.number}. {next.title}</span>
+          <span translate="no" className="ml text-sm font-normal opacity-85">{next.number}. {next.title}</span>
         </Link>
       )}
       <nav className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
-        {prev ? <Link className="btn btn-line min-w-0 text-left sm:max-w-[48%]" href={`/s/${slug}/${prev.number}`}>← {prev.number}. <span className="ml min-w-0 [overflow-wrap:anywhere]">{prev.title}</span></Link> : <span />}
+        {prev ? <Link className="btn btn-line min-w-0 text-left sm:max-w-[48%]" href={`/s/${slug}/${prev.number}`}>← {prev.number}. <span translate="no" className="ml min-w-0 [overflow-wrap:anywhere]">{prev.title}</span></Link> : <span />}
         {next ? <Link className="btn btn-ink min-w-0 text-left sm:max-w-[48%]" href={`/s/${slug}/${next.number}`}>{next.number}. <span className="ml min-w-0 [overflow-wrap:anywhere]">{next.title}</span> →</Link> : <span />}
       </nav>
     </article>

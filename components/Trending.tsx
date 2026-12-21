@@ -15,8 +15,8 @@ export default async function Trending({ stories }: { stories: RankedStory[] }) 
             <span className="w-11 shrink-0 text-center text-3xl font-bold tabular-nums text-accent [font-family:var(--font-display)]">{i + 1}</span>
             <span className="w-14 shrink-0"><Cover title={s.title} genre={s.genre} url={s.cover_url} size="xs" /></span>
             <span className="min-w-0 flex-1">
-              <span className="ml line-clamp-2 block text-[1.05rem] font-bold leading-snug group-hover:underline group-hover:decoration-margin group-hover:underline-offset-4">{s.title}</span>
-              <span className="ml block text-[0.95rem] text-ink/80">{s.writer?.pen_name}</span>
+              <span translate="no" className="ml line-clamp-2 block text-[1.05rem] font-bold leading-snug group-hover:underline group-hover:decoration-margin group-hover:underline-offset-4">{s.title}</span>
+              <span translate="no" className="ml block text-[0.95rem] text-ink/80">{s.writer?.pen_name}</span>
               <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-sm text-mute">
                 <span>{t("chapters.n", { n: s.chapters })}</span>
                 <span>· {t("minutes.n", { n: s.minutes })}</span>

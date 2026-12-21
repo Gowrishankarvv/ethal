@@ -98,7 +98,7 @@ const MOTIF_OF: Record<string, MotifKey> = {
 export const motifFor = (genre?: string | null): MotifKey => MOTIF_OF[genreOf(genre)?.value ?? ""] ?? "novel";
 
 /** FNV-1a, 32 bit: stable across server and browser. */
-export function hash(s: string) {
+function hash(s: string) {
   let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
   return h >>> 0;
@@ -137,7 +137,7 @@ const pine = (x: number, base: number, h: number) => {
     [0, 0.28, 0.52].map((t, i) => `<polygon points="${x},${base - h + t * h * 0.9} ${x - w * (0.6 + i * 0.2)},${base - h * 0.16 - (0.52 - t) * h * 0.55} ${x + w * (0.6 + i * 0.2)},${base - h * 0.16 - (0.52 - t) * h * 0.55}"/>`).join("");
 };
 
-export const MOTIFS: Record<MotifKey, (m1: string, m2: string) => string> = {
+const MOTIFS: Record<MotifKey, (m1: string, m2: string) => string> = {
   // പ്രണയം: a flower in the rain
   romance: (m1, m2) =>
     `<g fill="${m2}" opacity=".55">${[[20, 18], [48, 50], [30, 92], [172, 24], [150, 60], [182, 110], [70, 14], [96, 40], [12, 130], [190, 150]].map(([x, y], i) => drop(x, y, i % 3 ? 1 : 1.4)).join("")}</g>` +
@@ -247,7 +247,7 @@ export function titleSize(title: string) {
 }
 
 /** WCAG contrast ratio of two #rrggbb colours. */
-export function contrast(c1: string, c2: string) {
+function contrast(c1: string, c2: string) {
   const lum = (hex: string) => {
     const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;

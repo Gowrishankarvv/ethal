@@ -17,7 +17,7 @@ export default function Cover({ title, writer, genre, url, size = "md" }: {
       <span className="relative block">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={url} alt="" loading="lazy" className={`aspect-[2/3] w-full object-cover ${shadow} ${radius}`} />
-        <span className="sr-only">{title}{writer ? `, ${writer}` : ""}</span>
+        <span className="sr-only" translate="no">{title}{writer ? `, ${writer}` : ""}</span>
       </span>
     );
   }
@@ -48,9 +48,9 @@ export default function Cover({ title, writer, genre, url, size = "md" }: {
       <span className="cover-grain absolute inset-0" aria-hidden />
       <span className={`absolute inset-x-0 block pl-[13%] pr-[8%] ${textBox}`}
         style={{ background: bg, color: INK[spec.palette[4]], textShadow: light ? "0 1px 3px rgba(0,0,0,.45)" : "none" }}>
-        <span className="ml line-clamp-4 block font-bold leading-[1.28] [overflow-wrap:break-word] [text-wrap:balance]"
+        <span translate="no" className="ml line-clamp-4 block font-bold leading-[1.28] [overflow-wrap:break-word] [text-wrap:balance]"
           style={{ fontSize: `${titleSize(title)}cqw` }}>{title}</span>
-        {writer && <span className="ml mt-[4%] line-clamp-2 block leading-snug opacity-90 [overflow-wrap:break-word]" style={{ fontSize: "7.5cqw" }}>{writer}</span>}
+        {writer && <span translate="no" className="ml mt-[4%] line-clamp-2 block leading-snug opacity-90 [overflow-wrap:break-word]" style={{ fontSize: "7.5cqw" }}>{writer}</span>}
       </span>
     </span>
   );

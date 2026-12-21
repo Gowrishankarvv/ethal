@@ -1,26 +1,11 @@
 import "server-only";
-import { supabaseReady, WRITER_COLS } from "./config";
-import { DEMO_CHAPTERS, DEMO_STORIES, DEMO_WRITERS } from "./demo";
+import { WRITER_COLS } from "./config";
 import { adminClient, getSession } from "./supabase/server";
 import type { ChapterIndex, Story, Writer } from "./types";
 
 const STORY_COLS = "id, slug, writer_id, title, summary, genre, cover_url, status";
 
-export async function listStories(): Promise<{ stories: Story[]; writers: Writer[] }> {
-  if (!supabaseReady()) return { stories: DEMO_STORIES, writers: DEMO_WRITERS };
-  const sb = adminClient();
-  const [{ data: stories }, { data: writers }] = await Promise.all([
-    sb.from("stories").select(STORY_COLS).eq("status", "published").order("updated_at", { ascending: false }).limit(60),
-    sb.from("writers").select(WRITER_COLS).eq("active", true).order("created_at"),
-  ]);
-  return { stories: (stories ?? []) as Story[], writers: (writers ?? []) as Writer[] };
-}
-
 export async function getWriter(slug: string) {
-  if (!supabaseReady()) {
-    const writer = DEMO_WRITERS.find((w) => w.slug === slug) ?? null;
-    return { writer, stories: DEMO_STORIES.filter((s) => s.writer_id === writer?.id) };
-  }
   const sb = adminClient();
   const { data: writer } = await sb.from("writers").select(WRITER_COLS).eq("slug", slug).eq("active", true).maybeSingle<Writer>();
   if (!writer) return { writer: null, stories: [] };
@@ -29,15 +14,6 @@ export async function getWriter(slug: string) {
 }
 
 export async function getStory(slug: string) {
-  if (!supabaseReady()) {
-    const story = DEMO_STORIES.find((s) => s.slug === slug) ?? null;
-    if (!story) return null;
-    return {
-      story,
-      writer: DEMO_WRITERS.find((w) => w.id === story.writer_id)!,
-      chapters: DEMO_CHAPTERS.filter((c) => c.story_id === story.id).map(({ body: _b, ...c }) => c),
-    };
-  }
   const sb = adminClient();
   const { data: story } = await sb.from("stories").select(STORY_COLS).eq("slug", slug).eq("status", "published").maybeSingle<Story>();
   if (!story) return null;
@@ -63,11 +39,6 @@ export async function getChapter(storySlug: string, n: number) {
   if (!s) return null;
   const meta = s.chapters.find((c) => c.number === n);
   if (!meta) return null;
-
-  if (!supabaseReady()) {
-    const c = DEMO_CHAPTERS.find((x) => x.id === meta.id)!;
-    return { ...s, chapter: meta, body: c.is_premium ? null : c.body, locked: c.is_premium, loggedIn: false, member: false };
-  }
 
   const session = await getSession();
   const sb = session.supabase!;

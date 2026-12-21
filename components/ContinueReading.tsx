@@ -27,9 +27,9 @@ export default function ContinueReading({ slug }: { slug?: string }) {
         {list.slice(0, 6).map((r) => (
           <li key={r.slug} className="w-60 shrink-0">
             <Link href={`/s/${r.slug}/${r.n}`} className="margin block h-full rounded-md bg-sheet py-3 pr-3 ring-1 ring-rule hover:ring-ink">
-              <span className="ml line-clamp-2 block font-bold leading-snug">{r.story}</span>
-              <span className="ml mt-1 line-clamp-1 block text-sm text-mute">{r.n}. {r.title}</span>
-              <span className="ml block text-sm text-mute">{r.writer}</span>
+              <span translate="no" className="ml line-clamp-2 block font-bold leading-snug">{r.story}</span>
+              <span translate="no" className="ml mt-1 line-clamp-1 block text-sm text-mute">{r.n}. {r.title}</span>
+              <span translate="no" className="ml block text-sm text-mute">{r.writer}</span>
             </Link>
           </li>
         ))}

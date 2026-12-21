@@ -12,7 +12,6 @@ import { StoryGrid } from "@/components/StoryCard";
 import WriterCard from "@/components/WriterCard";
 import SearchBox from "@/components/SearchBox";
 import Pager from "@/components/Pager";
-import SampleNote from "@/components/SampleNote";
 import ContinueReading from "@/components/ContinueReading";
 import { L } from "@/lib/i18n/client";
 import { getLang } from "@/lib/i18n/server";
@@ -46,7 +45,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
 
   return (
     <>
-      <SampleNote />
       {page === 1 && (
         <section className="margin mt-2 py-4 sm:py-8">
           <h1 className="max-w-3xl text-[2rem] leading-[1.35] sm:text-5xl sm:leading-[1.3]"><L ml={SITE.tagline} en={SITE.taglineEn} /></h1>

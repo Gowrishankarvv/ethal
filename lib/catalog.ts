@@ -1,7 +1,6 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { supabaseReady, WRITER_COLS } from "./config";
-import { DEMO_STORIES, DEMO_WRITERS } from "./demo";
 import { GENRES, genreOf } from "./genres";
 import { istMonth } from "./guard";
 import { adminClient, getSession } from "./supabase/server";
@@ -11,7 +10,7 @@ import type { Story, Writer } from "./types";
  * Public reading catalog, paginated on the server so it stays fast at 700 writers / 1000+ stories.
  * Only published stories and active writers; payout fields are never selected.
  */
-export const PAGE_SIZE = 24;
+const PAGE_SIZE = 24;
 const STORY_COLS = "id, slug, writer_id, title, summary, genre, cover_url, status, updated_at, featured_at";
 
 export type Tab = "new" | "popular";
@@ -35,10 +34,7 @@ export async function storiesPage(opts: { tab?: Tab; genre?: string; q?: string;
   const page = Math.max(1, Math.floor(opts.page ?? 1));
   const genre = genreOf(opts.genre)?.value;
   const q = (opts.q ?? "").trim().slice(0, 60);
-  if (!supabaseReady()) {
-    const list = DEMO_STORIES.filter((s) => (!genre || s.genre === genre) && (!q || s.title.includes(q)));
-    return { stories: list.map((s) => ({ ...s, writer: DEMO_WRITERS.find((w) => w.id === s.writer_id) ?? null })), total: list.length, page, pages: 1 };
-  }
+  if (!supabaseReady()) return { stories: [], total: 0, page, pages: 1 };
   const sb = adminClient();
   const from = (page - 1) * PAGE_SIZE;
 
@@ -93,7 +89,7 @@ export type WriterCardData = Writer & { followers_count: number; monetization_st
 export async function writersPage(opts: { q?: string; page?: number; perPage?: number }) {
   const per = opts.perPage ?? PAGE_SIZE;
   const page = Math.max(1, Math.floor(opts.page ?? 1));
-  if (!supabaseReady()) return { writers: DEMO_WRITERS.map((w) => ({ ...w, followers_count: 0, monetization_status: "none", stories_count: DEMO_STORIES.filter((s) => s.writer_id === w.id).length })), total: DEMO_WRITERS.length, page, pages: 1 };
+  if (!supabaseReady()) return { writers: [], total: 0, page, pages: 1 };
   let query = adminClient().from("writers").select(`${WRITER_COLS}, followers_count, monetization_status`, { count: "exact" }).eq("active", true);
   const q = (opts.q ?? "").trim().slice(0, 60);
   if (q) query = query.ilike("pen_name", `%${q}%`);

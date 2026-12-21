@@ -41,7 +41,7 @@ export default async function Desk({ me, userId, stories, report, chapters, stor
       <div className="flex flex-wrap items-center gap-4">
         <Avatar name={me.pen_name} url={me.avatar_url} size={64} />
         <div className="min-w-0 flex-1">
-          <h1 className="ml text-3xl">{me.pen_name}</h1>
+          <h1 translate="no" className="ml text-3xl">{me.pen_name}</h1>
           <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-mute">
             <span><FollowersLabel n={me.followers_count ?? 0} /></span>
             {status === "approved" && <MonetizedBadge />}

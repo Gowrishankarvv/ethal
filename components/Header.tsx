@@ -20,7 +20,7 @@ export default async function Header() {
   return (
     <>
       <header className="mx-auto flex max-w-6xl items-center gap-x-2 px-4 pb-3 sm:gap-x-4 pt-[max(1rem,env(safe-area-inset-top))] sm:px-6 sm:py-5">
-        <Link href={areaHref("main")} className="margin ml inline-flex min-h-11 shrink-0 items-center text-3xl font-bold leading-none" aria-label={t("nav.home", { name: SITE.name })}>{SITE.nameMl}</Link>
+        <Link href={areaHref("main")} translate="no" className="margin ml inline-flex min-h-11 shrink-0 items-center text-3xl font-bold leading-none" aria-label={t("nav.home", { name: SITE.name })}>{SITE.nameMl}</Link>
         <nav aria-label={t("nav.main")} className="hidden flex-1 items-center gap-1 text-[15px] sm:flex">
           <Link className="tab" href={areaHref("main", "/")}>{t("nav.stories")}</Link>
           <Link className="tab" href={areaHref("main", "/writers")}>{t("nav.writers")}</Link>

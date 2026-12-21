@@ -32,7 +32,7 @@ export async function proxy(request: NextRequest) {
   let response = pass();
   if (!supabaseReady()) {
     if (path.startsWith("/api/")) return NextResponse.json({ error: "Database not connected yet" }, { status: 503 });
-    if (PROTECTED.some((p) => guardedPath.startsWith(p))) return NextResponse.redirect(new URL("/setup", request.url));
+    if (PROTECTED.some((p) => guardedPath.startsWith(p))) return new NextResponse("Ithal is not connected to its database yet.", { status: 503 });
     return response;
   }
   const supabase = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
