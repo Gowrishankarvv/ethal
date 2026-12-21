@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useT } from "@/lib/i18n/client";
 import { readRecent } from "@/lib/prefs";
@@ -19,6 +19,15 @@ export default function Pwa() {
   const [show, setShow] = useState(false);
   const path = usePathname();
   const t = useT();
+  const card = useRef<HTMLDivElement>(null);
+  const [room, setRoom] = useState(0);
+  useEffect(() => {
+    const el = card.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setRoom(Math.ceil(el.getBoundingClientRect().height) + 16));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [show, path]);
 
   useEffect(() => {
     // after the page has loaded (never competes with first paint); root scope; sw.js itself never from HTTP cache
@@ -44,9 +53,13 @@ export default function Pwa() {
   const close = () => { setShow(false); try { localStorage.setItem(DISMISS, String(Date.now())); } catch {} };
   // not over the reading page, the login flow or the admin/writer tools
   if (!show || /^\/(s\/[^/]+\/\d+|login|admin|write|membership)/.test(path)) return null;
+  // Mobile: a floating card above the bottom nav; a spacer after the footer, as tall as the card, adds room at the end
+  // of the page, so the card never hides anything for good. Desktop: no floating; a plain card after the footer (covers nothing).
   return (
-    <div role="region" aria-label={t("pwa.region")}
-      className="fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-md items-center gap-3 rounded-lg bg-sheet p-3 shadow-lg ring-1 ring-rule sm:bottom-4">
+    <>
+    <div aria-hidden className="sm:hidden" style={{ height: room }} />
+    <div ref={card} role="region" aria-label={t("pwa.region")}
+      className="fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-md items-center gap-3 rounded-lg bg-sheet p-3 shadow-lg ring-1 ring-rule sm:static sm:mx-auto sm:mb-8 sm:w-fit sm:max-w-md sm:shadow-none">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/icons/icon-192.png" alt="" width={40} height={40} className="rounded-lg" />
       <div className="min-w-0 flex-1 text-sm">
@@ -62,5 +75,6 @@ export default function Pwa() {
       )}
       <button onClick={close} className="inline-flex min-h-11 min-w-11 items-center justify-center text-mute" aria-label={t("pwa.later")}><X size={18} /></button>
     </div>
+    </>
   );
 }
