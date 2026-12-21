@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { storiesPage, type Tab } from "@/lib/catalog";
@@ -19,7 +20,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function Stories({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
   const tab: Tab = sp.tab === "popular" ? "popular" : "new";
-  const genre = genreOf(sp.genre)?.slug;
+  const g = genreOf(sp.genre);
+  const genre = g?.slug;
   const page = Math.max(1, Number(sp.page) || 1);
   const [list, lang] = await Promise.all([storiesPage({ tab, genre, page }), getLang()]);
   const en = lang === "en";
@@ -32,9 +34,11 @@ export default async function Stories({ searchParams }: { searchParams: Promise<
     const s = q.toString();
     return s ? `/stories?${s}` : "/stories";
   };
+  // a page past the end (old link, fewer stories now): back to the first page
+  if (page > 1 && !list.stories.length) redirect(href({ page: "1" }));
   return (
     <section className="mt-2">
-      <Heading as="h1" ml={`എല്ലാ കഥകളും · ${list.total}`} en={`All stories · ${list.total}`}>
+      <Heading as="h1" ml={`${g ? g.ml : "എല്ലാ കഥകളും"} · ${list.total}`} en={`${g ? g.value : "All stories"} · ${list.total}`}>
         <div className="w-full sm:w-72"><SearchBox /></div>
       </Heading>
       <div className="mt-4 flex gap-1 border-b border-rule" role="tablist" aria-label={en ? "Sort" : "ക്രമം"}>

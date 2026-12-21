@@ -53,7 +53,7 @@ export default function ReaderSettings({ member = false, memberThemes = false, l
         className="btn btn-line min-h-11 min-w-11 px-3 [font-family:var(--font-read)] text-lg" aria-label={tr("rs.title")}>Aa</button>
       {open && (
         <div id="reader-settings" role="dialog" aria-label={tr("rs.title")}
-          className="absolute right-0 top-full z-50 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-lg bg-sheet p-4 shadow-xl ring-1 ring-rule">
+          className="absolute right-0 top-full z-50 mt-2 max-h-[calc(100dvh-7rem)] w-[min(20rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-lg bg-sheet p-4 shadow-xl ring-1 ring-rule">
           <div className="flex items-center justify-between">
             <p className="font-bold">{tr("rs.title")}</p>
             <button onClick={() => setOpen(false)} className="inline-flex min-h-11 min-w-11 items-center justify-center text-mute" aria-label={tr("close")}><X size={20} /></button>
@@ -112,7 +112,7 @@ export default function ReaderSettings({ member = false, memberThemes = false, l
             : <Link href="/membership" className="mt-1.5 flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-wash px-2 text-[0.95rem] text-mute [font-family:Gayathri]">ഗായത്രി <Lock size={13} aria-label={tr("members")} /></Link>)}
           {memberThemes && !member && <p className="mt-2 text-xs text-mute"><Lock size={11} className="inline" aria-hidden /> {tr("rs.membersNote")}</p>}
           <p className="mt-4 text-sm text-mute">{tr("prefs.colour")}</p>
-          <p className="text-xs text-mute">{en ? "Buttons, links and the margin line. The page colour is in Theme." : "ബട്ടണുകൾ, ലിങ്കുകൾ, മാർജിൻ വര. താളിന്റെ നിറം തീമിൽ."}</p>
+          <p className="text-xs text-mute">{en ? "Buttons, links and the margin line. The page colour is in Theme." : "ബട്ടണുകൾ, ലിങ്കുകൾ, മാർജിൻ വര. താളിന്റെ നിറം മുകളിലെ പശ്ചാത്തലത്തിൽ."}</p>
           <div className="mt-1"><ColourPicker loggedIn={loggedIn} /></div>
           <button onClick={() => set({ ...DEFAULT_PREFS, accent: readPrefs().accent })} className="mt-3 min-h-11 w-full text-sm text-mute underline">{tr("rs.reset")}</button>
         </div>
