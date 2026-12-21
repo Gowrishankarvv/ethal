@@ -242,3 +242,18 @@ Owner rules for the daily read counter (0011): only for trending, Top 10 and str
     service-role writes via record_daily_read; demo + writer-own reads skipped; logged-in readers only, owner OK 22 Dec),
     trending_stories / story_read_counts / my_streak (counts only), reading_progress via save_progress(), settings home_moods + home_spotlight.
   - month_report output identical before/after 0011 (money still from public.reads only).
+- [x] Phase 5: new home (22 Dec, local commits 1787fb4, 1604049, b0aee86; not pushed)
+  - 5.1 read counter (`record_daily_read` + `save_progress` in getChapter), catalogue moved to `/stories` (old `/?tab=` links redirect), `/store` placeholder, bottom nav കഥകൾ · എഴുത്തുകാർ · കട · എഴുതുക.
+  - 5.2 home (`app/page.tsx`, `lib/home.ts`, `components/home/*`): slider → continue + streak (hidden at 0) + genre chips → moods
+    → ഇപ്പോൾ ട്രെൻഡിങ് (trending_stories 2 days, topped up by members' reads then newest) → ടോപ്പ് 10 (7 days) + writer of the week
+    → genre shelves (≤3, genres with ≥4 stories) → membership band (hidden for members). Print promo, store and bookmark hidden.
+    All shared data cached 60 s under tag "home"; admin saves call updateTag("home").
+  - Covers without an upload use the 8 painted scenes in `public/art/*.v1.svg` (c2pa metadata stripped: 85 KB → 20 KB total, immutable cache);
+    scene picked from genre + title (`lib/scenes.ts`); title stays HTML (translate="no").
+  - 5.3 slider (`HomeSlider.tsx`, no library): 6 s autoplay, pause on hover/focus/touch, swipe, arrows, progress bars, only the visible slide
+    is focusable (inert). Reduced motion: no autoplay, no animation (checked). Rain only on rain slides. With no live banner:
+    ഇന്നത്തെ കഥ (top trending, rain) + featured + membership (not for members) + for writers.
+  - 5.4 `/admin/banners` (add/edit, picture → 2:3 600×900 webp uploaded by the admin's browser to covers/banners/, server accepts only that folder;
+    order ↑↓, on/off, IST start/end, preview, delete with confirm tick) and Settings → Home page (8 mood slots: genre or /link + picture; writer of the week + note).
+    Learned: the design HTML needs its template runtime; compare against `docs/design/home-final.png`. Sheets in `docs/design/after/p5/`.
+  - Known: a picture uploaded and then not saved stays in covers/banners/ (small; clean up later if needed).
