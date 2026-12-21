@@ -13,11 +13,24 @@ const LAYOUT: Record<string, Layout> = {
 export default function Cover({ title, writer, genre, url, size = "md" }: {
   title: string; writer?: string | null; genre?: string | null; url?: string | null; size?: "xs" | "sm" | "md" | "lg";
 }) {
-  // thumbnails next to a written title: pattern only, no text squeezed into 56px
+  // thumbnails next to a written title: genre colour + that genre's pattern + the title's first letter, no box
   if (size === "xs" && !url) {
     const g0 = genreOf(genre);
-    return <span aria-hidden className="block aspect-[3/4] w-full rounded-[3px_6px_6px_3px] shadow-[0_1px_2px_rgba(30,43,74,.25)]"
-      style={{ background: `linear-gradient(90deg, rgba(0,0,0,.2) 0 8%, transparent 8%), linear-gradient(transparent 30%, rgba(255,255,255,.85) 30% 52%, transparent 52%) 50% 0 / 70% 100% no-repeat, ${g0?.tint ?? "#3d5a8a"}` }} />;
+    const tint0 = g0?.tint ?? "#3d5a8a";
+    const pattern: Record<Layout, string> = {
+      label: "repeating-linear-gradient(to bottom, transparent 0 9px, rgba(255,255,255,.13) 9px 10px)",
+      stripes: "repeating-linear-gradient(135deg, rgba(255,255,255,.12) 0 5px, transparent 5px 11px)",
+      page: "repeating-linear-gradient(to bottom, transparent 0 9px, rgba(255,255,255,.18) 9px 10px)",
+      grid: "linear-gradient(rgba(255,255,255,.14) 1px, transparent 1px) 0 0 / 9px 9px, linear-gradient(90deg, rgba(255,255,255,.14) 1px, transparent 1px) 0 0 / 9px 9px",
+      band: "linear-gradient(transparent 62%, rgba(0,0,0,.22) 62% 78%, transparent 78%)",
+    };
+    const first = Array.from(new Intl.Segmenter("ml", { granularity: "grapheme" }).segment(title.trim()))[0]?.segment ?? "";
+    return (
+      <span aria-hidden className="relative grid aspect-[3/4] w-full place-items-center overflow-hidden rounded-[3px_6px_6px_3px] shadow-[0_1px_2px_rgba(30,43,74,.25)]"
+        style={{ background: `linear-gradient(90deg, rgba(0,0,0,.22) 0 9%, transparent 9%), ${pattern[LAYOUT[g0?.value ?? ""] ?? "label"]}, ${tint0}` }}>
+        <span className="ml pl-[9%] text-[1.6rem] font-bold leading-none text-white [text-shadow:0_1px_2px_rgba(0,0,0,.3)]">{first}</span>
+      </span>
+    );
   }
   const radius = "rounded-[4px_8px_8px_4px]";
   const shadow = "shadow-[0_1px_2px_rgba(30,43,74,.25),0_4px_12px_-6px_rgba(30,43,74,.3)]";

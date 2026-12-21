@@ -1,4 +1,5 @@
 import Link from "next/link";
+import FollowersLabel from "./FollowersLabel";
 import { BadgeCheck } from "lucide-react";
 
 export function Avatar({ name, url, size = 56 }: { name: string; url?: string | null; size?: number }) {
@@ -28,7 +29,7 @@ export default function WriterCard({ w }: { w: { slug: string; pen_name: string;
     <Link href={`/w/${w.slug}`} className="flex h-full min-w-0 flex-col items-center gap-2 rounded-md bg-sheet p-4 text-center ring-1 ring-rule hover:ring-ink">
       <Avatar name={w.pen_name} url={w.avatar_url} size={64} />
       <span className="ml line-clamp-2 font-bold leading-snug [overflow-wrap:anywhere]">{w.pen_name}</span>
-      <span className="text-sm text-mute">{w.followers_count === 1 ? "1 follower" : `${w.followers_count} followers`}</span>
+      <span className="text-sm text-mute"><FollowersLabel n={w.followers_count} /></span>
       {typeof w.stories_count === "number" && <span className="ml text-sm text-mute">{w.stories_count} കഥ{w.stories_count === 1 ? "" : "കൾ"} <span className="[font-family:var(--font-sans)]">· {w.stories_count === 1 ? "1 story" : `${w.stories_count} stories`}</span></span>}
       {w.monetization_status === "approved" && <MonetizedBadge />}
     </Link>

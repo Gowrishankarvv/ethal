@@ -4,6 +4,7 @@ import { rupees } from "@/lib/guard";
 import { genreMl } from "@/lib/genres";
 import Heading from "@/components/Heading";
 import Cover from "@/components/Cover";
+import FollowersLabel from "@/components/FollowersLabel";
 import { Avatar, MonetizedBadge } from "@/components/WriterCard";
 import { createStory, saveProfile } from "./actions";
 
@@ -38,7 +39,7 @@ export default function Desk({ me, userId, stories, report, chapters, storyReads
         <div className="min-w-0 flex-1">
           <h1 className="ml text-3xl">{me.pen_name}</h1>
           <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-mute">
-            <span className="whitespace-nowrap">{me.followers_count === 1 ? "1 follower" : `${me.followers_count ?? 0} followers`}</span>
+            <span><FollowersLabel n={me.followers_count ?? 0} /></span>
             {status === "approved" && <MonetizedBadge />}
           </p>
         </div>

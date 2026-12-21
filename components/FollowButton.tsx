@@ -3,6 +3,7 @@ import { useOptimistic, useTransition, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Check, Plus } from "lucide-react";
 import { setFollow } from "@/app/actions";
+import FollowersLabel from "./FollowersLabel";
 
 /** Follow a writer. Logged-out readers go to login and come back. Optimistic, rolls back on error. */
 export default function FollowButton({ writerId, following, count, loggedIn, self = false, compact = false }: {
@@ -13,7 +14,7 @@ export default function FollowButton({ writerId, following, count, loggedIn, sel
   const [err, setErr] = useState("");
   const router = useRouter();
   const path = usePathname();
-  const countLabel = `${state.count} ${state.count === 1 ? "follower" : "followers"}`;
+  const countLabel = <FollowersLabel n={state.count} />;
   if (self) return <span className="text-sm text-mute">{countLabel}</span>;
 
   function toggle() {

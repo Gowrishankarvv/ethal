@@ -38,12 +38,17 @@ export async function saveSettings(fd: FormData) {
   const price = Math.max(1, Math.round(Number(fd.get("price")) || 49));
   const days = Math.max(1, Math.round(Number(fd.get("days")) || 30));
   const pct = Math.min(100, Math.max(0, Math.round(Number(fd.get("platform")) || 0)));
+  const whole = (k: string, d: number, max: number) => { const n = Math.round(Number(fd.get(k))); return Number.isFinite(n) && fd.get(k) !== "" ? Math.min(max, Math.max(0, n)) : d; };
   await a.from("settings").upsert([
+    { key: "monetize_min_followers", value: String(whole("minFollowers", 100, 1_000_000)) },
+    { key: "monetize_min_chapters", value: String(whole("minChapters", 5, 10_000)) },
+    { key: "monetize_min_days", value: String(whole("minDays", 30, 3650)) },
     { key: "membership_price_inr", value: String(price) },
     { key: "membership_days", value: String(days) },
     { key: "platform_percent", value: String(pct) },
   ]);
   revalidatePath("/admin/settings");
+  revalidatePath("/write");
   redirect("/admin/settings?ok=settings");
 }
 
