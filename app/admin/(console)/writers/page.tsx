@@ -3,7 +3,7 @@ import { requireRole } from "@/lib/guard";
 import { adminClient } from "@/lib/supabase/server";
 import Pager from "@/components/Pager";
 import { Avatar, MonetizedBadge } from "@/components/WriterCard";
-import { addWriter, setWriterActive, setWriterEarlyAccess } from "../actions";
+import { removeWriterAvatar, addWriter, setWriterActive, setWriterEarlyAccess } from "../actions";
 
 const PER = 25;
 
@@ -44,6 +44,8 @@ export default async function AdminWriters({ searchParams }: { searchParams: Pro
                 <button className="btn btn-line min-h-11 px-3 py-1 text-sm">{w.active ? "Hide" : "Show again"}</button></form>
               <form action={setWriterEarlyAccess}><input type="hidden" name="id" value={w.id} /><input type="hidden" name="on" value={w.early_access_enabled ? "0" : "1"} />
                 <button className="btn btn-line min-h-11 px-3 py-1 text-sm">{w.early_access_enabled ? "Early access off" : "Early access on"}</button></form>
+              {w.avatar_url && <form action={removeWriterAvatar}><input type="hidden" name="id" value={w.id} />
+                <button className="btn btn-line min-h-11 px-3 py-1 text-sm text-danger" title="Removes the picture and deletes the file">Remove photo</button></form>}
             </div>
           </li>
         ))}

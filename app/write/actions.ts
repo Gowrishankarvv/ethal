@@ -1,6 +1,6 @@
 "use server";
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { requireRole, slugify } from "@/lib/guard";
 import { isDemoUser, DEMO_READ_ONLY, DEMO_READ_ONLY_ML } from "@/lib/demo-login";
 import { getPick } from "@/lib/i18n/server";
@@ -125,4 +125,29 @@ export async function removeCover(fd: FormData) {
   await dropOldCover(supabase, story.writer_id, story.cover_url);
   revalidatePath(`/write/${storyId}`); revalidatePath("/", "layout");
   redirect(`/write/${storyId}?saved=cover`);
+}
+
+// ---------- profile picture (0012): the browser uploads to avatars/<writer id>/, the server only links the file ----------
+const avatarBase = (writerId: string) => `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/avatars/${writerId}/`;
+const AVATAR_FILE = /^[A-Za-z0-9._-]+\.(webp|png|jpe?g)$/;
+
+/** Link an uploaded picture (or null to remove it). Deletes the old file. Returns an error message, or null when saved. */
+export async function setAvatar(url: string | null): Promise<string | null> {
+  const s = await requireRole(["writer", "admin"]);
+  const tr = await getPick();
+  if (isDemoUser(s.user)) return tr(DEMO_READ_ONLY_ML, DEMO_READ_ONLY);
+  const base = avatarBase(s.user.id);
+  if (url !== null && (!url.startsWith(base) || !AVATAR_FILE.test(url.slice(base.length))))
+    return tr("ഈ ചിത്രം നിങ്ങളുടെ ഫോൾഡറിൽ ഇല്ല.", "That picture is not in your folder.");
+  const { data: me } = await s.supabase.from("writers").select("avatar_url, slug").eq("id", s.user.id).maybeSingle();
+  if (!me) return tr("എഴുത്തുകാരുടെ പ്രൊഫൈൽ കണ്ടില്ല.", "Writer profile not found.");
+  const { error } = await s.supabase.from("writers").update({ avatar_url: url }).eq("id", s.user.id);
+  if (error) return tr("ചിത്രം സേവ് ആയില്ല. വീണ്ടും ശ്രമിക്കൂ.", "Could not save the picture. Try again.");
+  const old = me.avatar_url as string | null;
+  if (old && old !== url && old.startsWith(base)) await s.supabase.storage.from("avatars").remove([`${s.user.id}/${old.slice(base.length)}`]);
+  revalidatePath("/write");
+  revalidatePath(`/w/${me.slug}`);
+  revalidatePath("/writers");
+  updateTag("home");
+  return null;
 }

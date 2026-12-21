@@ -145,3 +145,21 @@ export async function saveHomeSettings(fd: FormData) {
   revalidatePath("/");
   redirect("/admin/settings?ok=home");
 }
+
+/** Remove a writer's profile picture (0012). Service role: clears the column and deletes the file from avatars/<id>/. */
+export async function removeWriterAvatar(fd: FormData) {
+  await requireRole(["admin"]);
+  const id = String(fd.get("id"));
+  if (!UUID.test(id)) return;
+  const a = adminClient();
+  const { data } = await a.from("writers").select("avatar_url, slug").eq("id", id).maybeSingle();
+  await a.from("writers").update({ avatar_url: null }).eq("id", id);
+  const base = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/avatars/${id}/`;
+  const url = data?.avatar_url as string | null;
+  if (url?.startsWith(base)) await a.storage.from("avatars").remove([`${id}/${url.slice(base.length)}`]);
+  revalidatePath("/admin/writers");
+  revalidatePath(`/admin/writers/${id}`);
+  if (data?.slug) revalidatePath(`/w/${data.slug}`);
+  revalidatePath("/writers");
+  updateTag("home");
+}
