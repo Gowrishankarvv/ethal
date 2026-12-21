@@ -237,7 +237,7 @@ Owner rules for the daily read counter (0011): only for trending, Top 10 and str
   - [x] Knip dead code (owner yes, 22 Dec): removed StoryList, sample mode (lib/demo.ts, SampleNote, /setup page and the DEMO_* branches),
     unused exports (listStories, PAGE_SIZE, cover-art hash/MOTIFS/contrast). Unconfigured DB now answers 503 instead of /setup.
   - [x] translate="no" on logo, story + chapter titles, pen names and chapter text (Chrome translate turned ഇതൾ into "Petal"); UI text stays translatable.
-- [ ] Phase 4: `0011_home.sql` (written + PGlite 55/55 PASS on 0001→0011, run twice; waiting for owner to run it in the SQL Editor)
+- [x] Phase 4: `0011_home.sql` (PGlite 55/55 PASS; owner ran it 22 Dec; live check 12/12: tables, settings, anon refused 42501 on private RPCs)
   - home_banners (admin aal2 write, live ones public; link/image must be `/path` or https), daily_reads (own rows only,
     service-role writes via record_daily_read; demo + writer-own reads skipped; logged-in readers only, owner OK 22 Dec),
     trending_stories / story_read_counts / my_streak (counts only), reading_progress via save_progress(), settings home_moods + home_spotlight.
