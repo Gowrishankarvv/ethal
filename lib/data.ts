@@ -48,15 +48,10 @@ export async function getStory(slug: string) {
   return { story, writer: writer!, chapters: (chapters ?? []) as ChapterIndex[] };
 }
 
-/**
- * A story's published chapters without their text: public.chapter_index(p_story_id), a function since 0008.
- * TEMPORARY fallback to the old view of the same name until 0008 has been run; remove after that.
- */
+/** A story's published chapters without their text: public.chapter_index(p_story_id), a function since 0008. */
 async function tableOfContents(sb: ReturnType<typeof adminClient>, storyId: number) {
-  const r = await sb.rpc("chapter_index", { p_story_id: storyId });
-  if (!r.error) return { data: r.data as ChapterIndex[] };
-  const v = await sb.from("chapter_index").select("id, story_id, number, title, is_premium, published_at, members_until").eq("story_id", storyId).order("number");
-  return { data: (v.data ?? []) as ChapterIndex[] };
+  const { data } = await sb.rpc("chapter_index", { p_story_id: storyId });
+  return { data: (data ?? []) as ChapterIndex[] };
 }
 
 /**
