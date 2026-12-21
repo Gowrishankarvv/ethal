@@ -32,8 +32,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       <body className="min-h-dvh" suppressHydrationWarning>
         <LangProvider lang={lang}>
+        {/* keyboard users: first Tab stop jumps over the header */}
+        <a href="#main" className="sr-only z-[60] rounded-md bg-ink px-4 py-3 font-bold text-on-ink focus:not-sr-only focus:fixed focus:left-3 focus:top-3"><L ml="ഉള്ളടക്കത്തിലേക്ക് പോകൂ" en="Skip to content" /></a>
         <Header />
-        <main className="mx-auto w-full min-w-0 max-w-6xl px-4 pb-16 sm:px-6">{children}</main>
+        <main id="main" tabIndex={-1} className="mx-auto outline-none w-full min-w-0 max-w-6xl px-4 pb-16 sm:px-6">{children}</main>
         <footer className="mx-auto max-w-6xl border-t border-rule px-4 pb-28 pt-8 text-sm text-mute sm:px-6 sm:pb-8">
           <p><L ml={`${SITE.nameMl} · ${SITE.tagline}`} en={`${SITE.name} · ${SITE.taglineEn}`} /></p>
           <p className="mt-1"><a className="underline" href="/write"><L ml="എഴുത്തുകാർക്ക്" en="For writers" /></a></p>
