@@ -24,11 +24,12 @@ export default async function Header() {
         <nav aria-label={t("nav.main")} className="hidden flex-1 items-center gap-1 text-[15px] sm:flex">
           <Link className="tab" href={areaHref("main", "/")}>{t("nav.stories")}</Link>
           <Link className="tab" href={areaHref("main", "/writers")}>{t("nav.writers")}</Link>
+          <Link className="tab" href={areaHref("main", "/store")}>{t("nav.bookstore")}</Link>
           {(profile?.role === "writer" || profile?.role === "admin") && <a className="tab" href={areaHref("write")}>{t("nav.desk")}</a>}
           {profile?.role === "admin" && <a className="tab" href={areaHref("admin")}>Admin</a>}
         </nav>
         <span className="flex-1 sm:hidden" />
-        <Link href={areaHref("main", "/search")} className="hidden min-h-11 min-w-11 items-center justify-center rounded-md text-mute hover:text-ink sm:inline-flex" aria-label={t("nav.search")}>
+        <Link href={areaHref("main", "/search")} className={`min-h-11 min-w-11 items-center justify-center rounded-md text-mute hover:text-ink ${adminArea ? "hidden" : "inline-flex"}`} aria-label={t("nav.search")}>
           <Search size={20} aria-hidden />
         </Link>
         {demo && <Link href="/account" title={t("demo.title")} className="inline-flex min-h-11 shrink-0 items-center"><span className="rounded-full border border-margin px-2.5 py-0.5 text-sm font-bold text-accent">{t("demo.badge")}</span></Link>}

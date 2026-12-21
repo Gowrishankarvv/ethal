@@ -10,6 +10,8 @@ export const ml = {
   "nav.account": "അക്കൗണ്ട്",
   "nav.main": "പ്രധാന മെനു",
   "nav.home": "{name} ഹോം",
+  "nav.store": "കട",
+  "nav.bookstore": "പുസ്തകക്കട",
   "join.price": "അംഗമാകൂ ₹{price}",
   "demo.badge": "ഡെമോ",
   "demo.title": "പങ്കിട്ട ഡെമോ അക്കൗണ്ട്: മാറ്റങ്ങൾ സേവ് ആകില്ല",

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, Feather, Search, UserRound, Users } from "lucide-react";
+import { BookOpen, Feather, Store, UserRound, Users } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 
 /** Phone-only tab bar. 44px+ targets, safe-area aware, hidden on reading pages' print and on desktop. */
@@ -13,10 +13,11 @@ export default function BottomNav({ loggedIn, writer, writeHref }: { loggedIn: b
   // the Admin Console has its own tabs at the top
   if (path === "/admin" || path.startsWith("/admin/")) return null;
   const tabs = [
-    { href: "/", ml: t("nav.stories"), icon: BookOpen, on: path === "/" || path.startsWith("/s/") || path.startsWith("/genre") },
+    { href: "/", ml: t("nav.stories"), icon: BookOpen, on: path === "/" || path.startsWith("/stories") || path.startsWith("/s/") || path.startsWith("/genre") || path.startsWith("/search") },
     { href: "/writers", ml: t("nav.writers"), icon: Users, on: path.startsWith("/writers") || path.startsWith("/w/") },
-    { href: "/search", ml: t("nav.search"), icon: Search, on: path.startsWith("/search") },
-    ...(writer ? [{ href: writeHref, ml: t("nav.write"), icon: Feather, on: path.startsWith("/write") }] : []),
+    { href: "/store", ml: t("nav.store"), icon: Store, on: path.startsWith("/store") },
+    // readers who are not writers yet land on the "become a writer" page
+    { href: writer ? writeHref : "/become-a-writer", ml: t("nav.write"), icon: Feather, on: path === "/write" || path.startsWith("/write/") || path.startsWith("/become-a-writer") },
     { href: loggedIn ? "/account" : "/login", ml: loggedIn ? t("nav.me") : t("nav.login"), icon: UserRound, on: path.startsWith("/account") || path.startsWith("/login") },
   ];
   return (

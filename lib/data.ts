@@ -45,8 +45,17 @@ export async function getChapter(storySlug: string, n: number) {
   const { data } = await sb.from("chapters").select("body").eq("id", meta.id).maybeSingle();
   const locked = !data;
   // members' reads of premium chapters, and of free chapters during early access, count for the writer's share
-  if (!locked && (meta.is_premium || earlyNow(meta)) && session.user && session.memberUntil && session.user.id !== s.story.writer_id) {
-    await adminClient().rpc("record_read", { p_user: session.user.id, p_chapter: meta.id });
+  if (!locked && session.user) {
+    const uid = session.user.id;
+    await Promise.all([
+      // money: members' reads of premium / early-access chapters (month_report)
+      (meta.is_premium || earlyNow(meta)) && session.memberUntil && uid !== s.story.writer_id
+        ? adminClient().rpc("record_read", { p_user: uid, p_chapter: meta.id }) : null,
+      // trending, Top 10, streak only (0011; skips demo accounts and the writer's own story)
+      adminClient().rpc("record_daily_read", { p_user: uid, p_chapter: meta.id }),
+      // "continue reading" on every device (0011; the reader's own session)
+      sb.rpc("save_progress", { p_chapter: meta.id }),
+    ]);
   }
   return { ...s, chapter: meta, body: data?.body ?? null, locked, loggedIn: !!session.user, member: !!session.memberUntil };
 }

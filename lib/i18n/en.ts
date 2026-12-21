@@ -12,6 +12,8 @@ export const en: Record<Key, string> = {
   "nav.account": "Account",
   "nav.main": "Main",
   "nav.home": "{name} home",
+  "nav.store": "Store",
+  "nav.bookstore": "Bookstore",
   "join.price": "Join ₹{price}",
   "demo.badge": "Demo",
   "demo.title": "Shared demo account: changes are not saved",

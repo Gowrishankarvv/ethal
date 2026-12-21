@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { SITE } from "@/lib/config";
 import { featuredStories, recentlyUpdated, storiesPage, trending, writersPage, type Tab } from "@/lib/catalog";
@@ -20,6 +21,11 @@ type SP = { tab?: string; genre?: string; page?: string };
 
 export default async function Home({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
+  // the catalogue moved to /stories: keep old shared links (/?tab=popular&genre=…&page=2) working
+  if (sp.tab || sp.genre || sp.page) {
+    const q = new URLSearchParams(Object.entries(sp).filter(([, v]) => typeof v === "string") as [string, string][]);
+    redirect(`/stories?${q}`);
+  }
   const tab: Tab = sp.tab === "popular" ? "popular" : "new";
   const genre = genreOf(sp.genre)?.slug;
   const page = Math.max(1, Number(sp.page) || 1);
@@ -53,7 +59,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
               en={`Novels and stories from new Malayalam writers. First chapters are free. ₹${price} a month opens everything, and most of the money goes to the writers you read.`} />
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link href="#stories" className="btn btn-ink min-h-11"><L ml="വായിച്ചു തുടങ്ങാം" en="Start reading" /></Link>
+            <Link href="/stories" className="btn btn-ink min-h-11"><L ml="വായിച്ചു തുടങ്ങാം" en="Start reading" /></Link>
             <Link href="/become-a-writer" className="btn btn-line min-h-11"><L ml="എഴുത്തുകാരാകാം" en="Become a writer" /></Link>
           </div>
         </section>
@@ -82,22 +88,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
         </section>
       )}
 
-      <section id="stories" className="mt-10 scroll-mt-4">
-        <Heading ml={`കഥകൾ · ${list.total}`} en={`Stories · ${list.total}`}>
-          <div className="w-full sm:w-72"><SearchBox /></div>
-        </Heading>
-        <div className="mt-4 flex gap-1 border-b border-rule" role="tablist" aria-label={en ? "Sort" : "ക്രമം"}>
-          {([["new", "പുതിയത്", "New"], ["popular", "ജനപ്രിയം", "Popular"]] as const).map(([t, ml, enL]) => (
-            <Link key={t} role="tab" aria-selected={tab === t} href={href({ tab: t, page: "1" })}
-              className={`-mb-px min-h-11 border-b-2 px-3 py-2 ${tab === t ? "border-margin font-bold text-ink" : "border-transparent text-mute"}`}>
-              {en ? enL : ml}
-            </Link>
-          ))}
-        </div>
-        <div className="mt-3"><GenreChips current={genre ?? ""} /></div>
-        <div className="mt-4"><StoryGrid stories={list.stories} /></div>
-        <Pager page={list.page} pages={list.pages} href={(n) => href({ page: String(n) })} />
-      </section>
+      <p className="mt-10"><Link href="/stories" className="btn btn-line min-h-11"><L ml="എല്ലാ കഥകളും" en="All stories" /> <ArrowRight size={16} aria-hidden /></Link></p>
 
       {writers && writers.writers.length > 0 && (
         <section className="mt-14">
