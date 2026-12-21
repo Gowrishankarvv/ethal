@@ -87,6 +87,8 @@ Each step: build → `npx tsc --noEmit` + `npm run build` → test at localhost:
 - [ ] Error monitoring + uptime monitor
 - [ ] Vercel Pro + spend limit, then Razorpay live keys + live webhook
 - [ ] Demo data cleared (`scripts/clear-demo.ts`)
+- [ ] **NEXT_PUBLIC_DEMO_LOGIN=0** in Vercel (demo login off), then redeploy
+- [ ] NEXT_PUBLIC_RATINGS=1 set in Vercel (reminder from 21 Dec)
 
 ## Stage 2: Writer access
 - [x] Migration 0003: stop writers re-activating themselves / changing locked fields after admin hides them

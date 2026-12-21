@@ -2,11 +2,19 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireRole, slugify } from "@/lib/guard";
+import { isDemoUser, DEMO_READ_ONLY } from "@/lib/demo-login";
+
+/** Demo sessions may look at the desk but never change anything readers see. */
+async function writer(back: string) {
+  const s = await requireRole(["writer", "admin"]);
+  if (isDemoUser(s.user)) redirect(`${back}${back.includes("?") ? "&" : "?"}error=${encodeURIComponent(DEMO_READ_ONLY)}`);
+  return s;
+}
 
 const str = (fd: FormData, k: string, max = 200) => String(fd.get(k) ?? "").trim().slice(0, max);
 
 export async function saveProfile(fd: FormData) {
-  const { supabase, user } = await requireRole(["writer", "admin"]);
+  const { supabase, user } = await writer("/write");
   await supabase.from("writers").update({
     pen_name: str(fd, "pen_name", 60) || "Writer",
     bio: str(fd, "bio", 600),
@@ -17,7 +25,7 @@ export async function saveProfile(fd: FormData) {
 }
 
 export async function createStory(fd: FormData) {
-  const { supabase, user } = await requireRole(["writer", "admin"]);
+  const { supabase, user } = await writer("/write");
   const title = str(fd, "title", 120);
   if (!title) return;
   const slug = slugify(str(fd, "slug", 80)) || `story-${Date.now().toString(36)}`;
@@ -27,8 +35,8 @@ export async function createStory(fd: FormData) {
 }
 
 export async function saveStory(fd: FormData) {
-  const { supabase } = await requireRole(["writer", "admin"]);
   const id = Number(fd.get("id"));
+  const { supabase } = await writer(`/write/${id}`);
   const slug = slugify(str(fd, "slug", 80));
   const { error } = await supabase.from("stories").update({
     title: str(fd, "title", 120), summary: str(fd, "summary", 1000), genre: str(fd, "genre", 40) || "Story",
@@ -41,9 +49,9 @@ export async function saveStory(fd: FormData) {
 }
 
 export async function saveChapter(fd: FormData) {
-  const { supabase } = await requireRole(["writer", "admin"]);
   const storyId = Number(fd.get("story_id"));
   const cid = String(fd.get("cid"));
+  const { supabase } = await writer(`/write/${storyId}/${cid}`);
   const published = !!fd.get("published");
   const row = {
     story_id: storyId, number: Math.max(1, Number(fd.get("number")) || 1), title: str(fd, "title", 120) || "Untitled",
@@ -61,8 +69,8 @@ export async function saveChapter(fd: FormData) {
 }
 
 export async function deleteChapter(fd: FormData) {
-  const { supabase } = await requireRole(["writer", "admin"]);
   const storyId = Number(fd.get("story_id"));
+  const { supabase } = await writer(`/write/${storyId}`);
   await supabase.from("chapters").delete().eq("id", Number(fd.get("cid")));
   redirect(`/write/${storyId}`);
 }
