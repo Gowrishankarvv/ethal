@@ -43,12 +43,15 @@ export async function saveSettings(fd: FormData) {
     { key: "monetize_min_followers", value: String(whole("minFollowers", 100, 1_000_000)) },
     { key: "monetize_min_chapters", value: String(whole("minChapters", 5, 10_000)) },
     { key: "monetize_min_days", value: String(whole("minDays", 30, 3650)) },
+    { key: "pf_early_access", value: fd.get("earlyAccess") ? "1" : "0" },
+    { key: "pf_member_themes", value: fd.get("memberThemes") ? "1" : "0" },
     { key: "membership_price_inr", value: String(price) },
     { key: "membership_days", value: String(days) },
     { key: "platform_percent", value: String(pct) },
   ]);
   revalidatePath("/admin/settings");
   revalidatePath("/write");
+  revalidatePath("/", "layout");
   redirect("/admin/settings?ok=settings");
 }
 
@@ -77,4 +80,13 @@ export async function setStoryFlag(fd: FormData) {
   revalidatePath("/admin/content");
   updateTag("home"); // featured / trending on home change at once
   revalidatePath("/");
+}
+
+/** Early access ("members first") for one writer. Admin only; monetized writers have it anyway (0006). */
+export async function setWriterEarlyAccess(fd: FormData) {
+  await requireRole(["admin"]);
+  const id = String(fd.get("id"));
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return;
+  await adminClient().from("writers").update({ early_access_enabled: fd.get("on") === "1" }).eq("id", id);
+  revalidatePath("/admin/writers");
 }

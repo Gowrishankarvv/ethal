@@ -106,6 +106,20 @@ html[data-spacing="wide"][data-size="1"] .reading { --lh: 2.35rem; }
 html[data-spacing="wide"][data-size="3"] .reading { --lh: 2.8rem; }
 html[data-spacing="wide"][data-size="4"] .reading { --lh: 3.15rem; }
 html[data-font="manjari"] .reading { font-family: var(--font-ml); }
+html[data-font="gayathri"] .reading { font-family: "Gayathri", var(--font-ml); }
+/* member themes (Section 5): mint ruled paper and a blue night. All text pairs checked at 4.5:1 or more. */
+html[data-theme="mint"] {
+  --color-paper: #edf5ef; --color-sheet: #f6fbf7; --color-ink: #1b3a2e; --color-mute: #4d6a5d;
+  --color-rule: #c3dccd; --color-margin: #c2453b; --color-margin-dark: #a8362d; --color-wash: #e0eee5;
+  --color-on-ink: #f6fbf7; --color-ink-hover: #2a5444;
+}
+html[data-theme="bluenight"] {
+  color-scheme: dark;
+  --color-paper: #0e1a2d; --color-sheet: #132239; --color-ink: #e3eaf6; --color-mute: #9db0cd;
+  --color-rule: #24385a; --color-margin: #e0675e; --color-margin-dark: #bb463e; --color-wash: #1a2b47;
+  --color-ok: #64b892; --color-on-ink: #0e1a2d; --color-ink-hover: #c8d3e6;
+}
+html[data-theme="bluenight"] .btn-red { background: var(--color-margin-dark); }
 @media (prefers-reduced-motion: no-preference) { .progress-bar { transition: transform .1s linear; } }
 /* night: white on the lighter red is under 4.5:1, use the darker red for filled buttons */
 html[data-theme="night"] .btn-red { background: var(--color-margin-dark); }

@@ -21,6 +21,13 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
           <label><span className="lbl">Published chapters</span><input name="minChapters" type="number" min={0} defaultValue={cfg.minChapters} className="field" /></label>
           <label><span className="lbl">Account age (days)</span><input name="minDays" type="number" min={0} defaultValue={cfg.minDays} className="field" /></label>
         </fieldset>
+        <fieldset className="mt-3 grid gap-3 border-t border-rule pt-4">
+          <legend className="pr-2 text-lg font-bold">Premium features</legend>
+          <label className="flex min-h-11 items-start gap-3"><input type="checkbox" name="earlyAccess" defaultChecked={cfg.earlyAccess} className="mt-1 size-5" />
+            <span><b>Early access</b><br /><span className="text-sm text-mute">Writers with early access can make a free chapter members-only for 3 or 7 days. Turn on per writer in Writers.</span></span></label>
+          <label className="flex min-h-11 items-start gap-3"><input type="checkbox" name="memberThemes" defaultChecked={cfg.memberThemes} className="mt-1 size-5" />
+            <span><b>Member reading themes</b><br /><span className="text-sm text-mute">Two extra colours and one extra font in the reader&apos;s Aa panel, for members.</span></span></label>
+        </fieldset>
         <button className="btn btn-ink min-h-11 w-fit">Save settings</button>
       </form>
     </section>

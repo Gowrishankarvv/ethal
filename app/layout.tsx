@@ -7,6 +7,8 @@ import "@fontsource/manjari/400.css";
 import "@fontsource/manjari/700.css";
 import "@fontsource/noto-serif-malayalam/400.css";
 import "@fontsource/noto-serif-malayalam/500.css";
+// members' extra reading font: the file downloads only when a member picks it
+import "@fontsource/gayathri/400.css";
 import "./globals.css";
 import { SITE } from "@/lib/config";
 import Header from "@/components/Header";

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { shortDate } from "@/components/EarlyBadge";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/guard";
 import { saveStory } from "../actions";
@@ -9,7 +10,7 @@ export default async function EditStory({ params, searchParams }: { params: Prom
   const { supabase } = await requireRole(["writer", "admin"]);
   const { data: s } = await supabase.from("stories").select("*").eq("id", Number(id)).maybeSingle();
   if (!s) notFound();
-  const { data: chapters } = await supabase.from("chapters").select("id, number, title, is_premium, status").eq("story_id", s.id).order("number");
+  const { data: chapters } = await supabase.from("chapters").select("id, number, title, is_premium, status, members_until").eq("story_id", s.id).order("number");
   const nextNo = (chapters?.at(-1)?.number ?? 0) + 1;
   return (
     <section className="mx-auto max-w-3xl">
@@ -36,6 +37,7 @@ export default async function EditStory({ params, searchParams }: { params: Prom
             <span className="w-8 text-mute">{c.number}</span>
             <Link href={`/write/${s.id}/${c.id}`} className="ml flex-1 hover:underline">{c.title}</Link>
             {c.is_premium && <span className="text-sm text-margin">Members only</span>}
+            {!c.is_premium && c.members_until && new Date(c.members_until) > new Date() && <span className="text-sm text-ok">Members first until {shortDate(c.members_until)}</span>}
             <span className={c.status === "published" ? "text-sm text-ok" : "text-sm text-mute"}>{c.status === "published" ? "Published" : "Draft"}</span>
           </li>
         ))}

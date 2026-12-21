@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Minus, Plus, X } from "lucide-react";
-import { applyPrefs, DEFAULT_PREFS, readPrefs, type Prefs } from "@/lib/prefs";
+import Link from "next/link";
+import { Lock, Minus, Plus, X } from "lucide-react";
+import { applyPrefs, DEFAULT_PREFS, MEMBER_FONTS, MEMBER_THEMES, readPrefs, type Prefs } from "@/lib/prefs";
 
 const THEMES: { v: Prefs["theme"]; ml: string; en: string; sw: string }[] = [
   { v: "auto", ml: "ഫോൺ പോലെ", en: "Auto", sw: "linear-gradient(135deg,#fbfbf8 50%,#12161d 50%)" },
@@ -9,13 +10,28 @@ const THEMES: { v: Prefs["theme"]; ml: string; en: string; sw: string }[] = [
   { v: "sepia", ml: "പഴയ താൾ", en: "Sepia", sw: "#f4ecd8" },
   { v: "night", ml: "രാത്രി", en: "Night", sw: "#12161d" },
 ];
+const MEMBER_THEME_LIST: { v: Prefs["theme"]; ml: string; en: string; sw: string }[] = [
+  { v: "mint", ml: "പുതിന", en: "Mint", sw: "repeating-linear-gradient(#f6fbf7 0 5px,#c3dccd 5px 6px)" },
+  { v: "bluenight", ml: "നീലരാവ്", en: "Blue night", sw: "linear-gradient(135deg,#132239 55%,#4f74b3 55%)" },
+];
 
-/** "Aa" button + panel on the chapter page. Free for everyone (accessibility). */
-export default function ReaderSettings() {
+/**
+ * "Aa" button + panel on the chapter page. Size, spacing and the basic themes are free for everyone
+ * (accessibility); two extra themes and one extra font are for members when the admin has them on.
+ */
+export default function ReaderSettings({ member = false, memberThemes = false }: { member?: boolean; memberThemes?: boolean }) {
   const [open, setOpen] = useState(false);
   const [p, setP] = useState<Prefs>(DEFAULT_PREFS);
   const panel = useRef<HTMLDivElement>(null);
-  useEffect(() => setP(readPrefs()), []);
+  useEffect(() => {
+    const saved = readPrefs();
+    // membership ended (or the admin switched the extras off): back to the free defaults
+    const allowed = member && memberThemes;
+    if (!allowed && (MEMBER_THEMES.includes(saved.theme) || MEMBER_FONTS.includes(saved.font))) {
+      const fixed = { ...saved, theme: MEMBER_THEMES.includes(saved.theme) ? DEFAULT_PREFS.theme : saved.theme, font: MEMBER_FONTS.includes(saved.font) ? DEFAULT_PREFS.font : saved.font };
+      setP(fixed); applyPrefs(fixed);
+    } else setP(saved);
+  }, [member, memberThemes]);
   useEffect(() => {
     if (!open) return;
     const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
@@ -58,6 +74,23 @@ export default function ReaderSettings() {
             ))}
           </div>
 
+          {memberThemes && (
+            <div className="mt-2 grid grid-cols-2 gap-1.5">
+              {MEMBER_THEME_LIST.map((t) => member ? (
+                <button key={t.v} onClick={() => set({ theme: t.v })} aria-pressed={p.theme === t.v}
+                  className={`flex min-h-11 items-center gap-2 rounded-md p-1.5 text-xs ${p.theme === t.v ? "ring-2 ring-ink" : "ring-1 ring-rule"}`}>
+                  <span className="h-6 w-6 shrink-0 rounded-full ring-1 ring-rule" style={{ background: t.sw }} />
+                  <span className="ml leading-tight">{t.ml}</span>
+                </button>
+              ) : (
+                <Link key={t.v} href="/membership" className="flex min-h-11 items-center gap-2 rounded-md p-1.5 text-xs text-mute ring-1 ring-rule">
+                  <span className="h-6 w-6 shrink-0 rounded-full opacity-60 ring-1 ring-rule" style={{ background: t.sw }} />
+                  <span className="ml leading-tight">{t.ml}</span><Lock size={13} className="ml-auto" aria-label="Members" />
+                </Link>
+              ))}
+            </div>
+          )}
+
           <p className="mt-4 text-sm text-mute"><span className="ml">വരി അകലം</span> · Line spacing</p>
           <div className="mt-1 flex gap-1.5">
             <button className={seg(p.spacing === "normal")} aria-pressed={p.spacing === "normal"} onClick={() => set({ spacing: "normal" })}><span className="ml">സാധാരണ</span></button>
@@ -69,6 +102,10 @@ export default function ReaderSettings() {
             <button className={`${seg(p.font === "serif")} [font-family:var(--font-read)]`} aria-pressed={p.font === "serif"} onClick={() => set({ font: "serif" })}>നോട്ടോ സെരിഫ്</button>
             <button className={`${seg(p.font === "manjari")} [font-family:var(--font-ml)]`} aria-pressed={p.font === "manjari"} onClick={() => set({ font: "manjari" })}>മഞ്ജരി</button>
           </div>
+          {memberThemes && (member
+            ? <button className={`${seg(p.font === "gayathri")} mt-1.5 w-full [font-family:Gayathri]`} aria-pressed={p.font === "gayathri"} onClick={() => set({ font: "gayathri" })}>ഗായത്രി</button>
+            : <Link href="/membership" className="mt-1.5 flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-wash px-2 text-[0.95rem] text-mute [font-family:Gayathri]">ഗായത്രി <Lock size={13} aria-label="Members" /></Link>)}
+          {memberThemes && !member && <p className="mt-2 text-xs text-mute"><Lock size={11} className="inline" aria-hidden /> <span className="ml">അംഗങ്ങൾക്ക്</span> · Extra themes and font for members.</p>}
           <button onClick={() => set(DEFAULT_PREFS)} className="mt-3 min-h-11 w-full text-sm text-mute underline">Reset</button>
         </div>
       )}

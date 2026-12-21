@@ -3,7 +3,7 @@ import { requireRole } from "@/lib/guard";
 import { adminClient } from "@/lib/supabase/server";
 import Pager from "@/components/Pager";
 import { Avatar, MonetizedBadge } from "@/components/WriterCard";
-import { addWriter, setWriterActive } from "../actions";
+import { addWriter, setWriterActive, setWriterEarlyAccess } from "../actions";
 
 const PER = 25;
 
@@ -13,7 +13,7 @@ export default async function AdminWriters({ searchParams }: { searchParams: Pro
   const sp = await searchParams;
   const page = Math.max(1, Number(sp.page) || 1);
   const q = (sp.q ?? "").trim().slice(0, 60);
-  let query = adminClient().from("writers").select("id, slug, pen_name, avatar_url, active, followers_count, monetization_status, created_at", { count: "exact" });
+  let query = adminClient().from("writers").select("id, slug, pen_name, avatar_url, active, followers_count, monetization_status, early_access_enabled, created_at", { count: "exact" });
   if (q) query = query.or(`pen_name.ilike.*${q.replace(/[,()*%]/g, " ")}*,slug.ilike.*${q.replace(/[^a-z0-9-]/gi, "")}*`);
   const { data: writers, count } = await query.order("created_at").range((page - 1) * PER, page * PER - 1);
   const ids = (writers ?? []).map((w) => w.id);
@@ -35,12 +35,15 @@ export default async function AdminWriters({ searchParams }: { searchParams: Pro
             <Avatar name={w.pen_name} url={w.avatar_url} size={40} />
             <div className="min-w-[10rem] flex-1">
               <p className="ml font-semibold">{w.pen_name} {w.monetization_status === "approved" && <MonetizedBadge />} {!w.active && <span className="rounded-sm bg-margin/10 px-1.5 text-xs font-bold text-margin">Hidden</span>}</p>
-              <p className="text-sm text-mute">/w/{w.slug} · {n.get(w.id) ?? 0} stories · {w.followers_count} followers</p>
+              <p className="text-sm text-mute">/w/{w.slug} · {n.get(w.id) ?? 0} stories · {w.followers_count} followers
+                {(w.early_access_enabled || w.monetization_status === "approved") && <> · <span className="font-semibold text-ink">Early access{w.monetization_status === "approved" && !w.early_access_enabled ? " (monetized)" : ""}</span></>}</p>
             </div>
             <div className="flex flex-wrap gap-1">
               <Link href={`/admin/writers/${w.id}`} className="btn btn-line min-h-11 px-3 py-1 text-sm">View as writer</Link>
               <form action={setWriterActive}><input type="hidden" name="id" value={w.id} /><input type="hidden" name="active" value={w.active ? "0" : "1"} />
                 <button className="btn btn-line min-h-11 px-3 py-1 text-sm">{w.active ? "Hide" : "Show again"}</button></form>
+              <form action={setWriterEarlyAccess}><input type="hidden" name="id" value={w.id} /><input type="hidden" name="on" value={w.early_access_enabled ? "0" : "1"} />
+                <button className="btn btn-line min-h-11 px-3 py-1 text-sm">{w.early_access_enabled ? "Early access off" : "Early access on"}</button></form>
             </div>
           </li>
         ))}

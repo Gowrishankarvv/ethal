@@ -55,7 +55,7 @@ export async function getStory(slug: string) {
 async function tableOfContents(sb: ReturnType<typeof adminClient>, storyId: number) {
   const r = await sb.rpc("chapter_index", { p_story_id: storyId });
   if (!r.error) return { data: r.data as ChapterIndex[] };
-  const v = await sb.from("chapter_index").select("id, story_id, number, title, is_premium, published_at").eq("story_id", storyId).order("number");
+  const v = await sb.from("chapter_index").select("id, story_id, number, title, is_premium, published_at, members_until").eq("story_id", storyId).order("number");
   return { data: (v.data ?? []) as ChapterIndex[] };
 }
 
@@ -71,15 +71,20 @@ export async function getChapter(storySlug: string, n: number) {
 
   if (!supabaseReady()) {
     const c = DEMO_CHAPTERS.find((x) => x.id === meta.id)!;
-    return { ...s, chapter: meta, body: c.is_premium ? null : c.body, locked: c.is_premium, loggedIn: false };
+    return { ...s, chapter: meta, body: c.is_premium ? null : c.body, locked: c.is_premium, loggedIn: false, member: false };
   }
 
   const session = await getSession();
   const sb = session.supabase!;
   const { data } = await sb.from("chapters").select("body").eq("id", meta.id).maybeSingle();
   const locked = !data;
-  if (!locked && meta.is_premium && session.user && session.memberUntil && session.user.id !== s.story.writer_id) {
+  // members' reads of premium chapters, and of free chapters during early access, count for the writer's share
+  if (!locked && (meta.is_premium || earlyNow(meta)) && session.user && session.memberUntil && session.user.id !== s.story.writer_id) {
     await adminClient().rpc("record_read", { p_user: session.user.id, p_chapter: meta.id });
   }
-  return { ...s, chapter: meta, body: data?.body ?? null, locked, loggedIn: !!session.user };
+  return { ...s, chapter: meta, body: data?.body ?? null, locked, loggedIn: !!session.user, member: !!session.memberUntil };
 }
+
+/** True while a free chapter is still members-only (early access, 0006). */
+export const earlyNow = (c: { is_premium: boolean; members_until?: string | null }) =>
+  !c.is_premium && !!c.members_until && new Date(c.members_until) > new Date();

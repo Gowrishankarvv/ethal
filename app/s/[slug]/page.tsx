@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Lock } from "lucide-react";
-import { getStory } from "@/lib/data";
+import { getStory, earlyNow } from "@/lib/data";
+import EarlyBadge from "@/components/EarlyBadge";
 import { myFollows } from "@/lib/catalog";
 import { genreMl } from "@/lib/genres";
 import { getSession } from "@/lib/supabase/server";
@@ -52,6 +53,7 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
               <span className="w-7 shrink-0 text-right text-mute">{c.number}</span>
               <span className="ml min-w-0 flex-1">{c.title}</span>
               {c.is_premium && !memberUntil && <span className="inline-flex shrink-0 items-center gap-1 text-sm text-margin"><Lock size={14} aria-hidden /><span className="ml">അംഗങ്ങൾക്ക്</span></span>}
+              {earlyNow(c) && <EarlyBadge until={c.members_until!} member={!!memberUntil} />}
             </Link>
           </li>
         ))}

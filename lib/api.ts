@@ -18,6 +18,8 @@ export async function settings() {
     price: m.membership_price_inr || 49, days: m.membership_days || 30, platform: m.platform_percent ?? 30,
     // monetization eligibility (admin can add these keys in settings; defaults from CLAUDE.md)
     minFollowers: m.monetize_min_followers ?? 100, minChapters: m.monetize_min_chapters ?? 5, minDays: m.monetize_min_days ?? 30,
+    // premium features (Section 5): on unless the admin switches them off
+    earlyAccess: m.pf_early_access !== 0, memberThemes: m.pf_member_themes !== 0,
   };
 }
 

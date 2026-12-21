@@ -191,3 +191,10 @@ Each step: build → `npx tsc --noEmit` + `npm run build` → test at localhost:
 - [ ] Domain + www + write + admin in Vercel, NEXT_PUBLIC_ROOT_DOMAIN set
 - [ ] Supabase Auth URLs, Razorpay webhooks, Send SMS hook URL, Resend SMTP
 - [ ] Uptime monitor + Vercel analytics
+
+### Section 5 premium features (21 Dec 2026)
+- [x] Early access: writer chapter editor "Members first 3/7 days" (writers with early_access_enabled or monetized), admin per-writer toggle in /admin/writers, reader badge + lock copy, members' early reads count in the split (tested: 0 → 1)
+- [x] Member themes (പുതിന, നീലരാവ്) + Gayathri font in the Aa panel, locked for non-members; saved member choices fall back when membership ends
+- [x] Admin settings switches pf_early_access / pf_member_themes (no migration, settings table)
+- [x] Membership page free vs member table
+- [ ] Stage E items later

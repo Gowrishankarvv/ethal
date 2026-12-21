@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getChapter } from "@/lib/data";
+import { getChapter, earlyNow } from "@/lib/data";
+import { shortDate } from "@/components/EarlyBadge";
 import { SITE } from "@/lib/config";
-import { membershipPrice } from "@/lib/api";
+import { membershipPrice, settings } from "@/lib/api";
 import ReaderSettings from "@/components/ReaderSettings";
 import ReadingProgress from "@/components/ReadingProgress";
 import RateStory from "@/components/RateStory";
@@ -10,7 +11,7 @@ import { ratingsOn, readingMinutes } from "@/lib/catalog";
 
 export default async function ChapterPage({ params }: { params: Promise<{ slug: string; n: string }> }) {
   const { slug, n } = await params;
-  const [c, price] = await Promise.all([getChapter(slug, Number(n)), membershipPrice()]);
+  const [c, price, cfg] = await Promise.all([getChapter(slug, Number(n)), membershipPrice(), settings()]);
   if (!c) notFound();
   const i = c.chapters.findIndex((x) => x.id === c.chapter.id);
   const prev = c.chapters[i - 1];
@@ -22,15 +23,21 @@ export default async function ChapterPage({ params }: { params: Promise<{ slug: 
         <div className="min-w-0">
           <p className="text-sm text-mute"><Link href={`/s/${slug}`} className="ml inline-block py-2 underline">{c.story.title}</Link> · <span className="ml">{c.writer.pen_name}</span></p>
           <h1 className="mt-1 text-2xl sm:text-3xl">{c.chapter.number}. {c.chapter.title}</h1>
-          <p className="mb-6 mt-1 text-sm text-mute">{c.locked ? <span className="ml">അംഗങ്ങൾക്ക്</span> : <>{readingMinutes(String(c.body ?? ""))} min <span className="ml">വായന</span></>}</p>
+          <p className="mb-6 mt-1 text-sm text-mute">{c.locked ? <span className="ml">{earlyNow(c.chapter) ? "അംഗങ്ങൾക്ക് ആദ്യം" : "അംഗങ്ങൾക്ക്"}</span> : <>{readingMinutes(String(c.body ?? ""))} min <span className="ml">വായന</span></>}</p>
         </div>
-        {!c.locked && <ReaderSettings />}
+        {!c.locked && <ReaderSettings member={c.member} memberThemes={cfg.memberThemes} />}
       </div>
 
       {c.locked ? (
         <div className="margin ruled bg-sheet py-[2.1rem] pr-4 sm:pr-6">
-          <p className="ml text-xl font-bold">ഈ അധ്യായം അംഗങ്ങൾക്ക് മാത്രം</p>
-          <p className="text-mute">This chapter is for members. ₹{price} a month opens every story on {SITE.name}, and your reading pays the writer.</p>
+          {earlyNow(c.chapter) ? <>
+            <p className="ml text-xl font-bold">അംഗങ്ങൾക്ക് ആദ്യം</p>
+            <p className="ml">{shortDate(c.chapter.members_until!)}-ന് എല്ലാവർക്കും തുറക്കും.</p>
+            <p className="text-mute">Members read this chapter first. It opens for everyone on {shortDate(c.chapter.members_until!)}. ₹{price} a month opens every story on {SITE.name} now, and your reading pays the writer.</p>
+          </> : <>
+            <p className="ml text-xl font-bold">ഈ അധ്യായം അംഗങ്ങൾക്ക് മാത്രം</p>
+            <p className="text-mute">This chapter is for members. ₹{price} a month opens every story on {SITE.name}, and your reading pays the writer.</p>
+          </>}
           <div className="mt-[2.1rem] flex flex-wrap gap-3">
             <Link href={`/membership?next=/s/${slug}/${n}`} className="btn btn-red">Join for ₹{price}</Link>
             {!c.loggedIn && <Link href={`/login?next=/s/${slug}/${n}`} className="btn btn-line">Already a member? Log in</Link>}
