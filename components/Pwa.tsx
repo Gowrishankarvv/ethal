@@ -43,7 +43,7 @@ export default function Pwa() {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/icons/icon-192.png" alt="" width={40} height={40} className="rounded-lg" />
       <div className="min-w-0 flex-1 text-sm">
-        <p className="ml font-bold">താൾ ഫോണിൽ ആപ്പായി</p>
+        <p className="ml font-bold">ഇതൾ ഫോണിൽ ആപ്പായി</p>
         {ios
           ? <p className="text-mute">Tap <Share size={14} className="inline align-[-2px]" aria-label="Share" /> then &ldquo;Add to Home Screen&rdquo;.</p>
           : <p className="text-mute">Opens like an app. No Play Store.</p>}

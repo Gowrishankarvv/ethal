@@ -1,4 +1,4 @@
--- Thaal: Malayalam reading platform. Readers, writers, ₹49 membership, read-based revenue split.
+-- Ithal: Malayalam reading platform. Readers, writers, ₹49 membership, read-based revenue split.
 
 create table public.profiles (
   id uuid primary key references auth.users on delete cascade,

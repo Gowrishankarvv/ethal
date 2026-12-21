@@ -9,3 +9,5 @@ node_modules
 
 # QA screenshots (local only)
 qa-screens/
+
+supabase/.temp/

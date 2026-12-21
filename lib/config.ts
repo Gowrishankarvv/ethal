@@ -1,9 +1,9 @@
-/** Brand. Change the name here once it is decided. */
+/** Brand: ഇതൾ / Ithal (renamed from താൾ / Thaal on 21 Dec 2026). Code identifiers keep "thaal". */
 export const SITE = {
-  name: "Thaal",
-  nameMl: "താൾ",
-  tagline: "പുതിയ മലയാളം കഥകൾ, ഒരു താളിൽ നിന്ന് അടുത്തതിലേക്ക്",
-  taglineEn: "New Malayalam stories, one page at a time",
+  name: "Ithal",
+  nameMl: "ഇതൾ",
+  tagline: "പുതിയ മലയാളം കഥകൾ, ഓരോ ഇതളായി വിരിയുന്നു",
+  taglineEn: "New Malayalam stories, opening one petal at a time",
 };
 
 /** True once Supabase keys are in .env.local. Until then the site runs on sample stories. */
@@ -16,8 +16,8 @@ export const paymentsReady = () => !!process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID && 
 export const WRITER_COLS = "id, slug, pen_name, bio, avatar_url, instagram, active, followers_count, monetization_status";
 
 /**
- * Separate addresses once a domain is set (NEXT_PUBLIC_ROOT_DOMAIN=thaal.in):
- * thaal.in = readers, write.thaal.in = writers, admin.thaal.in = super admin.
+ * Separate addresses once a domain is set (NEXT_PUBLIC_ROOT_DOMAIN=<domain>, e.g. ithal.in):
+ * <domain> = readers, write.<domain> = writers, admin.<domain> = super admin.
  * Without it (localhost), everything stays on one address with /write and /admin.
  */
 export const ROOT_DOMAIN = (process.env.NEXT_PUBLIC_ROOT_DOMAIN || "").replace(/^https?:\/\//, "").replace(/\/$/, "");

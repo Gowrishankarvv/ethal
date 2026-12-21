@@ -12,8 +12,8 @@ type Kind = "email" | "phone";
 function friendly(code: string | undefined, message: string, kind: Kind) {
   if (code === "email_exists" || code === "phone_exists" || /already (been )?registered|already exists/i.test(message))
     return kind === "email"
-      ? "This email already has its own Thaal account. Log in with it instead, or write to us and we will join the two accounts."
-      : "This number already has its own Thaal account. Log in with it instead, or write to us and we will join the two accounts.";
+      ? "This email already has its own Ithal account. Log in with it instead, or write to us and we will join the two accounts."
+      : "This number already has its own Ithal account. Log in with it instead, or write to us and we will join the two accounts.";
   if (code === "otp_expired") return "That code has expired. Send a new one.";
   return message;
 }

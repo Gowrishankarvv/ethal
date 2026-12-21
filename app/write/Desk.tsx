@@ -28,7 +28,7 @@ export default function Desk({ me, userId, stories, report, chapters, storyReads
   const goals = [
     { ml: "പിന്തുടരുന്നവർ", en: "Followers", have: me.followers_count ?? 0, need: cfg.minFollowers },
     { ml: "അധ്യായങ്ങൾ", en: "Published chapters", have: published, need: cfg.minChapters },
-    { ml: "ദിവസങ്ങൾ", en: "Days on Thaal", have: days, need: cfg.minDays },
+    { ml: "ദിവസങ്ങൾ", en: "Days on Ithal", have: days, need: cfg.minDays },
   ];
   const status = me.monetization_status ?? "none";
   return (

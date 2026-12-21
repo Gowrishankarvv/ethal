@@ -1,4 +1,4 @@
--- Thaal 0002: rate limit for WhatsApp login codes (Supabase "Send SMS" hook → /api/auth/sms-hook).
+-- Ithal 0002: rate limit for WhatsApp login codes (Supabase "Send SMS" hook → /api/auth/sms-hook).
 -- Safe to run more than once. Adds one table and one function; changes nothing that exists.
 -- Run in Supabase → SQL Editor. Do NOT use `supabase db push`.
 

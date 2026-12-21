@@ -54,13 +54,13 @@ Admin
 - docs/MOBILE_QA.md: every page at 360/375/390/440 + landscape, Android Chrome + iOS Safari, keyboard-open forms,
   night mode. Run before every release.
 
-## 7. Book store = MARKETPLACE (writer ships, Thaal takes a platform fee) — schema 0003_store.sql
+## 7. Book store = MARKETPLACE (writer ships, Ithal takes a platform fee) — schema 0003_store.sql
 1. Writer "Sell a book": title, cover, description, sample pages, price, stock, format (paperback/hardcover/ebook),
-   shipping charge (flat/free), dispatch time (e.g. 3 days), return policy (Thaal default), optional linked story.
+   shipping charge (flat/free), dispatch time (e.g. 3 days), return policy (Ithal default), optional linked story.
    Admin approves before the listing goes live.
 2. Fulfilment by writer only. New order → writer mail + WhatsApp + "New order" on desk. Writer sees the shipping
    address for that order only. Packed → Shipped (courier + tracking number required) → buyer gets tracking mail.
-3. Payment via Thaal (Razorpay, test mode). Writer is not paid immediately: releasable 7 days after delivered
+3. Payment via Ithal (Razorpay, test mode). Writer is not paid immediately: releasable 7 days after delivered
    (or shipped + 10 days with no complaint). Writer net = price + shipping − platform fee − refunds.
    "Book sales" line in month_report and payouts (same payout system).
 4. Platform fee settings: book_platform_fee_percent (default 10), book_platform_fee_min (e.g. ₹20).
@@ -77,3 +77,15 @@ Admin
 11. Tax: GST/TCS may apply to a marketplace. Store GSTIN / TCS % fields in settings only; logic after the CA confirms.
     PAN required for writers who sell books.
 12. Bottom nav "Store" tab; refund policy page covers books.
+
+## 8. Colour switch + language switch (owner request, 21 Dec evening)
+- Keep the current notebook colours as the DEFAULT ("ഇതൾ" theme). Do not change the default look.
+- Add a site-wide colour switcher with 5 accent sets (only the accent + CTA + margin line change; paper/ink stay
+  readable): ഇതൾ (current red), മഷി (royal blue #2f5bd3), പച്ച (Kerala green #2f7a5a), പ്ലം (plum #6b2d5c + gold),
+  കടൽ (teal #0f766e). Each must pass 4.5:1 contrast for text/buttons in light AND night mode.
+- Language switch: മലയാളം / English for the interface (nav, buttons, labels, forms, emails later). Stories stay as written.
+  Default Malayalam. Simple dictionary file (lib/i18n/ml.ts, en.ts), no heavy i18n library needed; html lang updates.
+- Both switches: in header (desktop: small menu next to Account; mobile: in "ഞാൻ"/Account tab + reader "Aa" panel shows
+  colour too). Save in localStorage (try/catch) + profile reader_prefs when logged in; apply before paint (no flash).
+- Admin console can stay English.
+- Test all 5 colours × light/night × ml/en at 375px and 1280px, screenshots.

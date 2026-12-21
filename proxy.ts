@@ -16,12 +16,12 @@ export async function proxy(request: NextRequest) {
   const host = (request.headers.get("host") || "").split(":")[0].toLowerCase();
   const area = areaOf(host);
 
-  // thaal.in/admin → admin.thaal.in/admin, thaal.in/write → write.thaal.in/write
+  // <domain>/admin → admin.<domain>/admin, <domain>/write → write.<domain>/write
   if (ROOT_DOMAIN && area === "main" && host.endsWith(ROOT_DOMAIN)) {
     const target = path.startsWith("/admin") ? "admin" : path.startsWith("/write") ? "write" : null;
     if (target) return NextResponse.redirect(`https://${target}.${ROOT_DOMAIN}${path}${request.nextUrl.search}`);
   }
-  // admin.thaal.in/ shows the admin page, write.thaal.in/ shows the writer desk
+  // admin.<domain>/ shows the admin page, write.<domain>/ shows the writer desk
   const rewriteTo = area !== "main" && path === "/" ? new URL(`/${area}${request.nextUrl.search}`, request.url) : null;
   const pass = () => (rewriteTo ? NextResponse.rewrite(rewriteTo, { request }) : NextResponse.next({ request }));
   const guardedPath = rewriteTo ? `/${area}` : path;

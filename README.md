@@ -1,4 +1,4 @@
-# Thaal (താൾ): Malayalam reading platform
+# Ithal (ഇതൾ): Malayalam reading platform
 
 Readers read the first chapters free; ₹49 membership opens every premium chapter.
 Membership money (minus the platform %) is split among writers by members' premium chapter reads each month.

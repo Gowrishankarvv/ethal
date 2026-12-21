@@ -7,7 +7,7 @@ import { StoryGrid } from "@/components/StoryCard";
 import WriterCard from "@/components/WriterCard";
 import Pager from "@/components/Pager";
 
-export const metadata: Metadata = { title: "Search · Thaal" };
+export const metadata: Metadata = { title: "Search · Ithal" };
 
 export default async function SearchPage({ searchParams }: { searchParams: Promise<{ q?: string; page?: string }> }) {
   const sp = await searchParams;

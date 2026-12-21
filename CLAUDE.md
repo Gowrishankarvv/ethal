@@ -1,10 +1,10 @@
-# Thaal (താൾ): project brief for Claude Code
+# Ithal (ഇതൾ): project brief for Claude Code
 
 You are the CTO + product manager of this project. The owner (Gowrishankar) is the CEO.
 He speaks Manglish (Malayalam in English letters). **Always reply to him in short Manglish**, keep
 technical words in English. Work one stage at a time, show progress, and ask him only real decisions.
 
-## What Thaal is
+## What Ithal is
 A Malayalam reading platform for young readers. Several writers (Agni + ~5 more) publish novels and stories.
 First chapters free. ₹49 / 30 days membership opens all premium chapters (price is an admin setting).
 Membership revenue minus platform % is shared among writers by members' premium chapter reads per month.
@@ -18,7 +18,8 @@ Membership revenue minus platform % is shared among writers by members' premium 
 - Premium text is protected by RLS (`chapters read` policy + `is_member()`); writer UPI column is hidden from
   anon/authenticated. Keep these guarantees in every change. Never select `*` from `writers` with a user client.
 - Razorpay is in TEST mode. Keys live only in `.env.local`.
-- Brand name "Thaal" is a placeholder: `lib/config.ts`.
+- Brand: **ഇതൾ / Ithal** (renamed from താൾ / Thaal on 21 Dec 2026), set in `lib/config.ts`. Code identifiers keep the
+  old name on purpose: folder, package name, localStorage keys `thaal:*`, demo emails `@thaal.invalid`.
 
 ## Hard rules
 - Never print, log, commit or ask for secrets. Never `cat .env.local`. Check keys by length only.
@@ -71,10 +72,10 @@ At the start of every session: read this file and docs/PLAN.md, tell the owner i
 and what the next step is, then continue.
 
 ## Separate addresses (done in code, waiting for a domain)
-`NEXT_PUBLIC_ROOT_DOMAIN` (e.g. `thaal.in`) switches on: thaal.in = readers, write.thaal.in = writer desk,
-admin.thaal.in = super admin. Logic is in `proxy.ts` (host check, `/` rewrite, main-domain /write and /admin
-redirect) and `lib/config.ts` (`areaHref`, shared login cookie on `.thaal.in`). Empty on localhost = one address.
-At deploy: add all three hosts in Vercel, Supabase Auth redirect URLs (`https://*.thaal.in/**` + root), and set the env var.
+`NEXT_PUBLIC_ROOT_DOMAIN` (domain not decided yet, e.g. `<domain>`) switches on: <domain> = readers, write.<domain> = writer desk,
+admin.<domain> = super admin. Logic is in `proxy.ts` (host check, `/` rewrite, main-domain /write and /admin
+redirect) and `lib/config.ts` (`areaHref`, shared login cookie on `.<domain>`). Empty on localhost = one address.
+At deploy: add all three hosts in Vercel, Supabase Auth redirect URLs (`https://*.<domain>/**` + root), and set the env var.
 
 ## Automatic writer payouts (Razorpay payout request SENT, waiting for activation)
 Owner has asked Razorpay to enable merchant payouts. Plan (build behind a flag, `PAYOUTS_MODE=manual|razorpayx`, default manual):
@@ -88,7 +89,7 @@ Owner has asked Razorpay to enable merchant payouts. Plan (build behind a flag, 
   rate/threshold as admin settings and show "confirm with CA" text. Minimum payout amount setting (e.g. ₹100,
   smaller amounts roll over to next month).
 - Payout run: admin reviews list → "Approve & pay" (second confirmation with total) → server creates payouts one by
-  one with an idempotency key per payout item, mode UPI/IMPS, purpose payout, narration "Thaal YYYY-MM".
+  one with an idempotency key per payout item, mode UPI/IMPS, purpose payout, narration "Ithal YYYY-MM".
 - Webhook `/api/payouts/webhook` (separate secret): payout.processed / failed / reversed → update item status, UTR.
   Failed → back to pending with reason, never auto-retry money without admin action.
 - Writer desk: payout history with status + UTR, downloadable monthly statement (gross, TDS, net).

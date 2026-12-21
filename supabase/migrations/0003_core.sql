@@ -1,4 +1,4 @@
--- Thaal 0003_core: follows, featured stories, monetization badge, search + scale indexes, admin content query,
+-- Ithal 0003_core: follows, featured stories, monetization badge, search + scale indexes, admin content query,
 -- and two launch-blocker fixes (writers cannot change admin-only fields; phone sign-ups get a name).
 -- Safe to run more than once. Run in Supabase → SQL Editor (needs 0001; 0002 is independent). Never `db push`.
 -- Applied by the owner on 2026-12-21.

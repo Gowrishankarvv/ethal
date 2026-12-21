@@ -1,4 +1,4 @@
-# Thaal plan (keep updated)
+# Ithal plan (keep updated)
 
 Rule: at the start of each stage, show the owner the plan and get his OK before building.
 Each step: build → `npx tsc --noEmit` + `npm run build` → test at localhost:3000 → tick here.
@@ -153,7 +153,7 @@ Each step: build → `npx tsc --noEmit` + `npm run build` → test at localhost:
 
 ## Stage 7: Marketing
 - [ ] Landing page sections (UI libraries from CLAUDE.md, notebook style)
-- [ ] Writer invite page (public "write for Thaal")
+- [ ] Writer invite page (public "write for Ithal")
 - [ ] Instagram reels pipeline from chapter quotes
 - [ ] Launch checklist
 - [ ] 30-day content calendar

@@ -1,5 +1,5 @@
 /**
- * Demo content for scripts/seed-demo.ts. Original text written for Thaal's demo; fictional pen names.
+ * Demo content for scripts/seed-demo.ts. Original text written for Ithal's demo; fictional pen names.
  * Every chapter body gets "(മാതൃക അധ്യായം)" prepended by the seed script.
  */
 export type DemoChapter = { title: string; paras: string[] };

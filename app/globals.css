@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Thaal: the school notebook. Blue-white paper, pale blue rules, one red margin line,
+/* Ithal: the school notebook. Blue-white paper, pale blue rules, one red margin line,
    blue-black fountain-pen ink. The margin line is the single bold mark; everything else stays quiet. */
 @theme {
   --color-paper: #fbfbf8;

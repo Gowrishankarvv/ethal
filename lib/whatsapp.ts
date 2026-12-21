@@ -22,7 +22,7 @@ export async function sendWhatsAppOtp(phone: string, code: string): Promise<{ ok
         to,
         type: "template",
         template: {
-          name: process.env.WHATSAPP_TEMPLATE_NAME || "thaal_otp",
+          name: process.env.WHATSAPP_TEMPLATE_NAME || "ithal_otp",
           language: { code: process.env.WHATSAPP_TEMPLATE_LANG || "en" },
           components: [
             { type: "body", parameters: [{ type: "text", text: code }] },

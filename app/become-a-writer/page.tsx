@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Heading from "@/components/Heading";
 
-export const metadata: Metadata = { title: "Become a writer · Thaal" };
+export const metadata: Metadata = { title: "Become a writer · Ithal" };
 
 /** Public page for would-be writers. Online application comes with the writer-invite work (Stage 2). */
 export default function BecomeAWriter() {

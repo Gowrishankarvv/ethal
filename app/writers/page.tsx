@@ -4,7 +4,7 @@ import Heading from "@/components/Heading";
 import WriterCard from "@/components/WriterCard";
 import Pager from "@/components/Pager";
 
-export const metadata: Metadata = { title: "Writers · Thaal" };
+export const metadata: Metadata = { title: "Writers · Ithal" };
 
 /** All writers, most followed first, 24 per page (fast at 700+ writers). */
 export default async function Writers({ searchParams }: { searchParams: Promise<{ q?: string; page?: string }> }) {

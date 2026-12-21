@@ -11,7 +11,7 @@ import Pager from "@/components/Pager";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const g = genreOf((await params).slug);
-  return { title: g ? `${g.ml} · ${g.value} · Thaal` : "Thaal" };
+  return { title: g ? `${g.ml} · ${g.value} · Ithal` : "Ithal" };
 }
 
 /** One genre: New / Popular, 24 per page. */
