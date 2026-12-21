@@ -147,7 +147,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
               <h2 className="home-h mb-3 sm:mb-4">{p("ടോപ്പ് 10 · ഈ ആഴ്ച", "Top 10 · this week")}</h2>
               <ol className="grid gap-x-6 gap-y-1 sm:grid-cols-2">
                 {week.map((s, k) => (
-                  <li key={s.id}>
+                  <li key={s.id} className={k >= 5 ? "max-sm:hidden" : undefined}>
                     <Link href={`/s/${s.slug}`} className="flex items-center gap-3.5 rounded-[14px] p-2 hover:bg-wash">
                       <span aria-hidden className="w-12 shrink-0 whitespace-nowrap bg-gradient-to-b from-margin to-accent-2 bg-clip-text text-center text-[2.5rem] font-semibold leading-none text-transparent [font-family:var(--font-read)]">{k + 1}</span>
                       <span className="w-[2.9rem] shrink-0"><Cover title={s.title} genre={s.genre} url={s.cover_url} size="xs" /></span>
@@ -159,6 +159,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
                   </li>
                 ))}
               </ol>
+              {week.length > 5 && <Link href="/stories?tab=popular" className="mt-1 inline-flex min-h-11 items-center text-sm font-bold hover:text-accent sm:hidden">{p("എല്ലാം കാണുക", "See all")} →</Link>}
             </section>
           )}
           {spot && (

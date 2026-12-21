@@ -51,7 +51,7 @@ export default function HomeSlider({ slides }: { slides: Slide[] }) {
   if (!n) return null;
   return (
     <section aria-roledescription="carousel" aria-label={p("പ്രധാന കഥകൾ", "Highlights")}
-      className="home-slider relative h-[29rem] overflow-hidden rounded-[22px] bg-[#141a30] text-white sm:h-[25rem] sm:rounded-3xl"
+      className="home-slider relative h-[17.5rem] overflow-hidden rounded-[20px] bg-[#141a30] text-white sm:h-[25rem] sm:rounded-3xl"
       onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setPaused(false); }}
       onTouchStart={(e) => { setPaused(true); touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
@@ -70,22 +70,22 @@ export default function HomeSlider({ slides }: { slides: Slide[] }) {
             <div className="blob left-[-80px] top-[-120px] size-[420px]" style={{ background: tone.c1 }} />
             <div className="blob b2 bottom-[-160px] right-[120px] size-[380px]" style={{ background: tone.c2 }} />
             {s.rain && <div className="rainfx" />}
-            <div className="relative flex h-full flex-col-reverse justify-end gap-5 px-5 pb-16 pt-6 sm:flex-row sm:items-center sm:justify-between sm:gap-12 sm:pb-10 sm:pt-0 sm:pl-[4.5rem] sm:pr-16">
+            <div className="relative flex h-full flex-row items-start justify-between gap-3 px-4 pb-12 pt-4 sm:items-center sm:gap-12 sm:pb-10 sm:pt-0 sm:pl-[4.5rem] sm:pr-16">
               <div className="min-w-0 max-w-[37.5rem] flex-1">
-                <p className="inline-flex items-center gap-2 rounded-full bg-white/12 px-3 py-1.5 text-[0.8rem] font-bold backdrop-blur-sm">
+                <p className="inline-flex items-center gap-2 rounded-full bg-white/12 px-2.5 py-1 text-[0.75rem] font-bold backdrop-blur-sm sm:px-3 sm:py-1.5 sm:text-[0.8rem]">
                   <span className="size-[7px] rounded-full" style={{ background: tone.dot, boxShadow: `0 0 12px ${tone.dot}` }} />{s.kick}
                 </p>
-                <h2 translate={s.cover ? "no" : undefined} className="mt-3 line-clamp-2 text-[1.9rem] font-semibold leading-[1.2] [font-family:var(--font-read)] sm:mt-4 sm:text-[3.25rem] sm:leading-[1.15]">{s.title}</h2>
-                {s.meta && <p className="mt-2 line-clamp-2 text-[0.9rem] text-white/75">{s.meta}</p>}
+                <h2 translate={s.cover ? "no" : undefined} className="mt-2.5 line-clamp-2 text-[1.45rem] font-semibold leading-[1.25] [font-family:var(--font-read)] sm:mt-4 sm:text-[3.25rem] sm:leading-[1.15]">{s.title}</h2>
+                {s.meta && <p className="mt-1.5 line-clamp-1 text-[0.8rem] text-white/75 sm:mt-2 sm:line-clamp-2 sm:text-[0.9rem]">{s.meta}</p>}
                 {s.line && <p className="mt-3 hidden max-w-[32.5rem] text-[0.95rem] leading-[1.75] text-white/85 [font-family:var(--font-read)] sm:line-clamp-3 sm:block sm:text-base">{s.line}</p>}
-                <div className="mt-5 flex flex-wrap items-center gap-3 sm:mt-6">
-                  <Link href={s.href} tabIndex={on ? 0 : -1} className="inline-flex min-h-12 items-center gap-2 rounded-[13px] bg-white px-6 text-[0.95rem] font-bold text-[#1e2b4a] shadow-[0_10px_24px_-10px_rgba(0,0,0,.5)] hover:bg-white/90">
+                <div className="mt-4 flex flex-wrap items-center gap-3 sm:mt-6">
+                  <Link href={s.href} tabIndex={on ? 0 : -1} className="inline-flex min-h-11 items-center gap-2 rounded-[12px] bg-white px-4 text-[0.9rem] sm:min-h-12 sm:px-6 sm:text-[0.95rem] font-bold text-[#1e2b4a] shadow-[0_10px_24px_-10px_rgba(0,0,0,.5)] hover:bg-white/90">
                     {s.cta} <ArrowRight size={18} aria-hidden />
                   </Link>
-                  {s.note && <span className="text-[0.8rem] text-white/70">{s.note}</span>}
+                  {s.note && <span className="hidden text-[0.8rem] text-white/70 sm:inline">{s.note}</span>}
                 </div>
               </div>
-              <div className="flt relative mx-auto w-24 shrink-0 sm:mx-0 sm:mr-10 sm:w-[12.5rem]">
+              <div className="flt relative mt-2 w-[5.25rem] shrink-0 sm:mr-10 sm:mt-0 sm:w-[12.5rem]">
                 <div className="absolute inset-[20px_-20px_-30px] opacity-45 blur-[50px]" style={{ background: tone.dot }} />
                 {s.cover
                   ? <div className="relative shadow-[0_30px_50px_-12px_rgba(0,0,0,.65)]"><Cover {...s.cover} size="lg" /></div>
@@ -97,7 +97,7 @@ export default function HomeSlider({ slides }: { slides: Slide[] }) {
         );
       })}
       {n > 1 && <>
-        <div className="absolute bottom-6 left-5 flex items-center gap-1 sm:bottom-7 sm:left-[4.5rem]">
+        <div className="absolute bottom-1 left-3 flex items-center gap-1 sm:bottom-7 sm:left-[4.5rem]">
           {slides.map((s, k) => (
             <button key={s.key} type="button" onClick={() => go(k)} aria-label={`${s.kick} (${k + 1} / ${n})`} aria-current={k === i}
               className="flex h-11 items-center px-[3px]">
@@ -107,7 +107,7 @@ export default function HomeSlider({ slides }: { slides: Slide[] }) {
             </button>
           ))}
         </div>
-        <div className="absolute bottom-4 right-4 flex gap-2 sm:bottom-6 sm:right-6">
+        <div className="absolute bottom-6 right-6 hidden gap-2 sm:flex">
           {([[-1, ChevronLeft, p("മുമ്പത്തെ", "Previous")], [1, ChevronRight, p("അടുത്തത്", "Next")]] as const).map(([d, Icon, label]) => (
             <button key={d} type="button" onClick={() => go(i + d)} aria-label={label}
               className="flex size-11 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white hover:bg-white/20">

@@ -43,7 +43,8 @@ export default function ReaderSettings({ member = false, memberThemes = false, l
     window.addEventListener("keydown", esc); window.addEventListener("pointerdown", out);
     return () => { window.removeEventListener("keydown", esc); window.removeEventListener("pointerdown", out); };
   }, [open]);
-  const set = (patch: Partial<Prefs>) => { const n = { ...p, ...patch }; setP(n); applyPrefs(n); };
+  // merge with what is saved now: the colour picker below writes the accent on its own, so stale state must not undo it
+  const set = (patch: Partial<Prefs>) => { const n = { ...readPrefs(), ...patch }; setP(n); applyPrefs(n); };
   const seg = (on: boolean) => `min-h-11 flex-1 rounded-md px-2 text-[0.95rem] ${on ? "bg-ink font-bold text-on-ink" : "bg-wash text-ink"}`;
 
   return (
@@ -111,8 +112,9 @@ export default function ReaderSettings({ member = false, memberThemes = false, l
             : <Link href="/membership" className="mt-1.5 flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-wash px-2 text-[0.95rem] text-mute [font-family:Gayathri]">ഗായത്രി <Lock size={13} aria-label={tr("members")} /></Link>)}
           {memberThemes && !member && <p className="mt-2 text-xs text-mute"><Lock size={11} className="inline" aria-hidden /> {tr("rs.membersNote")}</p>}
           <p className="mt-4 text-sm text-mute">{tr("prefs.colour")}</p>
+          <p className="text-xs text-mute">{en ? "Buttons, links and the margin line. The page colour is in Theme." : "ബട്ടണുകൾ, ലിങ്കുകൾ, മാർജിൻ വര. താളിന്റെ നിറം തീമിൽ."}</p>
           <div className="mt-1"><ColourPicker loggedIn={loggedIn} /></div>
-          <button onClick={() => set({ ...DEFAULT_PREFS, accent: p.accent })} className="mt-3 min-h-11 w-full text-sm text-mute underline">{tr("rs.reset")}</button>
+          <button onClick={() => set({ ...DEFAULT_PREFS, accent: readPrefs().accent })} className="mt-3 min-h-11 w-full text-sm text-mute underline">{tr("rs.reset")}</button>
         </div>
       )}
     </div>
