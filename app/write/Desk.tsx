@@ -57,7 +57,7 @@ export default function Desk({ me, userId, stories, report, chapters, storyReads
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-xs text-mute">The share changes until the month ends, as more members join and read.</p>
+      <p className="mt-2 text-xs text-mute">{status === "approved" ? "The share changes until the month ends, as more members join and read." : "Reads by members count here. A share of membership money starts once your monetization is approved."}</p>
 
       {status !== "approved" && (
         <div className="mt-8 rounded-md bg-sheet p-4 ring-1 ring-rule">

@@ -55,13 +55,38 @@ export async function saveSettings(fd: FormData) {
   redirect("/admin/settings?ok=settings");
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Record the total paid to a writer for a month (manual UPI, Stage 3 phase A).
+ * More than the writer's real share (demo data left out) needs a reason; without one the admin is sent back to a prompt.
+ */
 export async function markPaid(fd: FormData) {
-  await requireRole(["admin"]);
-  const writer_id = String(fd.get("writer_id")), month = String(fd.get("month"));
+  const { supabase } = await requireRole(["admin"]);
+  const writer_id = String(fd.get("writer_id") ?? ""), month = String(fd.get("month") ?? "");
   const amount_paise = Math.round(Number(fd.get("amount")) * 100);
-  if (!/^\d{4}-\d{2}$/.test(month) || !(amount_paise > 0)) return;
-  await adminClient().from("payouts").upsert({ writer_id, month, amount_paise, reference: String(fd.get("reference") || "").slice(0, 120) || null, paid_at: new Date().toISOString() }, { onConflict: "writer_id,month" });
+  const reference = String(fd.get("reference") || "").trim().slice(0, 120) || null;
+  const reason = String(fd.get("reason") || "").trim().slice(0, 300) || null;
+  const keep = new URLSearchParams({ month });
+  for (const k of ["q", "page", "demo"]) { const v = String(fd.get(k) || ""); if (/^[\p{L}\p{N} ._-]{1,60}$/u.test(v)) keep.set(k, v); }
+  const back = (extra: Record<string, string>) => `/admin/payouts?${new URLSearchParams({ ...Object.fromEntries(keep), ...extra })}`;
+
+  if (!UUID.test(writer_id) || !/^\d{4}-\d{2}$/.test(month)) redirect(back({ error: "Bad request." }));
+  if (!(amount_paise > 0) || amount_paise > 10_000_000) redirect(back({ error: "Enter an amount between ₹0.01 and ₹1,00,000.00." }));
+  const { data: rep, error } = await supabase.rpc("month_report", { p_month: month });
+  if (error) redirect(back({ error: "Could not read the month report. Is migration 0010 applied?" }));
+  const row = (rep ?? []).find((r: { writer_id: string }) => r.writer_id === writer_id) as { share_paise: number } | undefined;
+  if (!row) redirect(back({ error: "Writer not found." }));
+  if (amount_paise > Number(row.share_paise) && !reason)
+    redirect(back({ over: writer_id, amt: String(amount_paise), ...(reference ? { ref: reference } : {}) }) + "#over");
+
+  const { error: e2 } = await adminClient().from("payouts").upsert(
+    { writer_id, month, amount_paise, reference, reason: amount_paise > Number(row.share_paise) ? reason : null, paid_at: new Date().toISOString() },
+    { onConflict: "writer_id,month" });
+  if (e2) redirect(back({ error: e2.message }));
   revalidatePath("/admin");
+  revalidatePath("/admin/payouts");
+  redirect(back({ ok: "paid" }));
 }
 
 /** Content moderation from /admin/content: publish/unpublish and feature/unfeature a story. */

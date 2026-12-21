@@ -201,4 +201,15 @@ Each step: build → `npx tsc --noEmit` + `npm run build` → test at localhost:
 ### Cover v2 Part B + C (21 Dec 2026)
 - [x] 0009_covers.sql written + PGlite tested (78/78 with 0001→0009): bucket 2 MB webp/png/jpeg, own folder covers/<writer id>/, demo accounts blocked, cover_url guard
 - [x] Story edit page: upload (2:3 drag/zoom crop → 800×1200 webp, jpeg fallback), remove cover, cover maker (6 templates, 7 pictures, palettes, mirror, save + PNG download)
-- [ ] Owner runs 0009, then test a real upload with a non-demo writer account
+- [x] Owner ran 0009 (22 Dec); live check: 2 MB limit, svg and anon uploads refused
+- [ ] Test a real upload with a non-demo writer account (Agni)
+
+### Admin Overview + Payouts (22 Dec 2026)
+- [x] 0010_payouts.sql (owner ran it 22 Dec): payouts.reason; month_report(p_month, p_include_demo default false) = only approved (monetized) writers share, demo payments (demo_) and @thaal.invalid reads left out, paid = sum of payouts. PGlite 27/27 with before/after numbers
+- [x] Found: old month_report split money among non-monetized writers and counted demo payments. Fixed by 0010
+- [x] ₹3.71 vs ₹49.89: 3 hand-typed test payouts (refs huu/jjh/hh, 21 Dec) against a live share that moved later. Deleted with owner's yes (ids 1, 3, 4)
+- [x] /admin = summary: Hide demo data switch (default on, ?demo=1), 6 cards, Action needed, 30-day revenue + reads bars, top 5 writers/stories
+- [x] /admin/payouts: month, search, 25 per page, phone cards, Paid > Share red + reason prompt (server enforced, checked against the real share)
+- [x] rupees() always 2 decimals (₹1,23,456.00)
+- [ ] Owner screenshots with his admin login (375 + 1280, light + dark)
+- [ ] Before launch: move overview counts into one SQL function (now pages through rows, fine for beta); real reports table (Stage 4)
