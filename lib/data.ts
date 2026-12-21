@@ -43,9 +43,20 @@ export async function getStory(slug: string) {
   if (!story) return null;
   const [{ data: writer }, { data: chapters }] = await Promise.all([
     sb.from("writers").select(WRITER_COLS).eq("id", story.writer_id).single<Writer>(),
-    sb.from("chapter_index").select("*").eq("story_id", story.id).order("number"),
+    tableOfContents(sb, story.id),
   ]);
   return { story, writer: writer!, chapters: (chapters ?? []) as ChapterIndex[] };
+}
+
+/**
+ * A story's published chapters without their text: public.chapter_index(p_story_id), a function since 0008.
+ * TEMPORARY fallback to the old view of the same name until 0008 has been run; remove after that.
+ */
+async function tableOfContents(sb: ReturnType<typeof adminClient>, storyId: number) {
+  const r = await sb.rpc("chapter_index", { p_story_id: storyId });
+  if (!r.error) return { data: r.data as ChapterIndex[] };
+  const v = await sb.from("chapter_index").select("id, story_id, number, title, is_premium, published_at").eq("story_id", storyId).order("number");
+  return { data: (v.data ?? []) as ChapterIndex[] };
 }
 
 /**

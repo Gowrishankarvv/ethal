@@ -87,6 +87,7 @@ Each step: build → `npx tsc --noEmit` + `npm run build` → test at localhost:
 - [ ] Error monitoring + uptime monitor
 - [ ] Vercel Pro + spend limit, then Razorpay live keys + live webhook
 - [ ] Demo data cleared (`scripts/clear-demo.ts`)
+- [ ] After 0008 is run: remove the temporary chapter_index view fallback in lib/data.ts (tableOfContents)
 - [ ] **NEXT_PUBLIC_DEMO_LOGIN=0** in Vercel (demo login off), then redeploy
 - [ ] NEXT_PUBLIC_RATINGS=1 set in Vercel (reminder from 21 Dec)
 
