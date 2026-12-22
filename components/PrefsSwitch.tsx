@@ -123,20 +123,26 @@ export function LangPicker({ loggedIn = false }: { loggedIn?: boolean }) {
   const lang = useLang();
   const router = useRouter();
   const [pending, start] = useTransition();
+  // the tapped language shows as chosen at once; the page text follows when the refresh arrives (can take seconds)
+  const [want, setWant] = useState<Lang | null>(null);
+  const shown = pending && want ? want : lang;
   const pick = (l: Lang) => {
-    if (l === lang) return;
+    if (l === shown) return;
+    setWant(l);
     setLangCookie(l);
     try { localStorage.setItem("thaal:lang", l); } catch { /* storage blocked */ }
-    start(async () => {
-      if (loggedIn) await saveUiPrefs({ lang: l }).catch(() => {});
-      router.refresh();
-    });
+    // saving on the account must not hold up the switch: it runs alongside the refresh
+    if (loggedIn) saveUiPrefs({ lang: l }).catch(() => {});
+    start(() => router.refresh());
   };
   const seg = (on: boolean) => `min-h-11 flex-1 rounded-md px-2 text-[0.95rem] ${on ? "bg-ink font-bold text-on-ink" : "bg-wash text-ink"}`;
+  const busy = (l: Lang) => pending && want === l;
   return (
     <div role="radiogroup" aria-label={t("prefs.lang")} aria-busy={pending} className="flex gap-1.5">
-      <button role="radio" aria-checked={lang === "ml"} lang="ml" onClick={() => pick("ml")} className={`${seg(lang === "ml")} ml`}>മലയാളം</button>
-      <button role="radio" aria-checked={lang === "en"} lang="en" onClick={() => pick("en")} className={seg(lang === "en")}>English</button>
+      <button role="radio" aria-checked={shown === "ml"} lang="ml" disabled={pending} onClick={() => pick("ml")} className={`${seg(shown === "ml")} ml disabled:opacity-100`}>
+        {busy("ml") ? "മാറ്റുന്നു…" : "മലയാളം"}</button>
+      <button role="radio" aria-checked={shown === "en"} lang="en" disabled={pending} onClick={() => pick("en")} className={`${seg(shown === "en")} disabled:opacity-100`}>
+        {busy("en") ? "Switching…" : "English"}</button>
     </div>
   );
 }
