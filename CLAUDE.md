@@ -126,7 +126,7 @@ Not every writer earns. Anyone can publish free; earning is a program a writer a
 - GitHub private repo → Vercel project. Env vars only in Vercel (Production + Preview), never in git.
 - Domains in Vercel: <domain>, www, write.<domain>, admin.<domain> → same project (proxy.ts reads Host).
   Set NEXT_PUBLIC_ROOT_DOMAIN=<domain>.
-- Region: Mumbai (bom1) for functions, close to Supabase region.
+- Region: functions in Sydney (`syd1`, set in vercel.json), next to the Supabase project (ap-southeast-2). Keep them together.
 - After live: Supabase Auth URLs (domain + subdomains + preview URLs), Razorpay webhooks
   (/api/payments/webhook, /api/payouts/webhook), Supabase Send SMS hook URL, Resend SMTP.
 - Remove any VPS-specific files/steps (pm2, nginx, deploy.sh) if they were created.
