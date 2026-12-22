@@ -13,6 +13,7 @@ import { getLang } from "@/lib/i18n/server";
 import { preload } from "react-dom";
 import ChapterEnd from "@/components/ChapterEnd";
 import PagedReader from "@/components/PagedReader";
+import EndReveal from "@/components/EndReveal";
 import FollowButton from "@/components/FollowButton";
 import { Avatar } from "@/components/WriterCard";
 import { getSession } from "@/lib/supabase/server";
@@ -85,27 +86,37 @@ export default async function ChapterPage({ params }: { params: Promise<{ slug: 
       )}
 
       {!c.locked && (
-        <div id="chapter-end" className="mt-8 flex scroll-mt-4 items-center gap-3 rounded-[16px] bg-sheet/70 p-4 ring-1 ring-rule backdrop-blur">
-          <Link href={`/w/${c.writer.slug}`} className="flex min-w-0 flex-1 items-center gap-3">
-            <Avatar name={c.writer.pen_name} url={c.writer.avatar_url} cfg={c.writer.avatar_cfg} size={52} />
-            <span className="min-w-0"><span className="block text-xs text-mute">{en ? "Written by" : "എഴുതിയത്"}</span>
-              <span translate="no" className="ml block truncate font-bold">{c.writer.pen_name}</span></span>
-          </Link>
-          <FollowButton writerId={c.writer.id} following={social?.following ?? false} count={c.writer.followers_count ?? 0} loggedIn={c.loggedIn} self={social?.me === c.writer.id} />
-        </div>
-      )}
-      {!c.locked && social && (
-        <ChapterEnd chapterId={c.chapter.id} en={en} loggedIn={c.loggedIn} loginHref={`/login?next=/s/${slug}/${n}`}
-          counts={social.counts} mine={social.mine} comments={social.comments} commentCount={social.total} invite={social.invite}
-          shareText={en ? `${c.story.title} by ${c.writer.pen_name} on Ithal: first chapters free` : `${c.story.title} · ${c.writer.pen_name} · ഇതളിൽ വായിക്കാം, ആദ്യ ഭാഗങ്ങൾ സൗജന്യം`}
-          sharePath={`/s/${slug}`} />
-      )}
-      {!c.locked && !next && ratingsOn() && <RateStory storyId={c.story.id} loggedIn={c.loggedIn} />}
-      {!c.locked && next && (
-        <Link href={`/s/${slug}/${next.number}`} className="btn btn-ink mt-8 flex min-h-14 w-full flex-col gap-0 py-3 text-center">
-          <L ml="അടുത്ത ഭാഗം →" en="Next chapter →" className="text-lg" />
-          <span translate="no" className="ml text-sm font-normal opacity-85">{next.number}. {next.title}</span>
-        </Link>
+        <EndReveal>
+          <div id="chapter-end" className="mt-8 scroll-mt-20">
+            <p className="mb-4 text-center text-sm text-mute"><L ml="— അധ്യായം തീർന്നു —" en="— End of chapter —" /></p>
+            {next ? (
+              <Link href={`/s/${slug}/${next.number}`} className="btn btn-ink flex min-h-14 w-full flex-col gap-0 py-3 text-center">
+                <L ml="അടുത്ത ഭാഗം →" en="Next chapter →" className="text-lg" />
+                <span translate="no" className="ml text-sm font-normal opacity-85">{next.number}. {next.title}</span>
+              </Link>
+            ) : (
+              <p className="text-center font-semibold"><L ml="ഇതുവരെ എഴുതിയത് ഇത്രയും. അടുത്ത ഭാഗം വരുമ്പോൾ അറിയാൻ ഫോളോ ചെയ്യൂ." en="You're all caught up. Follow to hear when the next chapter is out." /></p>
+            )}
+            {!next && ratingsOn() && <RateStory storyId={c.story.id} loggedIn={c.loggedIn} />}
+            {(() => {
+              const writer = (
+                <span className="flex min-w-0 items-center gap-2">
+                  <Link href={`/w/${c.writer.slug}`} className="flex min-w-0 items-center gap-2" aria-label={en ? `Written by ${c.writer.pen_name}` : `എഴുതിയത് ${c.writer.pen_name}`}>
+                    <Avatar name={c.writer.pen_name} url={c.writer.avatar_url} cfg={c.writer.avatar_cfg} size={32} still />
+                    <span translate="no" className="ml max-w-[9rem] truncate text-sm font-semibold">{c.writer.pen_name}</span>
+                  </Link>
+                  <FollowButton quiet writerId={c.writer.id} following={social?.following ?? false} count={c.writer.followers_count ?? 0} loggedIn={c.loggedIn} self={social?.me === c.writer.id} />
+                </span>
+              );
+              return social ? (
+                <ChapterEnd chapterId={c.chapter.id} en={en} loggedIn={c.loggedIn} loginHref={`/login?next=/s/${slug}/${n}`}
+                  counts={social.counts} mine={social.mine} comments={social.comments} commentCount={social.total} invite={social.invite}
+                  shareText={en ? `${c.story.title} by ${c.writer.pen_name} on Ithal: first chapters free` : `${c.story.title} · ${c.writer.pen_name} · ഇതളിൽ വായിക്കാം, ആദ്യ ഭാഗങ്ങൾ സൗജന്യം`}
+                  sharePath={`/s/${slug}`} writer={writer} storyDone={!next} />
+              ) : <div className="mt-4 flex justify-end border-y border-rule py-1.5">{writer}</div>;
+            })()}
+          </div>
+        </EndReveal>
       )}
       {/* one "next" only: the big button above when the chapter is open; this row keeps it only on a locked page */}
       <nav className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">

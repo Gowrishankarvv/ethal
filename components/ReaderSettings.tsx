@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Lock, Minus, Plus, X } from "lucide-react";
+import { BookOpen, Lock, Minus, Plus, ScrollText, X } from "lucide-react";
+import { readMode, setReadMode, type ReadMode } from "@/lib/readMode";
 import { useLang, useT } from "@/lib/i18n/client";
 import { ColourPicker, ThemePicker, usePrefs } from "./PrefsSwitch";
 import { applyPrefs, DEFAULT_PREFS, readPrefs, type Prefs } from "@/lib/prefs";
@@ -16,6 +17,9 @@ export default function ReaderSettings({ member = false, memberThemes = false, l
   const [open, setOpen] = useState(false);
   const p = usePrefs();
   const panel = useRef<HTMLDivElement>(null);
+  const [mode, setMode] = useState<ReadMode>("scroll");
+  useEffect(() => { setMode(readMode()); }, []);
+  const pick = (m: ReadMode) => { setMode(m); setReadMode(m); };
   // members' extras going back to the defaults (membership ended) is done on every page by ThemeGuard in the header
   useEffect(() => {
     if (!open) return;
@@ -40,7 +44,13 @@ export default function ReaderSettings({ member = false, memberThemes = false, l
             <button onClick={() => setOpen(false)} className="inline-flex min-h-11 min-w-11 items-center justify-center text-mute" aria-label={tr("close")}><X size={20} /></button>
           </div>
 
-          <p className="mt-2 text-sm text-mute">{tr("rs.size")}</p>
+          <p className="mt-2 text-sm text-mute">{en ? "Reading" : "വായന"}</p>
+          <div className="mt-1 flex gap-1.5">
+            <button className={`${seg(mode === "page")} inline-flex items-center justify-center gap-1.5`} aria-pressed={mode === "page"} onClick={() => pick("page")}><BookOpen size={16} aria-hidden /> {en ? "Pages" : "പേജ്"}</button>
+            <button className={`${seg(mode === "scroll")} inline-flex items-center justify-center gap-1.5`} aria-pressed={mode === "scroll"} onClick={() => pick("scroll")}><ScrollText size={16} aria-hidden /> {en ? "Scroll" : "സ്ക്രോൾ"}</button>
+          </div>
+
+          <p className="mt-4 text-sm text-mute">{tr("rs.size")}</p>
           <div className="mt-1 flex items-center gap-2">
             <button className="btn btn-line min-h-11 min-w-11 px-0" disabled={p.size === 0} onClick={() => set({ size: (p.size - 1) as Prefs["size"] })} aria-label={tr("rs.smaller")}><Minus size={18} /></button>
             <div className="flex flex-1 justify-center gap-1.5" aria-label={tr("rs.sizeOf", { n: p.size + 1 })}>
