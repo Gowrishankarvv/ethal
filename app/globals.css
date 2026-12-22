@@ -219,8 +219,7 @@ html[data-theme="night"] .btn-red { background: var(--color-margin-dark); }
 @media (prefers-reduced-motion: reduce) { .av * { animation: none !important; transition: none !important; } }
 
 /* book mode (components/PagedReader.tsx): columns one screen wide, turned with a slide; the page edge casts a soft shadow */
-.paged .page-flow { column-fill: auto; transition: transform .42s cubic-bezier(.2,.7,.2,1); will-change: transform; }
+.paged .page-flow { column-fill: auto; }
 .paged .page-flow p { break-inside: auto; }
 .paged::after { content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 18px; pointer-events: none;
   background: linear-gradient(to left, rgb(0 0 0 / .08), transparent); }
-@media (prefers-reduced-motion: reduce) { .paged .page-flow { transition: none; } }
