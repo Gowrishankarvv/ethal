@@ -105,7 +105,7 @@ export default function PagedReader({ children, className, en }: { children: Rea
   useEffect(() => {
     if (mode !== "page" || fits) return;
     const k = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement)?.closest("input, textarea, select, [contenteditable]")) return;
+      const el = e.target; if (el instanceof Element && el.closest("input, textarea, select, [contenteditable]")) return;
       if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); go(1); }
       if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); go(-1); }
     };
