@@ -2,83 +2,79 @@
 import { useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { usePick } from "@/lib/i18n/client";
+import OtpBoxes from "@/components/OtpBoxes";
+import { otpError, useCountdown } from "@/lib/otp";
+import { groupDigits, isValidIN, maskPhone, nationalDigits } from "@/lib/phone";
 
 /**
- * Put the second way of logging in on THIS account, so WhatsApp and email both open the same membership.
- * Email: updateUser({ email }) → code/link to the new address → verifyOtp(type "email_change").
- * Phone: updateUser({ phone }) → WhatsApp code via the Send SMS hook → verifyOtp(type "phone_change").
+ * Put a phone number on THIS account (old email accounts), so the next login can be by phone and the
+ * membership, writer desk and everything else stay the same account.
+ * updateUser({ phone }) → SMS code → verifyOtp(type "phone_change"). The number is shown masked only.
  */
-type Kind = "email" | "phone";
-
-function friendly(code: string | undefined, message: string, kind: Kind, p: (ml: string, en: string) => string) {
-  if (code === "email_exists" || code === "phone_exists" || /already (been )?registered|already exists/i.test(message))
-    return kind === "email"
-      ? p("ഈ ഇമെയിലിന് സ്വന്തമായി ഒരു ഇതൾ അക്കൗണ്ട് ഉണ്ട്. അതുവഴി ലോഗിൻ ചെയ്യൂ, അല്ലെങ്കിൽ ഞങ്ങൾക്ക് എഴുതൂ, രണ്ടും ഒന്നാക്കാം.", "This email already has its own Ithal account. Log in with it instead, or write to us and we will join the two accounts.")
-      : p("ഈ നമ്പറിന് സ്വന്തമായി ഒരു ഇതൾ അക്കൗണ്ട് ഉണ്ട്. അതുവഴി ലോഗിൻ ചെയ്യൂ, അല്ലെങ്കിൽ ഞങ്ങൾക്ക് എഴുതൂ, രണ്ടും ഒന്നാക്കാം.", "This number already has its own Ithal account. Log in with it instead, or write to us and we will join the two accounts.");
-  if (code === "otp_expired") return p("കോഡിന്റെ സമയം കഴിഞ്ഞു. പുതിയത് അയയ്ക്കൂ.", "That code has expired. Send a new one.");
-  return message;
-}
-
-export default function LinkLogin({ kind, pending }: { kind: Kind; pending?: string | null }) {
+export default function LinkLogin({ pending }: { pending?: string | null }) {
   const p = usePick();
   const sb = supabaseBrowser();
-  const [value, setValue] = useState("");
+  const [raw, setRaw] = useState("");
   const [target, setTarget] = useState(pending ?? "");
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
-  const [done, setDone] = useState(false);
+  const [bad, setBad] = useState(false);
+  const [sentAt, setSentAt] = useState<number | null>(null);
+  const left = useCountdown(sentAt);
+  const digits = nationalDigits(raw);
+  const ok = isValidIN(digits);
 
-  const normalised = kind === "phone" ? "+91" + value.replace(/\D/g, "").slice(-10) : value.trim().toLowerCase();
-  const valid = kind === "phone" ? value.replace(/\D/g, "").length >= 10 : /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value.trim());
-
-  async function send() {
-    setBusy(true); setErr("");
-    const { error } = kind === "email"
-      ? await sb.auth.updateUser({ email: normalised }, { emailRedirectTo: `${location.origin}/auth/callback?next=/account` })
-      : await sb.auth.updateUser({ phone: normalised });
-    setBusy(false);
-    if (error) return setErr(friendly(error.code, error.message, kind, p));
-    setTarget(normalised);
+  function friendly(e: { code?: string; status?: number; message?: string }, step: "send" | "verify") {
+    if (e.code === "phone_exists" || /already (been )?registered|already exists/i.test(e.message ?? ""))
+      return p("ഈ നമ്പറിന് സ്വന്തമായി വേറൊരു ഇതൾ അക്കൗണ്ട് ഉണ്ട്. ഞങ്ങൾക്ക് എഴുതൂ, രണ്ടും ഒന്നാക്കാം.", "This number already has its own Ithal account. Write to us and we will join the two accounts.");
+    return otpError(e, p, step);
   }
-  async function verify() {
-    setBusy(true); setErr("");
-    const { error } = kind === "email"
-      ? await sb.auth.verifyOtp({ email: target, token: code, type: "email_change" })
-      : await sb.auth.verifyOtp({ phone: target, token: code, type: "phone_change" });
+
+  async function send(to = target || `+91${digits}`) {
+    if (busy) return;
+    setBusy(true); setErr(""); setBad(false);
+    const { error } = await sb.auth.updateUser({ phone: to });
     setBusy(false);
-    if (error) return setErr(friendly(error.code, error.message, kind, p));
-    setDone(true);
+    if (error) return setErr(friendly(error, "send"));
+    setTarget(to); setCode(""); setSentAt(Date.now());
+  }
+  async function verify(token: string) {
+    if (busy || token.length !== 6) return;
+    setBusy(true); setErr(""); setBad(false);
+    const { error } = await sb.auth.verifyOtp({ phone: target, token, type: "phone_change" });
+    if (error) { setBusy(false); setBad(true); setCode(""); return setErr(friendly(error, "verify")); }
     window.location.reload();
   }
 
-  if (done) return <p className="rounded-md bg-wash p-3 text-sm">{p("ചേർത്തു. ഇനി രണ്ടു വഴിയും ലോഗിൻ ചെയ്യാം.", "Added. You can now log in either way.")}</p>;
+  const alert = err && <p role="alert" className="rounded-md bg-danger/10 p-3 text-sm font-semibold text-danger">{err}</p>;
+  if (!target) return (
+    <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); if (ok) send(`+91${digits}`); }}>
+      <label className="block"><span className="lbl">{p("മൊബൈൽ നമ്പർ", "Mobile number")}</span>
+        <span className="flex">
+          <span translate="no" aria-hidden className="field flex !w-auto shrink-0 items-center !rounded-r-none !border-r-0 bg-wash px-3 font-bold text-mute">+91</span>
+          <input className="field min-w-0 !rounded-l-none tracking-wide" type="tel" inputMode="tel" autoComplete="tel-national" maxLength={16}
+            value={raw} onChange={(e) => setRaw(e.target.value.replace(/[^\d\s+-]/g, ""))}
+            onBlur={() => { if (isValidIN(nationalDigits(raw))) setRaw(groupDigits(nationalDigits(raw))); }} placeholder="98765 43210" />
+        </span>
+      </label>
+      <button className="btn btn-red w-full" disabled={busy || !ok}>{busy ? p("അയയ്ക്കുന്നു…", "Sending…") : p("OTP അയയ്ക്കൂ", "Send OTP")}</button>
+      {alert}
+    </form>
+  );
   return (
-    <div className="space-y-3">
-      {!target ? (
-        <>
-          <label className="block"><span className="lbl">{kind === "email" ? p("ഇമെയിൽ ചേർക്കുക", "Add your email") : p("വാട്സ്ആപ്പ് നമ്പർ ചേർക്കുക", "Add your WhatsApp number")}</span>
-            {kind === "phone" ? (
-              <div className="flex gap-2"><span className="field w-20 text-center">+91</span>
-                <input className="field" inputMode="tel" autoComplete="tel-national" value={value} onChange={(e) => setValue(e.target.value)} placeholder="98xxxxxxxx" /></div>
-            ) : (
-              <input className="field" type="email" autoComplete="email" value={value} onChange={(e) => setValue(e.target.value)} />
-            )}
-          </label>
-          <button className="btn btn-line w-full" disabled={busy || !valid} onClick={send}>{busy ? p("അയയ്ക്കുന്നു…", "Sending…") : kind === "phone" ? p("വാട്സ്ആപ്പിൽ കോഡ് അയയ്ക്കുക", "Send code on WhatsApp") : p("കോഡ് അയയ്ക്കുക", "Send code")}</button>
-        </>
-      ) : (
-        <>
-          <p className="rounded-md bg-wash p-3 text-[15px]">
-            {p(`${target}-ലേക്ക് കോഡ് അയച്ചു.`, `Code sent to ${target}.`)}{kind === "email" && p(" ആ ഇമെയിലിലെ ലിങ്കിൽ തൊട്ടാലും മതി.", " You can also tap the link in that email.")}
-          </p>
-          <label className="block"><span className="lbl">{p("6 അക്ക കോഡ്", "6-digit code")}</span>
-            <input className="field text-center text-2xl tracking-[.5em]" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} /></label>
-          <button className="btn btn-ink w-full" disabled={busy || code.length < 6} onClick={verify}>{p("ഉറപ്പാക്കുക", "Confirm")}</button>
-          <button className="min-h-11 w-full text-sm text-mute underline" onClick={() => { setTarget(""); setCode(""); setErr(""); }}>{kind === "email" ? p("മറ്റൊരു ഇമെയിൽ", "Use a different email") : p("മറ്റൊരു നമ്പർ", "Use a different number")}</button>
-        </>
-      )}
-      {err && <p role="alert" className="rounded-md bg-danger/10 p-3 text-sm font-semibold text-danger">{err}</p>}
-    </div>
+    <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); verify(code); }}>
+      <p className="text-[15px]">{p("6 അക്ക കോഡ് SMS ആയി അയച്ചു: ", "We texted a 6-digit code to ")}<b translate="no" className="whitespace-nowrap">{maskPhone(target)}</b></p>
+      <OtpBoxes label={p("കോഡ്", "Code")} value={code} invalid={bad} disabled={busy} autoFocus={!pending}
+        onChange={(v) => { setCode(v); if (bad) { setBad(false); setErr(""); } }} onComplete={verify} />
+      <button className="btn btn-ink w-full" disabled={busy || code.length < 6}>{p("ഉറപ്പാക്കുക", "Confirm")}</button>
+      {alert}
+      <div className="flex flex-wrap justify-between gap-x-4 text-sm">
+        <button type="button" className="min-h-11 text-mute underline" onClick={() => { setTarget(""); setCode(""); setErr(""); setBad(false); }}>{p("മറ്റൊരു നമ്പർ", "Use a different number")}</button>
+        {left > 0
+          ? <span className="inline-flex min-h-11 items-center text-mute" aria-live="polite">{p(`${left} സെക്കൻഡ് കഴിഞ്ഞ് വീണ്ടും അയയ്ക്കാം`, `Send again in ${left}s`)}</span>
+          : <button type="button" className="min-h-11 font-bold text-accent underline" disabled={busy} onClick={() => send()}>{p("കോഡ് വീണ്ടും അയയ്ക്കൂ", "Send the code again")}</button>}
+      </div>
+    </form>
   );
 }

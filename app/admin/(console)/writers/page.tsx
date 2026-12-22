@@ -56,7 +56,7 @@ export default async function AdminWriters({ searchParams }: { searchParams: Pro
       <h2 className="mt-10 text-2xl">Add a writer</h2>
       <p className="text-sm text-mute">The writer logs in once with their email, then add them here. (Invite links come in Stage 2.)</p>
       <form action={addWriter} className="mt-3 grid max-w-xl gap-3">
-        <label><span className="lbl">Writer&apos;s email</span><input name="email" type="email" required className="field" /></label>
+        <label><span className="lbl">Writer&apos;s mobile number</span><input name="who" type="text" inputMode="tel" autoComplete="off" required className="field" placeholder="98765 43210 (or email of an older account)" /></label>
         <label><span className="lbl">Pen name</span><input name="pen_name" required className="field ml" /></label>
         <label><span className="lbl">Web address (English)</span><input name="slug" required className="field" placeholder="agni" /></label>
         <button className="btn btn-ink min-h-11 w-fit">Add writer</button>

@@ -3,10 +3,15 @@ import { redirect } from "next/navigation";
 import { revalidatePath, updateTag } from "next/cache";
 import { requireRole, slugify } from "@/lib/guard";
 import { adminClient } from "@/lib/supabase/server";
+import { toE164 } from "@/lib/phone";
 
 export async function addWriter(fd: FormData) {
   await requireRole(["admin"]);
-  const email = String(fd.get("email") || "").trim().toLowerCase();
+  // phone (+91, how readers log in now) or the email of an older account; never echoed back in a URL or a log
+  const who = String(fd.get("who") ?? fd.get("email") ?? "").trim().toLowerCase();
+  const email = who.includes("@") ? who : null;
+  const phone = email ? null : toE164(who)?.slice(1) ?? null; // Supabase keeps phones without the "+"
+  if (!email && !phone) redirect(`/admin/writers?error=${encodeURIComponent("Give the writer's 10-digit mobile number (or the email of an older account).")}`);
   const pen = String(fd.get("pen_name") || "").trim().slice(0, 60);
   const slug = slugify(String(fd.get("slug") || pen));
   const a = adminClient();
@@ -14,10 +19,10 @@ export async function addWriter(fd: FormData) {
   let uid: string | null = null;
   for (let page = 1; page <= 20 && !uid; page++) {
     const { data } = await a.auth.admin.listUsers({ page, perPage: 200 });
-    uid = data.users.find((u) => u.email?.toLowerCase() === email)?.id ?? null;
+    uid = data.users.find((u) => (email ? u.email?.toLowerCase() === email : u.phone === phone))?.id ?? null;
     if (data.users.length < 200) break;
   }
-  if (!uid) redirect(`/admin/writers?error=${encodeURIComponent("No account with that email. Ask the writer to log in once first.")}`);
+  if (!uid) redirect(`/admin/writers?error=${encodeURIComponent("No account with that number or email. Ask the writer to log in once first.")}`);
   if (!slug) redirect(`/admin/writers?error=${encodeURIComponent("Give a web address in English letters.")}`);
   await a.from("profiles").update({ role: "writer" }).eq("id", uid).neq("role", "admin");
   const { error } = await a.from("writers").upsert({ id: uid, pen_name: pen || "Writer", slug, active: true });
