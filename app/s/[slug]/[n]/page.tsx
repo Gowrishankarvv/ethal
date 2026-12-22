@@ -12,6 +12,7 @@ import { L } from "@/lib/i18n/client";
 import { getLang } from "@/lib/i18n/server";
 import { preload } from "react-dom";
 import ChapterEnd from "@/components/ChapterEnd";
+import PagedReader from "@/components/PagedReader";
 import FollowButton from "@/components/FollowButton";
 import { Avatar } from "@/components/WriterCard";
 import { getSession } from "@/lib/supabase/server";
@@ -78,13 +79,13 @@ export default async function ChapterPage({ params }: { params: Promise<{ slug: 
           </div>
         </div>
       ) : (
-        <div id="chapter-text" translate="no" className="margin ruled reading bg-sheet py-[2.1rem] pr-4 sm:pr-6">
+        <PagedReader en={en} className="margin ruled reading bg-sheet py-[2.1rem] pr-4 sm:pr-6">
           {String(c.body ?? "").split(/\n{2,}/).map((p: string, k: number) => <p key={k}>{p}</p>)}
-        </div>
+        </PagedReader>
       )}
 
       {!c.locked && (
-        <div className="mt-8 flex items-center gap-3 rounded-[16px] bg-sheet/70 p-4 ring-1 ring-rule backdrop-blur">
+        <div id="chapter-end" className="mt-8 flex scroll-mt-4 items-center gap-3 rounded-[16px] bg-sheet/70 p-4 ring-1 ring-rule backdrop-blur">
           <Link href={`/w/${c.writer.slug}`} className="flex min-w-0 flex-1 items-center gap-3">
             <Avatar name={c.writer.pen_name} url={c.writer.avatar_url} cfg={c.writer.avatar_cfg} size={52} />
             <span className="min-w-0"><span className="block text-xs text-mute">{en ? "Written by" : "എഴുതിയത്"}</span>
