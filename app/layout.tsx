@@ -25,9 +25,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <head>
         {/* reader settings (theme, text size) before first paint: no flash */}
         <script dangerouslySetInnerHTML={{ __html: PREFS_SCRIPT }} />
-        {/* the interface font every page paints with first (fonts are declared in globals.css) */}
+        {/* the interface font every page paints with first (fonts are declared in globals.css). Only 400: on slow
+            networks a second 62 KB preload held back the first-screen pictures; bold loads when used (font-display: swap) */}
         <link rel="preload" href="/fonts/manjari-ml-400.v1.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
-        <link rel="preload" href="/fonts/manjari-ml-700.v1.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         {lang === "en" && <link rel="preload" href="/fonts/manjari-latin-400.v1.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />}
       </head>
       <body className="min-h-dvh" suppressHydrationWarning>

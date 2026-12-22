@@ -6,6 +6,7 @@ import { supabaseBrowser } from "@/lib/supabase/client";
 import { PALETTES, motifFor, type MotifKey } from "@/lib/cover-art";
 import { canvasToFile, drawCover, TEMPLATES, W, H, type MakerChoice } from "@/lib/cover-canvas";
 import { setCover } from "../actions";
+import { THUMB_H, THUMB_W, thumbOf } from "@/lib/cover-thumb";
 import { usePick } from "@/lib/i18n/client";
 
 const MOTIF_NAMES: { v: MotifKey; ml: string; en: string }[] = [
@@ -79,12 +80,25 @@ export default function CoverStudio({ storyId, folder, title, writer, genre, dem
     setBusy(true); setMsg(null);
     try {
       const { blob, ext } = await canvasToFile(canvas);
-      const path = `${folder}/${storyId}-${Date.now().toString(36)}.${ext}`;
+      // a 300 × 450 copy for grids and strips (lib/cover-thumb.ts); only when it comes out in the same format
+      const small = document.createElement("canvas");
+      small.width = THUMB_W; small.height = THUMB_H;
+      const sctx = small.getContext("2d");
+      if (sctx) { sctx.imageSmoothingQuality = "high"; sctx.drawImage(canvas, 0, 0, THUMB_W, THUMB_H); }
+      const thumb = sctx ? await canvasToFile(small).catch(() => null) : null;
+      const withThumb = thumb?.ext === ext;
+      const path = `${folder}/${storyId}-${Date.now().toString(36)}${withThumb ? "-t" : ""}.${ext}`;
       const sb = supabaseBrowser();
       const up = await sb.storage.from("covers").upload(path, blob, { contentType: blob.type, cacheControl: "31536000", upsert: false });
       if (up.error) throw new Error(up.error.message.includes("row-level security") ? tr("ഈ അക്കൗണ്ടിൽ നിന്ന് കവർ അപ്‌ലോഡ് ചെയ്യാനാകില്ല.", "You cannot upload covers with this account.") : up.error.message);
+      const smPath = withThumb ? thumbOf(path) : null;
+      if (smPath && thumb) {
+        const t = await sb.storage.from("covers").upload(smPath, thumb.blob, { contentType: thumb.blob.type, cacheControl: "31536000", upsert: false });
+        // no small copy: the cover still works with the full file, but its name must not promise one
+        if (t.error) { await sb.storage.from("covers").remove([path]); throw new Error(t.error.message); }
+      }
       const err = await setCover(storyId, sb.storage.from("covers").getPublicUrl(path).data.publicUrl);
-      if (err) { await sb.storage.from("covers").remove([path]); throw new Error(err); }
+      if (err) { await sb.storage.from("covers").remove([path, ...(smPath ? [smPath] : [])]); throw new Error(err); }
       setMsg({ ok: true, text: tr("കവർ സേവ് ചെയ്തു.", "Cover saved.") });
       router.refresh();
     } catch (e) {

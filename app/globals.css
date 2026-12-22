@@ -196,3 +196,10 @@ html[data-theme="night"] .btn-red { background: var(--color-margin-dark); }
   .home-slider *, .home-card .bk, .home-mood, .home-flame { animation: none !important; transition: none !important; }
   .home-card:hover .bk, .home-mood:hover { transform: none; }
 }
+
+/* loading skeletons (components/Skeleton.tsx): theme-coloured blocks, a slow pulse unless motion is reduced */
+.sk { background: var(--color-wash); }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes sk-pulse { 50% { opacity: .55; } }
+  .sk { animation: sk-pulse 1.6s ease-in-out infinite; }
+}

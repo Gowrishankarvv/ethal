@@ -88,7 +88,7 @@ export default function HomeSlider({ slides }: { slides: Slide[] }) {
               <div className="flt relative mt-2 w-[5.25rem] shrink-0 sm:mr-10 sm:mt-0 sm:w-[12.5rem]">
                 <div className="absolute inset-[20px_-20px_-30px] opacity-45 blur-[50px]" style={{ background: tone.dot }} />
                 {s.cover
-                  ? <div className="relative shadow-[0_30px_50px_-12px_rgba(0,0,0,.65)]"><Cover {...s.cover} size="lg" /></div>
+                  ? <div className="relative shadow-[0_30px_50px_-12px_rgba(0,0,0,.65)]"><Cover {...s.cover} size="lg" priority={k === 0} /></div>
                   /* eslint-disable-next-line @next/next/no-img-element */
                   : s.image && <img src={s.image} alt="" loading={k === 0 ? "eager" : "lazy"} fetchPriority={k === 0 ? "high" : "auto"} className="relative aspect-[2/3] w-full rounded-[4px_10px_10px_4px] object-cover shadow-[0_30px_50px_-12px_rgba(0,0,0,.65)]" />}
               </div>

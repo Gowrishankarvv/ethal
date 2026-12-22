@@ -123,11 +123,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
           <h2 className="home-h">{p("ഇന്ന് എന്ത് വായിക്കണം?", "What to read today?")}</h2>
           <p className="mb-4 mt-1 text-sm text-mute">{p("മൂഡ് തിരഞ്ഞെടുക്കൂ, ഇതൾ കഥ കണ്ടെത്തും", "Pick a mood and Ithal finds the story")}</p>
           <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-            {home.moods.map((m) => (
+            {home.moods.map((m, k) => (
               <li key={m.href + m.ml}>
                 <Link href={m.href} className="home-mood relative flex h-28 flex-col justify-end overflow-hidden rounded-[18px] p-4 text-white sm:h-32" style={{ background: MOOD_BG[m.scene] }}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={sceneUrl(m.scene)} alt="" loading="lazy" className="absolute -right-[18px] -top-2.5 h-[165px] w-[110px] rotate-12 rounded-md object-cover opacity-40" />
+                  <img src={sceneUrl(m.scene)} alt="" width={110} height={165} decoding="async" {...(k < 4 ? { fetchPriority: "high" as const } : { loading: "lazy" as const })} className="absolute -right-[18px] -top-2.5 h-[165px] w-[110px] rotate-12 rounded-md object-cover opacity-40" />
                   <span className="relative font-bold sm:text-lg">{en ? m.en : m.ml}</span>
                   {(en ? m.subEn : m.subMl) && <span className="relative text-[0.78rem] opacity-85">{en ? m.subEn : m.subMl}</span>}
                 </Link>

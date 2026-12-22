@@ -1,4 +1,5 @@
 "use server";
+import { thumbOf } from "@/lib/cover-thumb";
 import { redirect } from "next/navigation";
 import { revalidatePath, updateTag } from "next/cache";
 import { requireRole, slugify } from "@/lib/guard";
@@ -46,6 +47,7 @@ export async function saveStory(fd: FormData) {
   }).eq("id", id);
   if (error) redirect(`/write/${id}?error=${encodeURIComponent(error.message.includes("duplicate") ? (await getPick())("ആ വെബ് വിലാസം മറ്റൊരാൾ എടുത്തു.", "That web address is taken.") : error.message)}`);
   revalidatePath(`/write/${id}`);
+  updateTag("home"); // shelves, trending and the story page show the new title / status at once
   redirect(`/write/${id}?saved=1`);
 }
 
@@ -81,6 +83,7 @@ export async function saveChapter(fd: FormData) {
   const saved = res.data as { id: number; published_at?: string | null };
   if (published && cid !== "new" && !saved.published_at) await supabase.from("chapters").update({ published_at: new Date().toISOString() }).eq("id", saved.id);
   revalidatePath(`/write/${storyId}`);
+  updateTag("home"); // "new chapter" on home and in shelves
   redirect(`/write/${storyId}?saved=1`);
 }
 
@@ -88,6 +91,8 @@ export async function deleteChapter(fd: FormData) {
   const storyId = Number(fd.get("story_id"));
   const { supabase } = await writer(`/write/${storyId}`);
   await supabase.from("chapters").delete().eq("id", Number(fd.get("cid")));
+  revalidatePath(`/write/${storyId}`);
+  updateTag("home");
   redirect(`/write/${storyId}`);
 }
 
@@ -98,7 +103,9 @@ const COVER_FILE = /^[A-Za-z0-9._-]+\.(webp|png|jpe?g)$/;
 /** Remove the old cover file if it was one of ours (best effort: a leftover file is harmless). */
 async function dropOldCover(supabase: Awaited<ReturnType<typeof writer>>["supabase"], writerId: string, oldUrl: string | null) {
   const base = coverBase(writerId);
-  if (oldUrl?.startsWith(base)) await supabase.storage.from("covers").remove([`${writerId}/${oldUrl.slice(base.length)}`]);
+  if (!oldUrl?.startsWith(base)) return;
+  const file = `${writerId}/${oldUrl.slice(base.length)}`;
+  await supabase.storage.from("covers").remove([file, ...(thumbOf(file) ? [thumbOf(file)!] : [])]);
 }
 
 /** Link an uploaded cover to a story. Returns an error message, or null when saved. */
@@ -112,7 +119,7 @@ export async function setCover(storyId: number, url: string): Promise<string | n
   const { error } = await s.supabase.from("stories").update({ cover_url: url, updated_at: new Date().toISOString() }).eq("id", storyId);
   if (error) return error.message;
   if (story.cover_url !== url) await dropOldCover(s.supabase, story.writer_id, story.cover_url);
-  revalidatePath(`/write/${storyId}`); revalidatePath("/", "layout");
+  revalidatePath(`/write/${storyId}`); revalidatePath("/", "layout"); updateTag("home");
   return null;
 }
 
@@ -123,7 +130,7 @@ export async function removeCover(fd: FormData) {
   if (!story) return;
   await supabase.from("stories").update({ cover_url: null, updated_at: new Date().toISOString() }).eq("id", storyId);
   await dropOldCover(supabase, story.writer_id, story.cover_url);
-  revalidatePath(`/write/${storyId}`); revalidatePath("/", "layout");
+  revalidatePath(`/write/${storyId}`); revalidatePath("/", "layout"); updateTag("home");
   redirect(`/write/${storyId}?saved=cover`);
 }
 
