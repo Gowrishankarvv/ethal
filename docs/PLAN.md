@@ -268,3 +268,16 @@ Owner rules for the daily read counter (0011): only for trending, Top 10 and str
   `thaal:prefs` event. Theme also saved on the account (`reader_prefs.theme`, no SQL needed). `ThemeGuard` in the header:
   members' extras go back to defaults for a logged-in non-member or when the admin switches them off; logged-out keeps the
   device choice. Contrast 6 themes × 5 colours: 0 fails (sepia `ok` darkened to #256148). Screenshots `docs/design/after/themes/`.
+- [x] Phone OTP login (22 Dec, code done; needs the Phone provider ON in Supabase to test end to end):
+  number (+91 fixed, 0/+91/spaces stripped, 6-9 start) → 6 boxes (one-time-code autofill, paste, auto-verify, 60s resend,
+  ml/en errors) → name once for new accounts (profile "Reader" + no `name_set` metadata; no SQL, 0013 not needed).
+  Older email accounts: "പഴയ ഇമെയിൽ അക്കൗണ്ട്?" → email code (shouldCreateUser false) → Account "Add your phone number"
+  (phone_change). `NEXT_PUBLIC_EMAIL_LOGIN=0` hides the email path once everyone has a phone. Numbers only masked
+  (`lib/phone.ts` maskPhone), never in URLs/logs. Admin adds writers by phone (or older email). Admin login unchanged.
+  Learned: Supabase `/auth/v1/settings` `external.phone` shows whether the provider is really on.
+- [x] Bugs: one "next" at chapter end; mobile install card one line, only after scrolling past the first screen.
+- [x] Phase 6: loading.tsx skeletons (home, stories, story, chapter, writers, desk, admin); cover maker also uploads a
+  300×450 copy (`-t.sm.`) used via srcset (older covers unchanged); story cover + first slide load eagerly;
+  updateTag("home") on story/chapter save/delete and cover change. Slow 3G (375, 50 KB/s, 400 ms): home LCP 8.4 s → 1.9 s
+  (first-screen mood art was lazy behind two 62 KB font preloads; now high priority, bold font not preloaded).
+  Still heavy: ~150 KB JS + ~190 KB fonts per first visit (load ~8.5 s on that network).

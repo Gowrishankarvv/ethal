@@ -15,6 +15,8 @@ export default function OtpBoxes({ value, onChange, onComplete, disabled, invali
   const focus = (i: number) => refs.current[Math.max(0, Math.min(5, i))]?.focus();
 
   useEffect(() => { if (autoFocus) focus(value.length >= 6 ? 5 : value.length); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // a wrong code clears the boxes: put the cursor back in the first one, ready for the next try
+  useEffect(() => { if (invalid && !disabled) focus(0); }, [invalid, disabled]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const set = (next: string, at: number) => {
     const v = next.replace(/\D/g, "").slice(0, 6);
