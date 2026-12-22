@@ -1,4 +1,5 @@
 "use server";
+import { cookies } from "next/headers";
 import { createHmac } from "node:crypto";
 import { redirect } from "next/navigation";
 import { adminClient, createClient, getSession } from "@/lib/supabase/server";
@@ -85,5 +86,12 @@ export async function saveFirstName(rawName: string, rawEmail: string): Promise<
   if (error?.code === "42703" || error?.code === "PGRST204") ({ error } = await supabase.from("profiles").update({ display_name: name }).eq("id", user.id));
   if (error) return { ok: false, error: "save" };
   await supabase.auth.updateUser({ data: { name_set: true } });
+  // came from a friend's invite (/i/<code>)? both get 7 days (0016 claim_referral checks the rest). Best effort.
+  const jar = await cookies();
+  const ref = jar.get("ith_ref")?.value;
+  if (ref && /^[0-9a-f]{8,12}$/.test(ref)) {
+    await supabase.rpc("claim_referral", { p_code: ref });
+    jar.delete("ith_ref");
+  }
   return { ok: true };
 }

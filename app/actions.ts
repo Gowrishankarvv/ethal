@@ -43,3 +43,64 @@ export async function saveUiPrefs(patch: { accent?: string; lang?: string; theme
   const next = { ...(profile?.reader_prefs ?? {}), ...(accent ? { accent } : {}), ...(lang ? { lang } : {}), ...(theme ? { theme } : {}) };
   await supabase.from("profiles").update({ reader_prefs: next }).eq("id", user.id);
 }
+
+// ---------- end of a chapter (0016): reactions, comments, reports ----------
+type Res = { ok: boolean; error?: string; login?: boolean };
+const KINDS = ["love", "sad", "wow", "laugh"] as const;
+
+/** Set, change or clear (kind null) my reaction on a chapter. */
+export async function reactToChapter(chapterId: number, kind: (typeof KINDS)[number] | null): Promise<Res> {
+  const { supabase, user } = await getSession();
+  if (!supabase || !user) return { ok: false, login: true };
+  if (isDemoUser(user)) return { ok: false, error: (await getPick())(DEMO_READ_ONLY_ML, DEMO_READ_ONLY) };
+  if (!Number.isInteger(chapterId) || (kind !== null && !KINDS.includes(kind))) return { ok: false, error: "bad input" };
+  const { error } = await supabase.rpc("set_reaction", { p_chapter: chapterId, p_kind: kind });
+  return error ? { ok: false, error: (await getPick())("സേവ് ചെയ്യാനായില്ല. വീണ്ടും ശ്രമിക്കൂ.", "Could not save. Try again.") } : { ok: true };
+}
+
+export type CommentRow = { id: number; body: string; created_at: string; name: string; mine: boolean; can_hide: boolean };
+
+/** A page of visible comments, newest first (anyone may read). */
+export async function loadComments(chapterId: number, before: number | null = null): Promise<CommentRow[]> {
+  if (!Number.isInteger(chapterId)) return [];
+  const { supabase } = await getSession();
+  if (!supabase) return [];
+  const { data } = await supabase.rpc("chapter_comments", { p_chapter: chapterId, p_limit: 20, p_before: before });
+  return (data ?? []) as CommentRow[];
+}
+
+export async function addComment(chapterId: number, body: string): Promise<Res & { row?: CommentRow }> {
+  const { supabase, user, profile } = await getSession();
+  const tr = await getPick();
+  if (!supabase || !user) return { ok: false, login: true };
+  if (isDemoUser(user)) return { ok: false, error: tr(DEMO_READ_ONLY_ML, DEMO_READ_ONLY) };
+  const text = String(body ?? "").trim().slice(0, 1000);
+  if (!text || !Number.isInteger(chapterId)) return { ok: false, error: tr("എന്തെങ്കിലും എഴുതൂ.", "Write something first.") };
+  const { data, error } = await supabase.rpc("add_comment", { p_chapter: chapterId, p_body: text });
+  if (error) return { ok: false, error: error.message.includes("too many") ? tr("ഇന്നത്തേക്ക് ഇത്രയും മതി. നാളെ വീണ്ടും എഴുതാം.", "That's enough for today. Write again tomorrow.") : tr("അഭിപ്രായം സേവ് ആയില്ല.", "Could not post your comment.") };
+  return { ok: true, row: { id: Number(data), body: text, created_at: new Date().toISOString(), name: profile?.display_name || "Reader", mine: true, can_hide: false } };
+}
+
+export async function removeComment(id: number): Promise<Res> {
+  const { supabase, user } = await getSession();
+  if (!supabase || !user) return { ok: false, login: true };
+  if (!Number.isInteger(id)) return { ok: false };
+  const { error } = await supabase.rpc("remove_comment", { p_id: id });
+  return { ok: !error };
+}
+
+export async function reportComment(id: number): Promise<Res> {
+  const { supabase, user } = await getSession();
+  if (!supabase || !user) return { ok: false, login: true };
+  if (isDemoUser(user) || !Number.isInteger(id)) return { ok: false };
+  const { error } = await supabase.rpc("report_comment", { p_id: id, p_reason: "" });
+  return { ok: !error };
+}
+
+/** My invite link code (null when logged out). */
+export async function myInviteCode(): Promise<string | null> {
+  const { supabase, user } = await getSession();
+  if (!supabase || !user || isDemoUser(user)) return null;
+  const { data } = await supabase.rpc("my_ref_code");
+  return (data as string | null) ?? null;
+}

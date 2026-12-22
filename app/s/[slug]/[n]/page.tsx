@@ -11,6 +11,12 @@ import { ratingsOn, readingMinutes } from "@/lib/catalog";
 import { L } from "@/lib/i18n/client";
 import { getLang } from "@/lib/i18n/server";
 import { preload } from "react-dom";
+import ChapterEnd from "@/components/ChapterEnd";
+import FollowButton from "@/components/FollowButton";
+import { Avatar } from "@/components/WriterCard";
+import { getSession } from "@/lib/supabase/server";
+import { myFollows } from "@/lib/catalog";
+import { loadComments, myInviteCode, type CommentRow } from "@/app/actions";
 
 export default async function ChapterPage({ params }: { params: Promise<{ slug: string; n: string }> }) {
   // the reading font paints the chapter text: fetch it alongside the page, not after the CSS
@@ -22,6 +28,28 @@ export default async function ChapterPage({ params }: { params: Promise<{ slug: 
   const prev = c.chapters[i - 1];
   const next = c.chapters[i + 1];
   const until = c.chapter.members_until ? shortDate(c.chapter.members_until, lang) : "";
+  const en = lang === "en";
+  // end-of-chapter social (0016): counts, my reaction, first comments, follow state, my invite code. Best effort:
+  // before 0016 is run these calls fail quietly and the page still shows the chapter and the next button.
+  let social: { counts: Record<string, number>; mine: "love" | "sad" | "wow" | "laugh" | null; comments: CommentRow[]; total: number; following: boolean; invite: string | null; me: string | null } | null = null;
+  if (!c.locked) {
+    const { supabase, user } = await getSession();
+    if (supabase) {
+      const [rc, cc, mineQ, comments, follows, invite] = await Promise.all([
+        supabase.rpc("chapter_reaction_counts", { p_chapter: c.chapter.id }),
+        supabase.rpc("chapter_comment_count", { p_chapter: c.chapter.id }),
+        user ? supabase.from("chapter_reactions").select("kind").eq("chapter_id", c.chapter.id).eq("user_id", user.id).maybeSingle() : Promise.resolve({ data: null }),
+        loadComments(c.chapter.id),
+        myFollows(),
+        myInviteCode(),
+      ]);
+      if (!rc.error) social = {
+        counts: Object.fromEntries(((rc.data ?? []) as { kind: string; n: number }[]).map((r) => [r.kind, Number(r.n)])),
+        mine: ((mineQ.data as { kind?: string } | null)?.kind ?? null) as "love" | "sad" | "wow" | "laugh" | null,
+        comments, total: Number(cc.data ?? 0), following: follows.has(c.writer.id), invite, me: user?.id ?? null,
+      };
+    }
+  }
   return (
     <article className="mx-auto min-w-0 max-w-2xl">
       {!c.locked && <ReadingProgress targetId="chapter-text" recent={{ slug, n: c.chapter.number, title: c.chapter.title, story: c.story.title, writer: c.writer.pen_name }} />}
@@ -55,6 +83,22 @@ export default async function ChapterPage({ params }: { params: Promise<{ slug: 
         </div>
       )}
 
+      {!c.locked && (
+        <div className="mt-8 flex items-center gap-3 rounded-[16px] bg-sheet/70 p-4 ring-1 ring-rule backdrop-blur">
+          <Link href={`/w/${c.writer.slug}`} className="flex min-w-0 flex-1 items-center gap-3">
+            <Avatar name={c.writer.pen_name} url={c.writer.avatar_url} cfg={c.writer.avatar_cfg} size={52} />
+            <span className="min-w-0"><span className="block text-xs text-mute">{en ? "Written by" : "എഴുതിയത്"}</span>
+              <span translate="no" className="ml block truncate font-bold">{c.writer.pen_name}</span></span>
+          </Link>
+          <FollowButton writerId={c.writer.id} following={social?.following ?? false} count={c.writer.followers_count ?? 0} loggedIn={c.loggedIn} self={social?.me === c.writer.id} />
+        </div>
+      )}
+      {!c.locked && social && (
+        <ChapterEnd chapterId={c.chapter.id} en={en} loggedIn={c.loggedIn} loginHref={`/login?next=/s/${slug}/${n}`}
+          counts={social.counts} mine={social.mine} comments={social.comments} commentCount={social.total} invite={social.invite}
+          shareText={en ? `${c.story.title} by ${c.writer.pen_name} on Ithal: first chapters free` : `${c.story.title} · ${c.writer.pen_name} · ഇതളിൽ വായിക്കാം, ആദ്യ ഭാഗങ്ങൾ സൗജന്യം`}
+          sharePath={`/s/${slug}`} />
+      )}
       {!c.locked && !next && ratingsOn() && <RateStory storyId={c.story.id} loggedIn={c.loggedIn} />}
       {!c.locked && next && (
         <Link href={`/s/${slug}/${next.number}`} className="btn btn-ink mt-8 flex min-h-14 w-full flex-col gap-0 py-3 text-center">
