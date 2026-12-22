@@ -94,7 +94,7 @@ html { -webkit-tap-highlight-color: transparent; }
 .btn:disabled { opacity: .45; pointer-events: none; }
 
 .field { width: 100%; border: 1.5px solid var(--color-rule); background: var(--color-sheet); border-radius: 6px; padding: .65rem .85rem; font-size: 1rem; }
-.field:focus { outline: none; border-color: var(--color-ink); }
+.field:focus { outline: none; border-color: var(--color-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 28%, transparent); }
 textarea.field { font-family: var(--font-read); line-height: 1.9; }
 label > span.lbl { display: block; margin-bottom: .35rem; font-size: .9rem; font-weight: 600; color: var(--color-mute); }
 

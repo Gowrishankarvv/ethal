@@ -59,8 +59,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
     key: "write", kick: p("എഴുത്തുകാർക്ക്", "For writers"), tone: "teal", image: sceneUrl("kayal"), href: "/become-a-writer",
     title: p("നിങ്ങളുടെ കഥയും ഇവിടെ", "Your story belongs here"),
     meta: p("സൗജന്യമായി പ്രസിദ്ധീകരിക്കാം · ഫോളോവർമാരെ നേടാം", "Publish free · find followers"),
-    line: p("ആദ്യ ഭാഗം ഇന്നുതന്നെ എഴുതൂ. വായനക്കാർ കൂടുമ്പോൾ വരുമാന പദ്ധതിയിൽ ചേരാം.", "Write your first chapter today. As readers grow, you can join the earnings programme."),
-    cta: p("എഴുതി തുടങ്ങാം", "Start writing"),
+    line: p("ഇപ്പോൾ ഞങ്ങൾ എഴുത്തുകാരെ ക്ഷണിച്ചാണ് ചേർക്കുന്നത്. വായനക്കാർ കൂടുമ്പോൾ വരുമാന പദ്ധതിയിൽ ചേരാം.", "Writers join by invitation for now. As readers grow, you can join the earnings programme."),
+    cta: p("കൂടുതൽ അറിയാം", "Find out more"),
   };
   const TONE = { story: "night", book: "plum", membership: "ember", custom: "teal" } as const;
   const fromBanner = (b: Banner & { story: StoryCardData | null }): Slide => {
@@ -153,7 +153,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
                       <span className="w-[2.9rem] shrink-0"><Cover title={s.title} genre={s.genre} url={s.cover_url} size="xs" /></span>
                       <span className="min-w-0">
                         <span translate="no" className="ml block truncate text-[0.95rem] font-bold">{s.title}</span>
-                        <span className="block truncate text-[0.8rem] text-mute"><span translate="no">{s.writer?.pen_name}</span>{s.reads > 0 && ` · ${p(`${s.reads} പേർ`, `${s.reads} readers`)}`}</span>
+                        <span className="block truncate text-[0.8rem] text-mute"><span translate="no">{s.writer?.pen_name}</span>{s.reads > 0 && ` · ${p(`${s.reads} പേർ`, `${s.reads} ${s.reads === 1 ? "reader" : "readers"}`)}`}</span>
                       </span>
                     </Link>
                   </li>
