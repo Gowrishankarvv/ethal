@@ -94,6 +94,11 @@ export default async function ChapterPage({ params }: { params: Promise<{ slug: 
                 <L ml="അടുത്ത ഭാഗം →" en="Next chapter →" className="text-lg" />
                 <span translate="no" className="ml text-sm font-normal opacity-85">{next.number}. {next.title}</span>
               </Link>
+            ) : c.completed ? (
+              <div className="text-center">
+                <p translate="no" className="ml text-3xl [font-family:var(--font-read)]">ശുഭം</p>
+                <p className="mt-1 text-sm text-mute"><L ml="കഥ ഇവിടെ പൂർത്തിയാകുന്നു. എഴുത്തുകാരിയെ ഫോളോ ചെയ്താൽ അടുത്ത കഥ വരുമ്പോൾ അറിയാം." en="The End. Follow the writer to hear about their next story." /></p>
+              </div>
             ) : (
               <p className="text-center font-semibold"><L ml="ഇതുവരെ എഴുതിയത് ഇത്രയും. അടുത്ത ഭാഗം വരുമ്പോൾ അറിയാൻ ഫോളോ ചെയ്യൂ." en="You're all caught up. Follow to hear when the next chapter is out." /></p>
             )}

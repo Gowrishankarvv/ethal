@@ -52,6 +52,12 @@ export async function saveStory(fd: FormData) {
     ...(slug ? { slug } : {}),
     status: fd.get("published") ? "published" : "draft", updated_at: new Date().toISOString(),
   }).eq("id", id);
+  if (!error && fd.get("has_completed")) {
+    // finished (0017): keep the first date it was marked, clear it when unticked
+    const { data: cur } = await supabase.from("stories").select("completed_at").eq("id", id).maybeSingle();
+    const want = !!fd.get("completed");
+    if (want !== !!cur?.completed_at) await supabase.from("stories").update({ completed_at: want ? new Date().toISOString() : null }).eq("id", id);
+  }
   if (error) redirect(`/write/${id}?error=${encodeURIComponent(error.message.includes("duplicate") ? (await getPick())("ആ വെബ് വിലാസം മറ്റൊരാൾ എടുത്തു.", "That web address is taken.") : error.message)}`);
   revalidatePath(`/write/${id}`);
   updateTag("home"); // shelves, trending and the story page show the new title / status at once

@@ -14,7 +14,14 @@ const PAGE_SIZE = 24;
 export const STORY_COLS = "id, slug, writer_id, title, summary, genre, cover_url, status, updated_at, featured_at";
 
 export type Tab = "new" | "popular";
-export type StoryCardData = Story & { writer: Pick<Writer, "slug" | "pen_name"> | null; reads?: number };
+export type StoryCardData = Story & { writer: Pick<Writer, "slug" | "pen_name"> | null; reads?: number; completed?: boolean };
+
+/** Ids of finished stories (0017). Best effort: before 0017 is run this returns an empty set. */
+export async function completedIds(ids: number[]): Promise<Set<number>> {
+  if (!ids.length) return new Set();
+  const { data, error } = await adminClient().from("stories").select("id").in("id", ids).not("completed_at", "is", null);
+  return error ? new Set() : new Set((data ?? []).map((r) => r.id as number));
+}
 
 /** Stories of this month ordered by member reads (server-only RPC). */
 async function popularIds() {
@@ -25,9 +32,12 @@ async function popularIds() {
 export async function attachWriters(stories: Story[]): Promise<StoryCardData[]> {
   const ids = [...new Set(stories.map((s) => s.writer_id))];
   if (!ids.length) return [];
-  const { data } = await adminClient().from("writers").select("id, slug, pen_name").in("id", ids);
+  const [{ data }, done] = await Promise.all([
+    adminClient().from("writers").select("id, slug, pen_name").in("id", ids),
+    completedIds(stories.map((s) => s.id)),
+  ]);
   const by = new Map((data ?? []).map((w) => [w.id, w]));
-  return stories.map((s) => ({ ...s, writer: by.get(s.writer_id) ?? null }));
+  return stories.map((s) => ({ ...s, writer: by.get(s.writer_id) ?? null, completed: done.has(s.id) }));
 }
 
 export async function storiesPage(opts: { tab?: Tab; genre?: string; q?: string; page?: number }) {

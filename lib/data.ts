@@ -21,7 +21,10 @@ export async function getStory(slug: string) {
     sb.from("writers").select(WRITER_COLS).eq("id", story.writer_id).single<Writer>(),
     tableOfContents(sb, story.id),
   ]);
-  return { story, writer: writer!, chapters: (chapters ?? []) as ChapterIndex[] };
+  // finished? (0017) separate and best effort, so the page works before 0017 is run
+  const { data: fin, error: finErr } = await sb.from("stories").select("completed_at").eq("id", story.id).maybeSingle();
+  const completed = !finErr && !!(fin as { completed_at?: string | null } | null)?.completed_at;
+  return { story, writer: writer!, chapters: (chapters ?? []) as ChapterIndex[], completed };
 }
 
 /** A story's published chapters without their text: public.chapter_index(p_story_id), a function since 0008. */

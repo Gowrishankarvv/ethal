@@ -33,6 +33,9 @@ export default async function EditStory({ params, searchParams }: { params: Prom
           <label><span className="lbl">{p("വെബ് വിലാസം", "Web address")}</span><input name="slug" defaultValue={s.slug} className="field" /></label>
         </div>
         <label className="flex items-center gap-2"><input type="checkbox" name="published" defaultChecked={s.status === "published"} className="size-5" /> {p("പ്രസിദ്ധീകരിച്ചു (വായനക്കാർക്ക് കാണാം)", "Published (readers can see this story)")}</label>
+        {"completed_at" in s && <label className="flex items-start gap-2"><input type="checkbox" name="completed" defaultChecked={!!s.completed_at} className="mt-1 size-5" />
+          <span>{p("കഥ പൂർത്തിയായി", "This story is finished")}<span className="block text-sm text-mute">{p("അവസാന ഭാഗത്തിന് ശേഷം വായനക്കാർ “ശുഭം” കാണും; കാർഡിൽ “പൂർത്തിയായി” എന്ന് വരും. പൂർത്തിയായ കഥകൾ പലരും ആദ്യം തിരഞ്ഞെടുക്കും.", "Readers see “The End” after the last chapter and a Completed tag on the card. Many readers pick finished stories first.")}</span></span></label>}
+        <input type="hidden" name="has_completed" value={"completed_at" in s ? "1" : ""} />
         <div className="flex gap-4"><button className="btn btn-ink">{p("കഥ സേവ് ചെയ്യുക", "Save story")}</button>{s.status === "published" && <Link className="self-center underline" href={`/s/${s.slug}`}>{p("കാണുക", "View")}</Link>}</div>
       </form>
 

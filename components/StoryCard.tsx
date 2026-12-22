@@ -10,7 +10,7 @@ export async function StoryCard({ s }: { s: StoryCardData }) {
   return (
     <Link href={`/s/${s.slug}`} className="group block min-w-0 rounded-md p-1 focus-visible:outline-offset-2">
       <Cover title={s.title} writer={s.writer?.pen_name} genre={s.genre} url={s.cover_url} />
-      <p className="mt-2 text-sm text-mute group-hover:text-ink">{genreName(s.genre, lang)}{typeof s.reads === "number" && s.reads > 0 ? ` · ${t("reads.n", { n: s.reads })}` : ""}</p>
+      <p className="mt-2 text-sm text-mute group-hover:text-ink">{genreName(s.genre, lang)}{typeof s.reads === "number" && s.reads > 0 ? ` · ${t("reads.n", { n: s.reads })}` : ""}{s.completed && <span className="text-ok"> · {lang === "en" ? "Completed" : "പൂർത്തിയായി"}</span>}</p>
     </Link>
   );
 }

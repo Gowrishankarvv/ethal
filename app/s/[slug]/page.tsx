@@ -26,7 +26,7 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
       <div className="grid gap-6 sm:grid-cols-[13rem_1fr] sm:items-start">
         <div className="mx-auto w-40 sm:w-full"><Cover title={s.story.title} writer={w.pen_name} genre={s.story.genre} url={s.story.cover_url} size="lg" priority /></div>
         <div className="min-w-0">
-          <p className="text-sm text-mute">{genreName(s.story.genre, lang)} · <L ml={`${s.chapters.length} അധ്യായങ്ങൾ`} en={`${s.chapters.length} chapter${s.chapters.length === 1 ? "" : "s"}`} /></p>
+          <p className="text-sm text-mute">{genreName(s.story.genre, lang)} · <L ml={`${s.chapters.length} അധ്യായങ്ങൾ`} en={`${s.chapters.length} chapter${s.chapters.length === 1 ? "" : "s"}`} />{s.completed && <> · <span className="font-semibold text-ok"><L ml="പൂർത്തിയായി" en="Completed" /></span></>}</p>
           <h1 translate="no" className="ml mt-1 text-3xl sm:text-4xl">{s.story.title}</h1>
           <p className="ml mt-4 text-[1.0625rem] leading-relaxed text-ink/85">{s.story.summary}</p>
           {first && <Link href={`/s/${slug}/${first.number}`} className="btn btn-ink mt-6 min-h-11"><L ml="വായിച്ചു തുടങ്ങാം" en="Read chapter 1" /></Link>}
