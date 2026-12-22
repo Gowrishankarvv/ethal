@@ -7,7 +7,7 @@ const STORY_COLS = "id, slug, writer_id, title, summary, genre, cover_url, statu
 
 export async function getWriter(slug: string) {
   const sb = adminClient();
-  const { data: writer } = await sb.from("writers").select(WRITER_COLS).eq("slug", slug).eq("active", true).maybeSingle<Writer>();
+  const { data: writer } = await sb.from("writers").select(`${WRITER_COLS}, district, genres, youtube, writing_since`).eq("slug", slug).eq("active", true).maybeSingle<Writer>();
   if (!writer) return { writer: null, stories: [] };
   const { data: stories } = await sb.from("stories").select(STORY_COLS).eq("writer_id", writer.id).eq("status", "published").order("created_at");
   return { writer, stories: (stories ?? []) as Story[] };

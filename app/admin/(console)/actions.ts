@@ -32,6 +32,13 @@ export async function addWriter(fd: FormData) {
   redirect("/admin/writers?ok=writer");
 }
 
+/** Self-joined writer looked at by an admin (0014 reviewed_at). Hiding is the separate setWriterActive. */
+export async function markWriterReviewed(fd: FormData) {
+  await requireRole(["admin"]);
+  await adminClient().from("writers").update({ reviewed_at: new Date().toISOString() }).eq("id", String(fd.get("id")));
+  revalidatePath("/admin/writers");
+}
+
 export async function setWriterActive(fd: FormData) {
   await requireRole(["admin"]);
   await adminClient().from("writers").update({ active: fd.get("active") === "1" }).eq("id", String(fd.get("id")));

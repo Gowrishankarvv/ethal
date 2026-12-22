@@ -5,6 +5,8 @@ import { revalidatePath, updateTag } from "next/cache";
 import { requireRole, slugify } from "@/lib/guard";
 import { isDemoUser, DEMO_READ_ONLY, DEMO_READ_ONLY_ML } from "@/lib/demo-login";
 import { getPick } from "@/lib/i18n/server";
+import { GENRES } from "@/lib/genres";
+import { DISTRICTS } from "@/lib/districts";
 
 /** Demo sessions may look at the desk but never change anything readers see. */
 async function writer(back: string) {
@@ -19,9 +21,13 @@ export async function saveProfile(fd: FormData) {
   const { supabase, user } = await writer("/write");
   await supabase.from("writers").update({
     pen_name: str(fd, "pen_name", 60) || "Writer",
-    bio: str(fd, "bio", 600),
-    instagram: str(fd, "instagram", 40).replace(/^@/, "") || null,
+    bio: str(fd, "bio", 300),
+    instagram: str(fd, "instagram", 40).replace(/^@/, "").replace(/[^A-Za-z0-9._]/g, "") || null,
+    youtube: str(fd, "youtube", 60).replace(/^@/, "").replace(/[^A-Za-z0-9._-]/g, "") || null,
     payout_upi: str(fd, "payout_upi", 80) || null,
+    genres: fd.getAll("genres").map(String).filter((g) => GENRES.some((x) => x.value === g)).slice(0, 3),
+    district: DISTRICTS.some((d) => d.value === str(fd, "district", 40)) ? str(fd, "district", 40) : null,
+    writing_since: (() => { const y = Number(str(fd, "writing_since", 4)); return Number.isInteger(y) && y >= 1950 && y <= new Date().getFullYear() ? y : null; })(),
   }).eq("id", user.id);
   revalidatePath("/write");
 }

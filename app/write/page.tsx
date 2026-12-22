@@ -8,12 +8,12 @@ import { isDemoUser } from "@/lib/demo-login";
 import { L } from "@/lib/i18n/client";
 
 /** The signed-in writer's own desk. Admins see other writers only read-only from /admin/writers. */
-export default async function WriteHome({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  const { error } = await searchParams;
+export default async function WriteHome({ searchParams }: { searchParams: Promise<{ error?: string; welcome?: string }> }) {
+  const { error, welcome } = await searchParams;
   const { supabase, user, profile } = await requireRole(["writer", "admin"]);
   const admin = adminClient();
   const { data: me } = await admin.from("writers")
-    .select("pen_name, bio, instagram, payout_upi, slug, avatar_url, followers_count, monetization_status, created_at").eq("id", user.id).maybeSingle();
+    .select("pen_name, bio, instagram, payout_upi, slug, avatar_url, followers_count, monetization_status, created_at, district, genres, youtube, writing_since").eq("id", user.id).maybeSingle();
   if (!me) return (
     <section className="mx-auto max-w-xl">
       <Heading as="h1" ml="എഴുത്തുമേശ" en="Writer desk" />
@@ -29,6 +29,6 @@ export default async function WriteHome({ searchParams }: { searchParams: Promis
     settings(),
     adminClient().rpc("story_month_reads", { p_month: month, p_writer: user.id }), // server-only RPC, scoped to this writer
   ]);
-  return <Desk me={me} userId={user.id} stories={stories ?? []} report={report ?? []} chapters={chapters ?? []} storyReads={storyReads ?? []} cfg={cfg} month={month} error={error} readOnly={false} demo={isDemoUser(user)} />;
+  return <Desk me={me} userId={user.id} stories={stories ?? []} report={report ?? []} chapters={chapters ?? []} storyReads={storyReads ?? []} cfg={cfg} month={month} error={error} readOnly={false} demo={isDemoUser(user)} welcome={welcome === "1"} />;
 }
 

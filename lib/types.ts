@@ -2,6 +2,7 @@ export type Writer = {
   id: string; slug: string; pen_name: string; bio: string;
   avatar_url: string | null; instagram: string | null; active: boolean;
   followers_count?: number; monetization_status?: string;
+  district?: string | null; genres?: string[] | null; youtube?: string | null; writing_since?: number | null;
 };
 export type Story = {
   id: number; slug: string; writer_id: string; title: string; summary: string;

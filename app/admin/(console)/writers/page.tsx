@@ -3,7 +3,7 @@ import { requireRole } from "@/lib/guard";
 import { adminClient } from "@/lib/supabase/server";
 import Pager from "@/components/Pager";
 import { Avatar, MonetizedBadge } from "@/components/WriterCard";
-import { removeWriterAvatar, addWriter, setWriterActive, setWriterEarlyAccess } from "../actions";
+import { removeWriterAvatar, addWriter, setWriterActive, setWriterEarlyAccess, markWriterReviewed } from "../actions";
 
 const PER = 25;
 
@@ -20,11 +20,31 @@ export default async function AdminWriters({ searchParams }: { searchParams: Pro
   const { data: st } = ids.length ? await adminClient().from("stories").select("writer_id").in("writer_id", ids).limit(5000) : { data: [] };
   const n = new Map<string, number>();
   (st ?? []).forEach((s) => n.set(s.writer_id, (n.get(s.writer_id) ?? 0) + 1));
+  // self-joined writers nobody has looked at yet (0014). Publishing is not blocked; this is a review list.
+  const { data: fresh } = await adminClient().from("writers").select("id, slug, pen_name, avatar_url, district, created_at")
+    .eq("joined_via", "self").is("reviewed_at", null).order("created_at", { ascending: false }).limit(20);
   return (
     <section>
       <h1 className="text-3xl">Writers <span className="text-base font-normal text-mute">· {count ?? 0}</span></h1>
       {sp.error && <p role="alert" className="mt-4 rounded-md bg-danger/10 p-3 text-sm font-semibold text-danger">{sp.error}</p>}
       {sp.ok && <p className="mt-4 rounded-md bg-wash p-3 text-sm">Writer added.</p>}
+      {(fresh?.length ?? 0) > 0 && (
+        <div className="mt-6 rounded-md bg-wash p-4">
+          <h2 className="text-xl">New writers to look at <span className="text-base font-normal text-mute">· {fresh!.length}</span></h2>
+          <p className="text-sm text-mute">They joined on their own and can already publish. Open their page, then mark them looked at, or hide them below.</p>
+          <ul className="mt-3 grid gap-2">
+            {fresh!.map((w) => (
+              <li key={w.id} className="flex flex-wrap items-center gap-3 rounded-md bg-sheet px-3 py-2 ring-1 ring-rule">
+                <Avatar name={w.pen_name} url={w.avatar_url} size={32} />
+                <span className="ml min-w-[8rem] flex-1 font-semibold">{w.pen_name} <span className="font-normal text-mute">· {w.district ?? "—"} · joined {new Date(w.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</span></span>
+                <Link className="underline" href={`/admin/writers/${w.id}`}>Open desk</Link>
+                <Link className="underline" href={`/w/${w.slug}`}>Public page</Link>
+                <form action={markWriterReviewed}><input type="hidden" name="id" value={w.id} /><button className="btn btn-line min-h-9 px-3 text-sm">Looked at ✓</button></form>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <form className="mt-4 flex gap-2" role="search">
         <input name="q" type="search" defaultValue={q} placeholder="Pen name or web address" className="field min-h-11" aria-label="Search writers" />
         <button className="btn btn-ink min-h-11">Search</button>

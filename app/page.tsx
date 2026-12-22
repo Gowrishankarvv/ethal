@@ -59,8 +59,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
     key: "write", kick: p("എഴുത്തുകാർക്ക്", "For writers"), tone: "teal", image: sceneUrl("kayal"), href: "/become-a-writer",
     title: p("നിങ്ങളുടെ കഥയും ഇവിടെ", "Your story belongs here"),
     meta: p("സൗജന്യമായി പ്രസിദ്ധീകരിക്കാം · ഫോളോവർമാരെ നേടാം", "Publish free · find followers"),
-    line: p("ഇപ്പോൾ ഞങ്ങൾ എഴുത്തുകാരെ ക്ഷണിച്ചാണ് ചേർക്കുന്നത്. വായനക്കാർ കൂടുമ്പോൾ വരുമാന പദ്ധതിയിൽ ചേരാം.", "Writers join by invitation for now. As readers grow, you can join the earnings programme."),
-    cta: p("കൂടുതൽ അറിയാം", "Find out more"),
+    line: p("ആദ്യ ഭാഗം ഇന്നുതന്നെ എഴുതൂ. വായനക്കാർ കൂടുമ്പോൾ വരുമാനത്തിന്റെ 70% നിങ്ങൾക്കും.", "Write your first chapter today. As readers grow, you share 70% of membership money."),
+    cta: p("എഴുതി തുടങ്ങാം", "Start writing"),
   };
   const TONE = { story: "night", book: "plum", membership: "ember", custom: "teal" } as const;
   const fromBanner = (b: Banner & { story: StoryCardData | null }): Slide => {

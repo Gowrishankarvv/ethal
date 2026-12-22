@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { BookOpen, IndianRupee, Plus, Users, FileText, ExternalLink } from "lucide-react";
 import { rupees } from "@/lib/guard";
-import { genreName } from "@/lib/genres";
+import { genreName, GENRES } from "@/lib/genres";
+import { DISTRICTS } from "@/lib/districts";
 import { getLang } from "@/lib/i18n/server";
 import Heading from "@/components/Heading";
 import Cover from "@/components/Cover";
@@ -10,12 +11,13 @@ import { Avatar, MonetizedBadge } from "@/components/WriterCard";
 import { createStory, saveProfile } from "./actions";
 import AvatarStudio from "./AvatarStudio";
 
-type Me = { pen_name: string; bio: string; instagram: string | null; payout_upi: string | null; slug: string; avatar_url: string | null; followers_count: number; monetization_status: string; created_at: string };
+type Me = { pen_name: string; bio: string; instagram: string | null; payout_upi: string | null; slug: string; avatar_url: string | null; followers_count: number; monetization_status: string; created_at: string;
+  district?: string | null; genres?: string[] | null; youtube?: string | null; writing_since?: number | null };
 type StoryRow = { id: number; title: string; status: string; slug: string; genre: string; cover_url: string | null };
 
-export default async function Desk({ me, userId, stories, report, chapters, storyReads = [], cfg, month, error, readOnly, demo = false }: {
+export default async function Desk({ me, userId, stories, report, chapters, storyReads = [], cfg, month, error, readOnly, demo = false, welcome = false }: {
   me: Me; userId: string; stories: StoryRow[]; report: { writer_id: string; premium_reads: number; share_paise: number }[];
-  chapters: { story_id: number; status: string }[]; storyReads?: { story_id: number; reads: number }[]; cfg: { minFollowers: number; minChapters: number; minDays: number }; month: string; error?: string; readOnly: boolean; demo?: boolean;
+  chapters: { story_id: number; status: string }[]; storyReads?: { story_id: number; reads: number }[]; cfg: { minFollowers: number; minChapters: number; minDays: number }; month: string; error?: string; readOnly: boolean; demo?: boolean; welcome?: boolean;
 }) {
   const lang = await getLang();
   const en = lang === "en";
@@ -51,6 +53,13 @@ export default async function Desk({ me, userId, stories, report, chapters, stor
         <Link href={`/w/${me.slug}`} className="btn btn-line min-h-11 px-3 text-sm"><ExternalLink size={16} aria-hidden /> {p("പൊതു പേജ്", "Public page")}</Link>
       </div>
       {error && <p role="alert" className="mt-4 rounded-md bg-danger/10 p-3 text-sm font-semibold text-danger">{error}</p>}
+      {welcome && (
+        <div role="status" className="mt-4 rounded-md bg-wash p-4">
+          <p className="font-bold">{p("സ്വാഗതം! നിങ്ങൾ ഇപ്പോൾ ഇതളിലെ എഴുത്തുകാരനാണ്.", "Welcome! You're now a writer on Ithal.")}</p>
+          <p className="mt-1 text-[.95rem] text-mute">{p("താഴെ ആദ്യ കഥയുടെ പേര് നൽകി തുടങ്ങൂ. പ്രൊഫൈൽ ചിത്രവും ചേർക്കാം.", "Give your first story a title below to begin. You can add a profile photo too.")}</p>
+          <a href="#new-story" className="btn btn-red mt-3 min-h-11">{p("ആദ്യ കഥ തുടങ്ങാം", "Start my first story")}</a>
+        </div>
+      )}
 
       <ul className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {stats.map(({ icon: Icon, ml, en: enL, v }) => (
@@ -116,9 +125,32 @@ export default async function Desk({ me, userId, stories, report, chapters, stor
           <AvatarStudio userId={userId} name={me.pen_name} url={me.avatar_url} demo={demo} />
           <form action={saveProfile} className="mt-3 grid gap-3">
             <label><span className="lbl">{p("തൂലികാനാമം", "Pen name")}</span><input name="pen_name" defaultValue={me.pen_name} className="field ml" /></label>
-            <label><span className="lbl">{p("നിങ്ങളെക്കുറിച്ച്", "About you")}</span><textarea name="bio" rows={3} defaultValue={me.bio} className="field ml" /></label>
+            <label><span className="lbl">{p("നിങ്ങളെക്കുറിച്ച്", "About you")}</span><textarea name="bio" rows={3} maxLength={300} defaultValue={me.bio} className="field ml" /></label>
+            <fieldset>
+              <legend className="lbl mb-2 block text-[.9rem] font-semibold text-mute">{p("എന്ത് എഴുതുന്നു? (3 വരെ)", "What do you write? (up to 3)")}</legend>
+              <div className="flex flex-wrap gap-2">
+                {GENRES.map((g) => (
+                  <label key={g.value} className="chip cursor-pointer has-[:checked]:bg-ink has-[:checked]:text-on-ink">
+                    <input type="checkbox" name="genres" value={g.value} defaultChecked={(me.genres ?? []).includes(g.value)} className="sr-only" />
+                    <span className={en ? "" : "ml"}>{en ? g.value : g.ml}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label><span className="lbl">{p("ജില്ല", "District")}</span>
+                <select name="district" className="field" defaultValue={me.district ?? ""}>
+                  <option value="">{p("പറയേണ്ട", "Prefer not to say")}</option>
+                  {DISTRICTS.map((d) => <option key={d.value} value={d.value}>{en ? d.value : d.ml}</option>)}
+                </select>
+              </label>
+              <label><span className="lbl">{p("എഴുതിത്തുടങ്ങിയ വർഷം", "Writing since (year)")}</span><input name="writing_since" type="number" inputMode="numeric" min={1950} max={new Date().getFullYear()} defaultValue={me.writing_since ?? ""} className="field" /></label>
+            </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <label><span className="lbl">{p("ഇൻസ്റ്റഗ്രാം (@ ഇല്ലാതെ)", "Instagram (without @)")}</span><input name="instagram" defaultValue={me.instagram ?? ""} className="field" /></label>
+              <label><span className="lbl">{p("യൂട്യൂബ് ചാനൽ (@ പേര്)", "YouTube channel (@handle)")}</span><input name="youtube" defaultValue={me.youtube ?? ""} className="field" /></label>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
               <label><span className="lbl">{p("പേയൗട്ടിനുള്ള UPI ID (സ്വകാര്യം)", "UPI ID for payouts (private)")}</span><input name="payout_upi" defaultValue={me.payout_upi ?? ""} className="field" /></label>
             </div>
             <div><button className="btn btn-ink min-h-11">{p("പ്രൊഫൈൽ സേവ് ചെയ്യുക", "Save profile")}</button></div>
