@@ -257,3 +257,8 @@ Owner rules for the daily read counter (0011): only for trending, Top 10 and str
     order ↑↓, on/off, IST start/end, preview, delete with confirm tick) and Settings → Home page (8 mood slots: genre or /link + picture; writer of the week + note).
     Learned: the design HTML needs its template runtime; compare against `docs/design/home-final.png`. Sheets in `docs/design/after/p5/`.
   - Known: a picture uploaded and then not saved stays in covers/banners/ (small; clean up later if needed).
+- [x] Overnight 22–23 Dec (report: `docs/OVERNIGHT.md`): Aa colour fix, keyboard-only focus ring, smaller mobile slider, mobile Top 10 = 5,
+  `0012_avatars.sql` (written, PGlite 41/41, NOT run yet) + desk picture upload/crop + admin Remove photo, header fits 320–375px,
+  skip link, pay errors in ml/en. Role tests (visitor/reader/member/writer/admin/tester) with screenshots in `docs/design/after/p6/`.
+  Learned: demo accounts cannot test streak/follow/payment by design; Chrome CDP Enter needs `text: "\r"`; offline/SW only in production build.
+  Open: trust pages + robots/sitemap (high), loading.tsx, writer story stats UI, monetization apply, writer interest form.
