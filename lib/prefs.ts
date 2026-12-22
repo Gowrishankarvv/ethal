@@ -10,7 +10,7 @@ export const PREFS_KEY = "thaal:prefs";
 export const RECENT_KEY = "thaal:recent";
 
 /** Runs in <head> before first paint so there is no flash of the wrong theme or size. Keep it tiny and dependency-free. */
-export const PREFS_SCRIPT = `(function(){try{var p=JSON.parse(localStorage.getItem("${PREFS_KEY}")||"{}"),d=document.documentElement;d.dataset.theme=p.theme||"auto";d.dataset.size=String(p.size==null?2:p.size);d.dataset.spacing=p.spacing||"normal";d.dataset.font=p.font||"serif";d.dataset.accent=p.accent||"ithal"}catch(e){document.documentElement.dataset.theme="auto";document.documentElement.dataset.accent="ithal"};var h=document.documentElement;addEventListener("pointerdown",function(){h.dataset.input="pointer"},true);addEventListener("keydown",function(e){if(e.key==="Tab"||e.key.indexOf("Arrow")===0)h.dataset.input="key"},true)})()`;
+export const PREFS_SCRIPT = `(function(){try{var p=JSON.parse(localStorage.getItem("${PREFS_KEY}")||"{}"),d=document.documentElement;d.dataset.theme=p.theme||"auto";d.dataset.size=String(p.size==null?2:p.size);d.dataset.spacing=p.spacing||"normal";d.dataset.font=p.font||"serif";d.dataset.accent=p.accent||"ithal"}catch(e){document.documentElement.dataset.theme="auto";document.documentElement.dataset.accent="ithal"};var h=document.documentElement;addEventListener("pointerdown",function(){h.dataset.input="pointer"},true);addEventListener("keydown",function(e){var k=e.key||"";if(k==="Tab"||k.indexOf("Arrow")===0)h.dataset.input="key"},true)})()`;
 
 export function readPrefs(): Prefs {
   try {
