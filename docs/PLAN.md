@@ -262,3 +262,9 @@ Owner rules for the daily read counter (0011): only for trending, Top 10 and str
   skip link, pay errors in ml/en. Role tests (visitor/reader/member/writer/admin/tester) with screenshots in `docs/design/after/p6/`.
   Learned: demo accounts cannot test streak/follow/payment by design; Chrome CDP Enter needs `text: "\r"`; offline/SW only in production build.
   Open: trust pages + robots/sitemap (high), loading.tsx, writer story stats UI, monetization apply, writer interest form.
+- [x] 0012_avatars.sql run live by the owner (22 Dec); bucket + column checked read-only.
+- [x] Site-wide theme (22 Dec): one theme setting (Auto/Paper/Sepia/Night + members' Mint/Blue night) for every page.
+  Shared `ThemePicker` in the header palette (Theme > Colour > Language) and reader "Aa"; both stay in step via the
+  `thaal:prefs` event. Theme also saved on the account (`reader_prefs.theme`, no SQL needed). `ThemeGuard` in the header:
+  members' extras go back to defaults for a logged-in non-member or when the admin switches them off; logged-out keeps the
+  device choice. Contrast 6 themes × 5 colours: 0 fails (sepia `ok` darkened to #256148). Screenshots `docs/design/after/themes/`.

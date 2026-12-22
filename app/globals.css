@@ -113,7 +113,7 @@ label > span.lbl { display: block; margin-bottom: .35rem; font-size: .9rem; font
 html[data-theme="sepia"] {
   --color-paper: #f4ecd8; --color-sheet: #fbf4e3; --color-ink: #3b2f22; --color-mute: #6f6150;
   --color-accent: var(--acc-ld); /* sepia is darker paper: small accent text needs the darker step (pacha was 4.40) */
-  --color-rule: #e2d3b3; --color-wash: #efe4cc; --color-on-ink: #fbf4e3; --color-ink-hover: #54442f;
+  --color-rule: #e2d3b3; --color-wash: #efe4cc; --color-on-ink: #fbf4e3; --color-ink-hover: #54442f; --color-ok: #256148;
 }
 html[data-theme="night"] {
   color-scheme: dark;

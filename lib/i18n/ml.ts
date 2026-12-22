@@ -55,7 +55,7 @@ export const ml = {
   "close": "അടയ്ക്കുക",
   "continue": "തുടർന്ന് വായിക്കാം",
   "all": "എല്ലാം",
-  "prefs.title": "നിറവും ഭാഷയും",
+  "prefs.title": "പശ്ചാത്തലം, നിറം, ഭാഷ",
   "prefs.colour": "നിറം",
   "prefs.lang": "ഭാഷ",
   "accent.ithal": "ഇതൾ",

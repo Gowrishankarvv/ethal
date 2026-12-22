@@ -2,18 +2,21 @@ import Link from "next/link";
 import { Search, UserRound } from "lucide-react";
 import { SITE, areaHref } from "@/lib/config";
 import { getSession } from "@/lib/supabase/server";
-import { membershipPrice } from "@/lib/api";
+import { settings } from "@/lib/api";
+import { supabaseReady } from "@/lib/config";
 import BottomNav from "./BottomNav";
 import { isDemoUser } from "@/lib/demo-login";
 import { headers } from "next/headers";
 import { getT } from "@/lib/i18n/server";
-import PrefsMenu, { PrefsSync } from "./PrefsSwitch";
+import PrefsMenu, { PrefsSync, ThemeGuard } from "./PrefsSwitch";
 
 /**
  * Phones: one row (logo · Join · account) and a bottom tab bar. Desktop: logo, nav, search, Join, account.
  */
 export default async function Header() {
-  const [{ user, profile, memberUntil }, price, h, t] = await Promise.all([getSession(), membershipPrice(), headers(), getT()]);
+  const [{ user, profile, memberUntil }, cfg, h, t] = await Promise.all([
+    getSession(), supabaseReady() ? settings() : Promise.resolve({ price: 49, memberThemes: true }), headers(), getT()]);
+  const price = cfg.price;
   const adminArea = h.get("x-ithal-area") === "admin";
   const demo = isDemoUser(user);
   const showJoin = !demo && !memberUntil && profile?.role !== "admin" && profile?.role !== "writer";
@@ -35,12 +38,13 @@ export default async function Header() {
         {demo && <Link href="/account" title={t("demo.title")} className="inline-flex min-h-11 shrink-0 items-center"><span className="rounded-full border border-margin px-2.5 py-0.5 text-sm font-bold text-accent">{t("demo.badge")}</span></Link>}
         {showJoin && <Link href="/membership" className="btn btn-red min-h-11 shrink-0 px-3 py-2 text-sm sm:px-4 sm:text-[15px]">{t("join.price", { price })}</Link>}
         {/* very narrow phones: colour + language stay on /account */}
-        {!adminArea && <span className="contents max-[340px]:hidden"><PrefsMenu loggedIn={!!user} /></span>}
+        {!adminArea && <span className="contents max-[340px]:hidden"><PrefsMenu loggedIn={!!user} member={!!memberUntil} memberThemes={cfg.memberThemes} /></span>}
         {user
           ? <Link href="/account" className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-md text-mute hover:text-ink" aria-label={t("nav.account")}><UserRound size={22} aria-hidden /><span className="hidden sm:inline">{t("nav.account")}</span></Link>
           : <Link href="/login" className={`tab min-h-11 shrink-0 items-center ${adminArea ? "inline-flex" : "hidden sm:inline-flex"}`}>{t("nav.login")}</Link>}
       </header>
-      {user && <PrefsSync accent={profile?.reader_prefs?.accent} lang={profile?.reader_prefs?.lang} />}
+      {user && <PrefsSync accent={profile?.reader_prefs?.accent} lang={profile?.reader_prefs?.lang} theme={profile?.reader_prefs?.theme} />}
+      <ThemeGuard member={!!memberUntil} memberThemes={cfg.memberThemes} loggedIn={!!user} />
       {!adminArea && <BottomNav loggedIn={!!user} writer={profile?.role === "writer" || profile?.role === "admin"} writeHref={areaHref("write")} />}
     </>
   );

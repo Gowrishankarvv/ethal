@@ -3,19 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Lock, Minus, Plus, X } from "lucide-react";
 import { useLang, useT } from "@/lib/i18n/client";
-import { ColourPicker } from "./PrefsSwitch";
-import { applyPrefs, DEFAULT_PREFS, MEMBER_FONTS, MEMBER_THEMES, readPrefs, type Prefs } from "@/lib/prefs";
-
-const THEMES: { v: Prefs["theme"]; ml: string; en: string; sw: string }[] = [
-  { v: "auto", ml: "ഫോൺ പോലെ", en: "Auto", sw: "linear-gradient(135deg,#fbfbf8 50%,#12161d 50%)" },
-  { v: "paper", ml: "താൾ", en: "Paper", sw: "#fbfbf8" },
-  { v: "sepia", ml: "പഴയ താൾ", en: "Sepia", sw: "#f4ecd8" },
-  { v: "night", ml: "രാത്രി", en: "Night", sw: "#12161d" },
-];
-const MEMBER_THEME_LIST: { v: Prefs["theme"]; ml: string; en: string; sw: string }[] = [
-  { v: "mint", ml: "പുതിന", en: "Mint", sw: "repeating-linear-gradient(#f6fbf7 0 5px,#c3dccd 5px 6px)" },
-  { v: "bluenight", ml: "നീലരാവ്", en: "Blue night", sw: "linear-gradient(135deg,#132239 55%,#4f74b3 55%)" },
-];
+import { ColourPicker, ThemePicker, usePrefs } from "./PrefsSwitch";
+import { applyPrefs, DEFAULT_PREFS, readPrefs, type Prefs } from "@/lib/prefs";
 
 /**
  * "Aa" button + panel on the chapter page. Size, spacing and the basic themes are free for everyone
@@ -25,17 +14,9 @@ export default function ReaderSettings({ member = false, memberThemes = false, l
   const tr = useT();
   const en = useLang() === "en";
   const [open, setOpen] = useState(false);
-  const [p, setP] = useState<Prefs>(DEFAULT_PREFS);
+  const p = usePrefs();
   const panel = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const saved = readPrefs();
-    // membership ended (or the admin switched the extras off): back to the free defaults
-    const allowed = member && memberThemes;
-    if (!allowed && (MEMBER_THEMES.includes(saved.theme) || MEMBER_FONTS.includes(saved.font))) {
-      const fixed = { ...saved, theme: MEMBER_THEMES.includes(saved.theme) ? DEFAULT_PREFS.theme : saved.theme, font: MEMBER_FONTS.includes(saved.font) ? DEFAULT_PREFS.font : saved.font };
-      setP(fixed); applyPrefs(fixed);
-    } else setP(saved);
-  }, [member, memberThemes]);
+  // members' extras going back to the defaults (membership ended) is done on every page by ThemeGuard in the header
   useEffect(() => {
     if (!open) return;
     const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
@@ -43,8 +24,8 @@ export default function ReaderSettings({ member = false, memberThemes = false, l
     window.addEventListener("keydown", esc); window.addEventListener("pointerdown", out);
     return () => { window.removeEventListener("keydown", esc); window.removeEventListener("pointerdown", out); };
   }, [open]);
-  // merge with what is saved now: the colour picker below writes the accent on its own, so stale state must not undo it
-  const set = (patch: Partial<Prefs>) => { const n = { ...readPrefs(), ...patch }; setP(n); applyPrefs(n); };
+  // merge with what is saved now: theme and colour pickers below write on their own
+  const set = (patch: Partial<Prefs>) => applyPrefs({ ...readPrefs(), ...patch });
   const seg = (on: boolean) => `min-h-11 flex-1 rounded-md px-2 text-[0.95rem] ${on ? "bg-ink font-bold text-on-ink" : "bg-wash text-ink"}`;
 
   return (
@@ -69,32 +50,7 @@ export default function ReaderSettings({ member = false, memberThemes = false, l
           </div>
 
           <p className="mt-4 text-sm text-mute">{tr("rs.theme")}</p>
-          <div className="mt-1 grid grid-cols-4 gap-1.5">
-            {THEMES.map((t) => (
-              <button key={t.v} onClick={() => set({ theme: t.v })} aria-pressed={p.theme === t.v}
-                className={`flex min-h-11 flex-col items-center gap-1 rounded-md p-1.5 text-xs ${p.theme === t.v ? "ring-2 ring-ink" : "ring-1 ring-rule"}`}>
-                <span className="h-6 w-6 rounded-full ring-1 ring-rule" style={{ background: t.sw }} />
-                <span className="leading-tight">{en ? t.en : t.ml}</span>
-              </button>
-            ))}
-          </div>
-
-          {memberThemes && (
-            <div className="mt-2 grid grid-cols-2 gap-1.5">
-              {MEMBER_THEME_LIST.map((t) => member ? (
-                <button key={t.v} onClick={() => set({ theme: t.v })} aria-pressed={p.theme === t.v}
-                  className={`flex min-h-11 items-center gap-2 rounded-md p-1.5 text-xs ${p.theme === t.v ? "ring-2 ring-ink" : "ring-1 ring-rule"}`}>
-                  <span className="h-6 w-6 shrink-0 rounded-full ring-1 ring-rule" style={{ background: t.sw }} />
-                  <span className="leading-tight">{en ? t.en : t.ml}</span>
-                </button>
-              ) : (
-                <Link key={t.v} href="/membership" className="flex min-h-11 items-center gap-2 rounded-md p-1.5 text-xs text-mute ring-1 ring-rule">
-                  <span className="h-6 w-6 shrink-0 rounded-full opacity-60 ring-1 ring-rule" style={{ background: t.sw }} />
-                  <span className="leading-tight">{en ? t.en : t.ml}</span><Lock size={13} className="ml-auto" aria-label={tr("members")} />
-                </Link>
-              ))}
-            </div>
-          )}
+          <div className="mt-1"><ThemePicker member={member} memberThemes={memberThemes} loggedIn={loggedIn} /></div>
 
           <p className="mt-4 text-sm text-mute">{tr("rs.spacing")}</p>
           <div className="mt-1 flex gap-1.5">
@@ -112,7 +68,7 @@ export default function ReaderSettings({ member = false, memberThemes = false, l
             : <Link href="/membership" className="mt-1.5 flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-wash px-2 text-[0.95rem] text-mute [font-family:Gayathri]">ഗായത്രി <Lock size={13} aria-label={tr("members")} /></Link>)}
           {memberThemes && !member && <p className="mt-2 text-xs text-mute"><Lock size={11} className="inline" aria-hidden /> {tr("rs.membersNote")}</p>}
           <p className="mt-4 text-sm text-mute">{tr("prefs.colour")}</p>
-          <p className="text-xs text-mute">{en ? "Buttons, links and the margin line. The page colour is in Theme." : "ബട്ടണുകൾ, ലിങ്കുകൾ, മാർജിൻ വര. താളിന്റെ നിറം മുകളിലെ പശ്ചാത്തലത്തിൽ."}</p>
+          <p className="text-xs text-mute">{en ? "Buttons, links and the margin line." : "ബട്ടണുകൾ, ലിങ്കുകൾ, മാർജിൻ വര."}</p>
           <div className="mt-1"><ColourPicker loggedIn={loggedIn} /></div>
           <button onClick={() => set({ ...DEFAULT_PREFS, accent: readPrefs().accent })} className="mt-3 min-h-11 w-full text-sm text-mute underline">{tr("rs.reset")}</button>
         </div>

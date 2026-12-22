@@ -25,7 +25,7 @@ export function adminClient() {
   });
 }
 
-export type Profile = { id: string; display_name: string; role: "reader" | "writer" | "admin"; reader_prefs?: { accent?: string; lang?: string } | null };
+export type Profile = { id: string; display_name: string; role: "reader" | "writer" | "admin"; reader_prefs?: { accent?: string; lang?: string; theme?: string } | null };
 
 /** Once per request (React cache): header, page and language lookups share one auth check + profile query. */
 export const getSession = cache(async function getSession() {

@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Palette } from "lucide-react";
-import { ACCENTS, applyPrefs, readPrefs, type Accent } from "@/lib/prefs";
+import Link from "next/link";
+import { Check, Lock, Palette } from "lucide-react";
+import { ACCENTS, applyPrefs, DEFAULT_PREFS, MEMBER_FONTS, MEMBER_THEMES, PREFS_EVENT, readPrefs, THEME_LIST, THEMES, type Accent, type Prefs } from "@/lib/prefs";
 import { LANG_COOKIE, type Lang } from "@/lib/i18n";
 import { useLang, useT } from "@/lib/i18n/client";
 import { ROOT_DOMAIN } from "@/lib/config";
@@ -22,13 +23,82 @@ export function setLangCookie(lang: Lang) {
   document.cookie = `${LANG_COOKIE}=${lang}; path=/; max-age=31536000; samesite=lax${domain}`;
 }
 
+/** The saved settings, kept in step with every other picker on the page (applyPrefs fires PREFS_EVENT). */
+export function usePrefs(): Prefs {
+  const [p, setP] = useState<Prefs>(DEFAULT_PREFS);
+  useEffect(() => {
+    setP(readPrefs());
+    const on = (e: Event) => setP((e as CustomEvent<Prefs>).detail);
+    window.addEventListener(PREFS_EVENT, on);
+    return () => window.removeEventListener(PREFS_EVENT, on);
+  }, []);
+  return p;
+}
+
+/**
+ * The page theme (one setting for the whole site: header palette and reader "Aa" both use this).
+ * Mint and Blue night are for members when the admin has them on; others see them locked.
+ */
+export function ThemePicker({ member = false, memberThemes = false, loggedIn = false }: { member?: boolean; memberThemes?: boolean; loggedIn?: boolean }) {
+  const t = useT();
+  const en = useLang() === "en";
+  const { theme } = usePrefs();
+  const pick = (v: Prefs["theme"]) => {
+    applyPrefs({ ...readPrefs(), theme: v });
+    if (loggedIn) saveUiPrefs({ theme: v }).catch(() => {});
+  };
+  const tile = (on: boolean) => `flex min-h-11 items-center rounded-md p-1.5 text-xs ${on ? "ring-2 ring-ink" : "ring-1 ring-rule"}`;
+  const free = THEME_LIST.filter((x) => !x.member);
+  const extra = THEME_LIST.filter((x) => x.member);
+  return (
+    <div role="radiogroup" aria-label={t("rs.theme")}>
+      <div className="grid grid-cols-4 gap-1.5">
+        {free.map((x) => (
+          <button key={x.v} role="radio" aria-checked={theme === x.v} onClick={() => pick(x.v)} className={`${tile(theme === x.v)} flex-col gap-1`}>
+            <span className="h-6 w-6 rounded-full ring-1 ring-rule" style={{ background: x.sw }} />
+            <span className="leading-tight">{en ? x.en : x.ml}</span>
+          </button>
+        ))}
+      </div>
+      {memberThemes && (
+        <div className="mt-1.5 grid grid-cols-2 gap-1.5">
+          {extra.map((x) => member ? (
+            <button key={x.v} role="radio" aria-checked={theme === x.v} onClick={() => pick(x.v)} className={`${tile(theme === x.v)} gap-2`}>
+              <span className="h-6 w-6 shrink-0 rounded-full ring-1 ring-rule" style={{ background: x.sw }} />
+              <span className="leading-tight">{en ? x.en : x.ml}</span>
+            </button>
+          ) : (
+            <Link key={x.v} href="/membership" className={`${tile(false)} gap-2 text-mute`}>
+              <span className="h-6 w-6 shrink-0 rounded-full opacity-60 ring-1 ring-rule" style={{ background: x.sw }} />
+              <span className="leading-tight">{en ? x.en : x.ml}</span><Lock size={13} className="ml-auto" aria-label={t("members")} />
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * On every page: members' extras (Mint, Blue night, Gayathri) go back to the defaults when the admin has switched
+ * them off, or for a logged-in reader who is not a member (membership ended). A logged-out visitor keeps the
+ * device's choice, so a member's theme survives logging out and in again.
+ */
+export function ThemeGuard({ member, memberThemes, loggedIn }: { member: boolean; memberThemes: boolean; loggedIn: boolean }) {
+  useEffect(() => {
+    if (memberThemes && (member || !loggedIn)) return;
+    const p = readPrefs();
+    if (!MEMBER_THEMES.includes(p.theme) && !MEMBER_FONTS.includes(p.font)) return;
+    applyPrefs({ ...p, theme: MEMBER_THEMES.includes(p.theme) ? DEFAULT_PREFS.theme : p.theme, font: MEMBER_FONTS.includes(p.font) ? DEFAULT_PREFS.font : p.font });
+  }, [member, memberThemes, loggedIn]);
+  return null;
+}
+
 /** Five accent colours. Changes only the accent; saved on this device and (logged in) on the account. */
 export function ColourPicker({ loggedIn = false }: { loggedIn?: boolean }) {
   const t = useT();
-  const [accent, setAccent] = useState<Accent>("ithal");
-  useEffect(() => setAccent(readPrefs().accent), []);
+  const { accent } = usePrefs();
   const pick = (a: Accent) => {
-    setAccent(a);
     applyPrefs({ ...readPrefs(), accent: a });
     if (loggedIn) saveUiPrefs({ accent: a }).catch(() => {});
   };
@@ -71,8 +141,8 @@ export function LangPicker({ loggedIn = false }: { loggedIn?: boolean }) {
   );
 }
 
-/** Header button: small panel with colour + language (desktop and phones). */
-export default function PrefsMenu({ loggedIn }: { loggedIn: boolean }) {
+/** Header button: small panel with theme, colour and language (desktop and phones). */
+export default function PrefsMenu({ loggedIn, member = false, memberThemes = false }: { loggedIn: boolean; member?: boolean; memberThemes?: boolean }) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -91,8 +161,10 @@ export default function PrefsMenu({ loggedIn }: { loggedIn: boolean }) {
       </button>
       {open && (
         <div id="prefs-menu" role="dialog" aria-label={t("prefs.title")}
-          className="absolute right-0 top-full z-50 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-lg bg-sheet p-4 shadow-xl ring-1 ring-rule">
-          <p className="text-sm text-mute">{t("prefs.colour")}</p>
+          className="absolute right-0 top-full z-50 mt-2 max-h-[calc(100dvh-7rem)] w-[min(20rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-lg bg-sheet p-4 shadow-xl ring-1 ring-rule">
+          <p className="text-sm text-mute">{t("rs.theme")}</p>
+          <div className="mt-1"><ThemePicker member={member} memberThemes={memberThemes} loggedIn={loggedIn} /></div>
+          <p className="mt-4 text-sm text-mute">{t("prefs.colour")}</p>
           <div className="mt-1"><ColourPicker loggedIn={loggedIn} /></div>
           <p className="mt-4 text-sm text-mute">{t("prefs.lang")}</p>
           <div className="mt-1"><LangPicker loggedIn={loggedIn} /></div>
@@ -102,16 +174,19 @@ export default function PrefsMenu({ loggedIn }: { loggedIn: boolean }) {
   );
 }
 
-/** New device, logged in: take the account's saved colour/language once if this device has none. */
-export function PrefsSync({ accent, lang }: { accent?: string | null; lang?: string | null }) {
+/** New device, logged in: take the account's saved theme/colour/language once if this device has none. */
+export function PrefsSync({ accent, lang, theme }: { accent?: string | null; lang?: string | null; theme?: string | null }) {
   useEffect(() => {
     try {
       const raw = JSON.parse(localStorage.getItem("thaal:prefs") || "{}");
-      if (!raw.accent && accent && (ACCENTS as string[]).includes(accent)) applyPrefs({ ...readPrefs(), accent: accent as Accent });
+      const patch: Partial<Prefs> = {};
+      if (!raw.accent && accent && (ACCENTS as string[]).includes(accent)) patch.accent = accent as Accent;
+      if (!raw.theme && theme && (THEMES as string[]).includes(theme)) patch.theme = theme as Prefs["theme"];
+      if (patch.accent || patch.theme) applyPrefs({ ...readPrefs(), ...patch });
     } catch { /* storage blocked */ }
     if ((lang === "en" || lang === "ml") && !document.cookie.split("; ").some((c) => c.startsWith(`${LANG_COOKIE}=`))) {
       setLangCookie(lang); // the server already used the account's language for this page
     }
-  }, [accent, lang]);
+  }, [accent, lang, theme]);
   return null;
 }

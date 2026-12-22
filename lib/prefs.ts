@@ -15,7 +15,7 @@ export const PREFS_SCRIPT = `(function(){try{var p=JSON.parse(localStorage.getIt
 export function readPrefs(): Prefs {
   try {
     const p = { ...DEFAULT_PREFS, ...JSON.parse(localStorage.getItem(PREFS_KEY) || "{}") } as Prefs;
-    return ACCENTS.includes(p.accent) ? p : { ...p, accent: "ithal" };
+    return { ...p, accent: ACCENTS.includes(p.accent) ? p.accent : "ithal", theme: THEMES.includes(p.theme) ? p.theme : "auto" };
   } catch { return DEFAULT_PREFS; }
 }
 
@@ -23,7 +23,21 @@ export function applyPrefs(p: Prefs) {
   const d = document.documentElement;
   d.dataset.theme = p.theme; d.dataset.size = String(p.size); d.dataset.spacing = p.spacing; d.dataset.font = p.font; d.dataset.accent = p.accent;
   try { localStorage.setItem(PREFS_KEY, JSON.stringify(p)); } catch { /* storage blocked: settings last for this page only */ }
+  // every open picker (header palette, reader "Aa") listens, so both always show the same value
+  window.dispatchEvent(new CustomEvent(PREFS_EVENT, { detail: p }));
 }
+export const PREFS_EVENT = "thaal:prefs";
+
+/** The six page themes, in picker order. Swatches are the theme's own paper (mint shows its rules). */
+export const THEME_LIST: { v: Prefs["theme"]; ml: string; en: string; sw: string; member?: true }[] = [
+  { v: "auto", ml: "ഫോൺ പോലെ", en: "Auto", sw: "linear-gradient(135deg,#fbfbf8 50%,#12161d 50%)" },
+  { v: "paper", ml: "താൾ", en: "Paper", sw: "#fbfbf8" },
+  { v: "sepia", ml: "പഴയ താൾ", en: "Sepia", sw: "#f4ecd8" },
+  { v: "night", ml: "രാത്രി", en: "Night", sw: "#12161d" },
+  { v: "mint", ml: "പുതിന", en: "Mint", sw: "repeating-linear-gradient(#f6fbf7 0 5px,#c3dccd 5px 6px)", member: true },
+  { v: "bluenight", ml: "നീലരാവ്", en: "Blue night", sw: "linear-gradient(135deg,#132239 55%,#4f74b3 55%)", member: true },
+];
+export const THEMES: Prefs["theme"][] = THEME_LIST.map((t) => t.v);
 
 export type Recent = { slug: string; n: number; title: string; story: string; writer: string; at: number };
 

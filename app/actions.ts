@@ -31,13 +31,15 @@ export async function rateStory(storyId: number, stars: number): Promise<{ ok: b
   return { ok: true };
 }
 
-/** Colour + language choice on the account, so it follows the reader to a new phone. Best effort: the browser copy already works. */
-export async function saveUiPrefs(patch: { accent?: string; lang?: string }): Promise<void> {
-  const { supabase, user, profile } = await getSession();
+/** Theme, colour + language choice on the account, so it follows the reader to a new phone. Best effort: the browser copy already works. */
+export async function saveUiPrefs(patch: { accent?: string; lang?: string; theme?: string }): Promise<void> {
+  const { supabase, user, profile, memberUntil } = await getSession();
   if (!supabase || !user || isDemoUser(user)) return;
   const accent = ["ithal", "mashi", "pacha", "plum", "kadal"].includes(patch.accent ?? "") ? patch.accent : undefined;
   const lang = patch.lang === "en" || patch.lang === "ml" ? patch.lang : undefined;
-  if (!accent && !lang) return;
-  const next = { ...(profile?.reader_prefs ?? {}), ...(accent ? { accent } : {}), ...(lang ? { lang } : {}) };
+  // mint / blue night are members' themes: not stored for anyone else
+  const theme = ["auto", "paper", "sepia", "night"].includes(patch.theme ?? "") || (memberUntil && ["mint", "bluenight"].includes(patch.theme ?? "")) ? patch.theme : undefined;
+  if (!accent && !lang && !theme) return;
+  const next = { ...(profile?.reader_prefs ?? {}), ...(accent ? { accent } : {}), ...(lang ? { lang } : {}), ...(theme ? { theme } : {}) };
   await supabase.from("profiles").update({ reader_prefs: next }).eq("id", user.id);
 }

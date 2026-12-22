@@ -57,7 +57,7 @@ export const en: Record<Key, string> = {
   "close": "Close",
   "continue": "Continue reading",
   "all": "All",
-  "prefs.title": "Colour and language",
+  "prefs.title": "Theme, colour and language",
   "prefs.colour": "Colour",
   "prefs.lang": "Language",
   "accent.ithal": "Ithal",

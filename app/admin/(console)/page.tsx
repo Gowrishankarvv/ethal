@@ -130,7 +130,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
             <li key={k}>
               <Link href={href} className="flex min-h-14 items-center justify-between gap-2 rounded-md bg-wash px-3 py-1.5 hover:ring-1 hover:ring-ink">
                 <span className="min-w-0"><span className="block whitespace-nowrap">{k}</span><span className="block truncate text-xs text-mute">{sub}</span></span>
-                <span className={`min-w-7 rounded-full px-2 text-center text-sm font-bold ${n ? "bg-danger text-white" : "bg-rule text-mute"}`}>{count(n)}</span>
+                <span className={`min-w-7 rounded-full px-2 text-center text-sm font-bold ${n ? "bg-danger text-paper" : "bg-rule text-mute"}`}>{count(n)}</span>
               </Link>
             </li>
           ))}
