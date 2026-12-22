@@ -40,6 +40,7 @@ export default async function AdminWriters({ searchParams }: { searchParams: Pro
             </div>
             <div className="flex flex-wrap gap-1">
               <Link href={`/admin/writers/${w.id}`} className="btn btn-line min-h-11 px-3 py-1 text-sm">View as writer</Link>
+              <Link href={`/admin/users?q=${w.id}`} className="btn btn-line min-h-11 px-3 py-1 text-sm">Set phone</Link>
               <form action={setWriterActive}><input type="hidden" name="id" value={w.id} /><input type="hidden" name="active" value={w.active ? "0" : "1"} />
                 <button className="btn btn-line min-h-11 px-3 py-1 text-sm">{w.active ? "Hide" : "Show again"}</button></form>
               <form action={setWriterEarlyAccess}><input type="hidden" name="id" value={w.id} /><input type="hidden" name="on" value={w.early_access_enabled ? "0" : "1"} />

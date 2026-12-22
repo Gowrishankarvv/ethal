@@ -1,12 +1,13 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BadgeCheck, Flag, Gauge, GalleryHorizontal, Library, ReceiptIndianRupee, Settings, ShieldCheck, Users, Wallet } from "lucide-react";
+import { BadgeCheck, Flag, Gauge, GalleryHorizontal, Library, ReceiptIndianRupee, Settings, ShieldCheck, UserRound, Users, Wallet } from "lucide-react";
 
 const ITEMS = [
   { href: "/admin", label: "Overview", icon: Gauge },
   { href: "/admin/content", label: "Content", icon: Library },
   { href: "/admin/banners", label: "Banners", icon: GalleryHorizontal },
+  { href: "/admin/users", label: "Users", icon: UserRound },
   { href: "/admin/writers", label: "Writers", icon: Users },
   { href: "/admin/applications", label: "Applications", icon: BadgeCheck },
   { href: "/admin/reports", label: "Reports", icon: Flag },

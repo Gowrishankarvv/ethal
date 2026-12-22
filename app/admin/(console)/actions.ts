@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 import { revalidatePath, updateTag } from "next/cache";
 import { requireRole, slugify } from "@/lib/guard";
 import { adminClient } from "@/lib/supabase/server";
-import { toE164 } from "@/lib/phone";
+import { maskPhone, toE164 } from "@/lib/phone";
+import { DEMO_DOMAIN } from "@/lib/demo-login";
 
 export async function addWriter(fd: FormData) {
   await requireRole(["admin"]);
@@ -167,4 +168,41 @@ export async function removeWriterAvatar(fd: FormData) {
   if (data?.slug) revalidatePath(`/w/${data.slug}`);
   revalidatePath("/writers");
   updateTag("home");
+}
+
+/**
+ * Set (or change) the login phone of an account, for older email accounts now that login is phone OTP only.
+ * Refused when another account already has the number. Logged in admin_actions (0013) with the number masked;
+ * nothing is changed if the log cannot be written. The number never goes into a URL or a server log.
+ */
+export async function setUserPhone(fd: FormData) {
+  const s = await requireRole(["admin"]);
+  const id = String(fd.get("id") ?? "");
+  const back = String(fd.get("back") ?? "/admin/users").startsWith("/admin/users") ? String(fd.get("back")) : "/admin/users";
+  const fail: (m: string) => never = (m) => redirect(`${back}${back.includes("?") ? "&" : "?"}error=${encodeURIComponent(m)}`);
+  if (!/^[0-9a-f-]{36}$/i.test(id)) fail("Unknown account.");
+  const e164 = toE164(String(fd.get("phone") ?? ""));
+  if (!e164) fail("Give a 10-digit Indian mobile number (starting 6, 7, 8 or 9).");
+  const digits = e164!.slice(1); // Supabase keeps phones without the "+"
+  const a = adminClient();
+  const { data: target, error: getErr } = await a.auth.admin.getUserById(id);
+  if (getErr || !target?.user) fail("Unknown account.");
+  if (target!.user.email?.toLowerCase().endsWith(DEMO_DOMAIN)) fail("Demo accounts cannot get a phone number.");
+  if (target!.user.phone === digits) fail("This account already has that number.");
+  for (let page = 1; page <= 50; page++) {
+    const { data, error } = await a.auth.admin.listUsers({ page, perPage: 200 });
+    if (error) fail("Could not check the number. Try again.");
+    if (data.users.some((u) => u.phone === digits && u.id !== id)) fail("Another account already uses that number. Nothing was changed.");
+    if (data.users.length < 200) break;
+  }
+  // log first: no log, no change
+  const { error: logErr } = await a.from("admin_actions").insert({ admin_id: s.user.id, action: "set_phone", target_user: id, detail: `${maskPhone(target!.user.phone) || "none"} -> ${maskPhone(digits)}` });
+  if (logErr) fail("Could not write the admin log. Run 0013_contact_email.sql in the SQL Editor first.");
+  const { error } = await a.auth.admin.updateUserById(id, { phone: e164!, phone_confirm: true });
+  if (error) {
+    await a.from("admin_actions").insert({ admin_id: s.user.id, action: "set_phone", target_user: id, detail: "failed, nothing changed" });
+    fail(/already|exists|registered/i.test(error.message) ? "Another account already uses that number. Nothing was changed." : "Could not set the number. Nothing was changed.");
+  }
+  revalidatePath("/admin/users");
+  redirect(`${back}${back.includes("?") ? "&" : "?"}ok=phone`);
 }

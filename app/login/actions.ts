@@ -3,6 +3,7 @@ import { createHmac } from "node:crypto";
 import { redirect } from "next/navigation";
 import { adminClient, createClient, getSession } from "@/lib/supabase/server";
 import { isDemoUser } from "@/lib/demo-login";
+import { cleanEmail, isEmail } from "@/lib/email";
 import { DEMO_ACCOUNTS, DEMO_DOMAIN, demoOn, type DemoKind } from "@/lib/demo-login";
 
 /**
@@ -67,15 +68,21 @@ export async function needsName(): Promise<boolean> {
   return !user.user_metadata?.name_set && profile.display_name === "Reader";
 }
 
-/** The name screen (once): saves the name on the profile and marks the account so it is never asked again. */
-export async function saveFirstName(raw: string): Promise<{ ok: boolean; error?: "empty" | "long" | "login" | "save" }> {
+/**
+ * The name screen (once): saves the name and the contact email (0013 profiles.contact_email: receipts and notices,
+ * never a login, never in auth.users.email) and marks the account so it is never asked again.
+ * Before 0013 is run the email column is missing: the name is still saved, so login never gets stuck.
+ */
+export async function saveFirstName(rawName: string, rawEmail: string): Promise<{ ok: boolean; error?: "empty" | "long" | "email" | "login" | "save" }> {
   const { supabase, user } = await getSession();
   if (!supabase || !user) return { ok: false, error: "login" };
   if (isDemoUser(user)) return { ok: true };
-  const name = String(raw ?? "").replace(/[\u0000-\u001f\u007f]/g, "").replace(/\s+/g, " ").trim();
+  const name = String(rawName ?? "").replace(/[\u0000-\u001f\u007f]/g, "").replace(/\s+/g, " ").trim();
   if (!name) return { ok: false, error: "empty" };
   if ([...name].length > 40) return { ok: false, error: "long" };
-  const { error } = await supabase.from("profiles").update({ display_name: name }).eq("id", user.id);
+  if (!isEmail(rawEmail)) return { ok: false, error: "email" };
+  let { error } = await supabase.from("profiles").update({ display_name: name, contact_email: cleanEmail(rawEmail) }).eq("id", user.id);
+  if (error?.code === "42703" || error?.code === "PGRST204") ({ error } = await supabase.from("profiles").update({ display_name: name }).eq("id", user.id));
   if (error) return { ok: false, error: "save" };
   await supabase.auth.updateUser({ data: { name_set: true } });
   return { ok: true };

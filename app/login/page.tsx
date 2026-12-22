@@ -15,17 +15,14 @@ function linkError(code: string | undefined, en: boolean) {
   return pick("ആ ലോഗിൻ ലിങ്ക് പ്രവർത്തിച്ചില്ല. താഴെ പുതിയ കോഡ് ചോദിക്കൂ.", "That login link did not work. Ask for a new code below.");
 }
 
-/** Old email accounts can still log in by email code until everyone has added a phone; then set NEXT_PUBLIC_EMAIL_LOGIN=0. */
-const emailLogin = process.env.NEXT_PUBLIC_EMAIL_LOGIN !== "0";
-
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string; via?: string }> }) {
-  const { next, error, via } = await searchParams;
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string }> }) {
+  const { next, error } = await searchParams;
   const en = (await getLang()) === "en";
   const msg = linkError(error, en);
   return (
     <section className="mx-auto max-w-md py-8">
       {msg && <p role="alert" className="mb-6 rounded-md bg-danger/10 p-3 text-sm font-semibold text-danger">{msg}</p>}
-      <LoginForm next={safeNext(next)} via={emailLogin && via === "email" ? "email" : "phone"} emailLink={emailLogin} />
+      <LoginForm next={safeNext(next)} />
       {demoOn() && <DemoLogin />}
     </section>
   );

@@ -35,6 +35,7 @@ export default function PayButton({ label, next }: { label: string; next: string
     new window.Razorpay!({
       key: o.keyId, order_id: o.orderId, amount: o.amount, currency: "INR", name: o.name, description: o.description,
       theme: { color: "#1e2b4a" },
+      ...(o.prefill ? { prefill: o.prefill } : {}),
       handler: async (resp: Record<string, string>) => {
         const v = await fetch("/api/membership/verify", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(resp) });
         if (v.ok) window.location.href = next; else { setBusy(false); setErr(pick("പണം കിട്ടി, പക്ഷേ ഉറപ്പായില്ല. ഒരു മിനിറ്റ് കഴിഞ്ഞ് റിഫ്രഷ് ചെയ്യൂ.", "Payment received but not confirmed yet. Refresh in a minute.")); }
