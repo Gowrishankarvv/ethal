@@ -62,9 +62,10 @@ export default async function ChapterPage({ params }: { params: Promise<{ slug: 
           <span translate="no" className="ml text-sm font-normal opacity-85">{next.number}. {next.title}</span>
         </Link>
       )}
+      {/* one "next" only: the big button above when the chapter is open; this row keeps it only on a locked page */}
       <nav className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
         {prev ? <Link className="btn btn-line min-w-0 text-left sm:max-w-[48%]" href={`/s/${slug}/${prev.number}`}>← {prev.number}. <span translate="no" className="ml min-w-0 [overflow-wrap:anywhere]">{prev.title}</span></Link> : <span />}
-        {next ? <Link className="btn btn-ink min-w-0 text-left sm:max-w-[48%]" href={`/s/${slug}/${next.number}`}>{next.number}. <span translate="no" className="ml min-w-0 [overflow-wrap:anywhere]">{next.title}</span> →</Link> : <span />}
+        {next && c.locked ? <Link className="btn btn-ink min-w-0 text-left sm:max-w-[48%]" href={`/s/${slug}/${next.number}`}>{next.number}. <span translate="no" className="ml min-w-0 [overflow-wrap:anywhere]">{next.title}</span> →</Link> : <span />}
       </nav>
     </article>
   );

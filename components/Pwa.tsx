@@ -21,6 +21,15 @@ export default function Pwa() {
   const t = useT();
   const card = useRef<HTMLDivElement>(null);
   const [room, setRoom] = useState(0);
+  // phones: the floating card waits until the reader has scrolled past the first screen (never over the mood cards)
+  const [past, setPast] = useState(false);
+  useEffect(() => {
+    if (!show || past) return;
+    const on = () => { if (window.scrollY > window.innerHeight) setPast(true); };
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, [show, past]);
   useEffect(() => {
     const el = card.current;
     if (!el) return;
@@ -57,23 +66,24 @@ export default function Pwa() {
   // of the page, so the card never hides anything for good. Desktop: no floating; a plain card after the footer (covers nothing).
   return (
     <>
-    <div aria-hidden className="sm:hidden" style={{ height: room }} />
+    <div aria-hidden className="sm:hidden" style={{ height: past ? room : 0 }} />
     <div ref={card} role="region" aria-label={t("pwa.region")}
-      className="fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-md items-center gap-3 rounded-lg bg-sheet p-3 shadow-lg ring-1 ring-rule sm:static sm:mx-auto sm:mb-8 sm:w-fit sm:max-w-md sm:shadow-none">
+      className={`fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-md items-center gap-2 rounded-lg bg-sheet py-1.5 pl-3 pr-1 shadow-lg ring-1 ring-rule sm:static sm:mx-auto sm:mb-8 sm:flex sm:w-fit sm:gap-3 sm:p-3 sm:shadow-none ${past ? "flex" : "hidden"}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/icons/icon-192.png" alt="" width={40} height={40} className="rounded-lg max-[400px]:hidden" />
+      <img src="/icons/icon-192.png" alt="" width={40} height={40} className="hidden rounded-lg sm:block" />
       <div className="min-w-0 flex-1 text-sm">
-        <p className="font-bold">{t("pwa.title")}</p>
+        {/* phones: one line (title, or the iPhone how-to); desktop: title + a second line */}
+        <p className={`truncate font-bold ${ios ? "max-sm:hidden" : ""}`}>{t("pwa.title")}</p>
         {ios
-          ? <p className="text-mute"><Share size={14} className="inline align-[-2px]" aria-hidden /> {t("pwa.ios")}</p>
-          : <p className="text-mute">{t("pwa.android")}</p>}
+          ? <p className="text-mute max-sm:line-clamp-2 max-sm:text-[13px] max-sm:leading-snug max-sm:text-ink"><Share size={14} className="inline align-[-2px]" aria-hidden /> {t("pwa.ios")}</p>
+          : <p className="hidden text-mute sm:block">{t("pwa.android")}</p>}
       </div>
       {!ios && bip && (
-        <button className="btn btn-ink min-h-11 px-3 text-sm" onClick={async () => { await bip.prompt(); await bip.userChoice; close(); }}>
+        <button className="btn btn-ink min-h-10 shrink-0 px-3 py-1 text-sm" onClick={async () => { await bip.prompt(); await bip.userChoice; close(); }}>
           <Download size={16} aria-hidden /> {t("pwa.install")}
         </button>
       )}
-      <button onClick={close} className="inline-flex min-h-11 min-w-11 items-center justify-center text-mute" aria-label={t("pwa.later")}><X size={18} /></button>
+      <button onClick={close} className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center text-mute" aria-label={t("pwa.later")}><X size={18} /></button>
     </div>
     </>
   );
