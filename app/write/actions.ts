@@ -7,6 +7,7 @@ import { isDemoUser, DEMO_READ_ONLY, DEMO_READ_ONLY_ML } from "@/lib/demo-login"
 import { getPick } from "@/lib/i18n/server";
 import { GENRES } from "@/lib/genres";
 import { DISTRICTS } from "@/lib/districts";
+import { parseAvatar } from "@/lib/avatar";
 
 /** Demo sessions may look at the desk but never change anything readers see. */
 async function writer(back: string) {
@@ -158,6 +159,27 @@ export async function setAvatar(url: string | null): Promise<string | null> {
   if (error) return tr("ചിത്രം സേവ് ആയില്ല. വീണ്ടും ശ്രമിക്കൂ.", "Could not save the picture. Try again.");
   const old = me.avatar_url as string | null;
   if (old && old !== url && old.startsWith(base)) await s.supabase.storage.from("avatars").remove([`${s.user.id}/${old.slice(base.length)}`]);
+  revalidatePath("/write");
+  revalidatePath(`/w/${me.slug}`);
+  revalidatePath("/writers");
+  updateTag("home");
+  return null;
+}
+
+// ---------- built avatar (0015): a small validated JSON; saving it replaces any photo ----------
+export async function saveAvatarCfg(raw: string): Promise<string | null> {
+  const s = await requireRole(["writer", "admin"]);
+  const tr = await getPick();
+  if (isDemoUser(s.user)) return tr(DEMO_READ_ONLY_ML, DEMO_READ_ONLY);
+  const cfg = parseAvatar(raw);
+  if (!cfg) return tr("അവതാർ സേവ് ആയില്ല. വീണ്ടും ശ്രമിക്കൂ.", "Could not save the avatar. Try again.");
+  const { data: me } = await s.supabase.from("writers").select("avatar_url, slug").eq("id", s.user.id).maybeSingle();
+  if (!me) return tr("എഴുത്തുകാരുടെ പ്രൊഫൈൽ കണ്ടില്ല.", "Writer profile not found.");
+  const { error } = await s.supabase.from("writers").update({ avatar_cfg: cfg, avatar_url: null }).eq("id", s.user.id);
+  if (error) return tr("അവതാർ സേവ് ആയില്ല. വീണ്ടും ശ്രമിക്കൂ.", "Could not save the avatar. Try again.");
+  const base = avatarBase(s.user.id);
+  const old = me.avatar_url as string | null;
+  if (old && old.startsWith(base)) await s.supabase.storage.from("avatars").remove([`${s.user.id}/${old.slice(base.length)}`]);
   revalidatePath("/write");
   revalidatePath(`/w/${me.slug}`);
   revalidatePath("/writers");

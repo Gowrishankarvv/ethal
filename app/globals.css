@@ -203,3 +203,17 @@ html[data-theme="night"] .btn-red { background: var(--color-margin-dark); }
   @keyframes sk-pulse { 50% { opacity: .55; } }
   .sk { animation: sk-pulse 1.6s ease-in-out infinite; }
 }
+
+/* writer avatars (lib/avatar.ts): a slow blink, a breath, hair that sways; a small hop on hover/focus. Off for reduced motion. */
+.av .av-eyes { transform-box: fill-box; transform-origin: center; animation: av-blink 5.2s infinite; animation-delay: var(--av-d, 0s); }
+@keyframes av-blink { 0%, 44%, 48%, 100% { transform: scaleY(1); } 46% { transform: scaleY(.08); } }
+.av .av-fig { animation: av-breathe 4.2s ease-in-out infinite; animation-delay: calc(var(--av-d, 0s) * .6); }
+@keyframes av-breathe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-.9px); } }
+.av .av-bh { transform-box: fill-box; transform-origin: 50% 8%; animation: av-sway 5.6s ease-in-out infinite; }
+@keyframes av-sway { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(1.6deg); } }
+.av .av-brows, .av .av-mouth { transition: transform .25s ease; }
+.av .av-mouth { transform-box: fill-box; transform-origin: center; }
+:is(a, button, label):hover .av .av-brows, .av:hover .av-brows { transform: translateY(-1.3px); }
+:is(a, button, label):hover .av .av-mouth, .av:hover .av-mouth { transform: scale(1.2, 1.45); }
+.av.av-paused * { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) { .av * { animation: none !important; transition: none !important; } }

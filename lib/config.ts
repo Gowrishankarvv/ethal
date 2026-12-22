@@ -13,7 +13,7 @@ export const supabaseReady = () =>
 
 export const paymentsReady = () => !!process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID && !!process.env.RAZORPAY_KEY_SECRET;
 
-export const WRITER_COLS = "id, slug, pen_name, bio, avatar_url, instagram, active, followers_count, monetization_status";
+export const WRITER_COLS = "id, slug, pen_name, bio, avatar_url, avatar_cfg, instagram, active, followers_count, monetization_status";
 
 /**
  * Separate addresses once a domain is set (NEXT_PUBLIC_ROOT_DOMAIN=<domain>, e.g. ithal.in):

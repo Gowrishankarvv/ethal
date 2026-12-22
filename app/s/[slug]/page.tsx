@@ -36,7 +36,7 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
 
       <div className="mt-8 flex flex-wrap items-center gap-4 rounded-md bg-sheet p-4 ring-1 ring-rule">
         <Link href={`/w/${w.slug}`} className="flex min-w-[min(100%,14rem)] flex-1 items-center gap-3">
-          <Avatar name={w.pen_name} url={w.avatar_url} size={52} />
+          <Avatar name={w.pen_name} url={w.avatar_url} cfg={w.avatar_cfg} size={52} />
           <span className="min-w-0">
             <span translate="no" className="ml block text-lg font-bold leading-snug">{w.pen_name}</span>
             {w.monetization_status === "approved" ? <MonetizedBadge /> : <L ml="എഴുത്തുകാർ" en="Writer" className="whitespace-nowrap text-sm text-mute" />}

@@ -23,7 +23,7 @@ export default async function WriterPage({ params }: { params: Promise<{ slug: s
   return (
     <section className="mx-auto max-w-5xl">
       <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:items-start sm:text-left">
-        <Avatar name={writer.pen_name} url={writer.avatar_url} size={96} />
+        <Avatar name={writer.pen_name} url={writer.avatar_url} cfg={writer.avatar_cfg} size={112} />
         <div className="min-w-0 flex-1">
           <h1 translate="no" className="ml text-3xl sm:text-4xl">{writer.pen_name}</h1>
           {writer.monetization_status === "approved" && <div className="mt-1"><MonetizedBadge /></div>}

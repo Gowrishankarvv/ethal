@@ -13,7 +13,7 @@ export default async function WriteHome({ searchParams }: { searchParams: Promis
   const { supabase, user, profile } = await requireRole(["writer", "admin"]);
   const admin = adminClient();
   const { data: me } = await admin.from("writers")
-    .select("pen_name, bio, instagram, payout_upi, slug, avatar_url, followers_count, monetization_status, created_at, district, genres, youtube, writing_since").eq("id", user.id).maybeSingle();
+    .select("pen_name, bio, instagram, payout_upi, slug, avatar_url, avatar_cfg, followers_count, monetization_status, created_at, district, genres, youtube, writing_since").eq("id", user.id).maybeSingle();
   if (!me) return (
     <section className="mx-auto max-w-xl">
       <Heading as="h1" ml="എഴുത്തുമേശ" en="Writer desk" />

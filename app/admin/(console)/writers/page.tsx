@@ -13,7 +13,7 @@ export default async function AdminWriters({ searchParams }: { searchParams: Pro
   const sp = await searchParams;
   const page = Math.max(1, Number(sp.page) || 1);
   const q = (sp.q ?? "").trim().slice(0, 60);
-  let query = adminClient().from("writers").select("id, slug, pen_name, avatar_url, active, followers_count, monetization_status, early_access_enabled, created_at", { count: "exact" });
+  let query = adminClient().from("writers").select("id, slug, pen_name, avatar_url, avatar_cfg, active, followers_count, monetization_status, early_access_enabled, created_at", { count: "exact" });
   if (q) query = query.or(`pen_name.ilike.*${q.replace(/[,()*%]/g, " ")}*,slug.ilike.*${q.replace(/[^a-z0-9-]/gi, "")}*`);
   const { data: writers, count } = await query.order("created_at").range((page - 1) * PER, page * PER - 1);
   const ids = (writers ?? []).map((w) => w.id);
@@ -21,7 +21,7 @@ export default async function AdminWriters({ searchParams }: { searchParams: Pro
   const n = new Map<string, number>();
   (st ?? []).forEach((s) => n.set(s.writer_id, (n.get(s.writer_id) ?? 0) + 1));
   // self-joined writers nobody has looked at yet (0014). Publishing is not blocked; this is a review list.
-  const { data: fresh } = await adminClient().from("writers").select("id, slug, pen_name, avatar_url, district, created_at")
+  const { data: fresh } = await adminClient().from("writers").select("id, slug, pen_name, avatar_url, avatar_cfg, district, created_at")
     .eq("joined_via", "self").is("reviewed_at", null).order("created_at", { ascending: false }).limit(20);
   return (
     <section>
@@ -35,7 +35,7 @@ export default async function AdminWriters({ searchParams }: { searchParams: Pro
           <ul className="mt-3 grid gap-2">
             {fresh!.map((w) => (
               <li key={w.id} className="flex flex-wrap items-center gap-3 rounded-md bg-sheet px-3 py-2 ring-1 ring-rule">
-                <Avatar name={w.pen_name} url={w.avatar_url} size={32} />
+                <Avatar name={w.pen_name} url={w.avatar_url} cfg={w.avatar_cfg} size={32} still />
                 <span className="ml min-w-[8rem] flex-1 font-semibold">{w.pen_name} <span className="font-normal text-mute">· {w.district ?? "—"} · joined {new Date(w.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</span></span>
                 <Link className="underline" href={`/admin/writers/${w.id}`}>Open desk</Link>
                 <Link className="underline" href={`/w/${w.slug}`}>Public page</Link>
@@ -52,7 +52,7 @@ export default async function AdminWriters({ searchParams }: { searchParams: Pro
       <ul className="mt-4 divide-y divide-rule rounded-md bg-sheet ring-1 ring-rule">
         {(writers ?? []).map((w) => (
           <li key={w.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-2">
-            <Avatar name={w.pen_name} url={w.avatar_url} size={40} />
+            <Avatar name={w.pen_name} url={w.avatar_url} cfg={w.avatar_cfg} size={40} still />
             <div className="min-w-[10rem] flex-1">
               <p className="ml font-semibold">{w.pen_name} {w.monetization_status === "approved" && <MonetizedBadge />} {!w.active && <span className="rounded-sm bg-danger/10 px-1.5 text-xs font-bold text-danger">Hidden</span>}</p>
               <p className="text-sm text-mute">/w/{w.slug} · {n.get(w.id) ?? 0} stories · {w.followers_count} followers

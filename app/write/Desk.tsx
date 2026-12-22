@@ -10,9 +10,10 @@ import FollowersLabel from "@/components/FollowersLabel";
 import { Avatar, MonetizedBadge } from "@/components/WriterCard";
 import { createStory, saveProfile } from "./actions";
 import AvatarStudio from "./AvatarStudio";
+import AvatarBuilder from "./AvatarBuilder";
 
 type Me = { pen_name: string; bio: string; instagram: string | null; payout_upi: string | null; slug: string; avatar_url: string | null; followers_count: number; monetization_status: string; created_at: string;
-  district?: string | null; genres?: string[] | null; youtube?: string | null; writing_since?: number | null };
+  district?: string | null; genres?: string[] | null; youtube?: string | null; writing_since?: number | null; avatar_cfg?: unknown };
 type StoryRow = { id: number; title: string; status: string; slug: string; genre: string; cover_url: string | null };
 
 export default async function Desk({ me, userId, stories, report, chapters, storyReads = [], cfg, month, error, readOnly, demo = false, welcome = false }: {
@@ -42,7 +43,7 @@ export default async function Desk({ me, userId, stories, report, chapters, stor
     <section className="mx-auto max-w-5xl">
       <p className="mb-3 text-sm text-mute">{p("എഴുത്തുമേശ", "Writer desk")} · {month}</p>
       <div className="flex flex-wrap items-center gap-4">
-        <Avatar name={me.pen_name} url={me.avatar_url} size={64} />
+        <Avatar name={me.pen_name} url={me.avatar_url} cfg={me.avatar_cfg} size={64} />
         <div className="min-w-0 flex-1">
           <h1 translate="no" className="ml text-3xl">{me.pen_name}</h1>
           <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-mute">
@@ -122,6 +123,10 @@ export default async function Desk({ me, userId, stories, report, chapters, stor
           </form>
 
           <Heading as="h2" ml="എന്നെക്കുറിച്ച്" en="Your profile" className="mt-12" />
+          <h3 className="mt-4 text-lg font-bold">{p("നിങ്ങളുടെ അവതാർ ഉണ്ടാക്കാം", "Build your avatar")}</h3>
+          <p className="text-sm text-mute">{p("ഫോട്ടോ വേണ്ടെങ്കിൽ, നിങ്ങളെപ്പോലെ ഒരു അവതാർ. നിറം, മുടി, വസ്ത്രം, എല്ലാം നിങ്ങൾ തിരഞ്ഞെടുക്കാം.", "Rather not use a photo? Build an avatar that looks like you: skin, hair, clothes, all your choice.")}</p>
+          <AvatarBuilder initial={me.avatar_cfg} hasPhoto={!!me.avatar_url} en={en} demo={demo} />
+          <h3 className="mt-6 text-lg font-bold">{p("അല്ലെങ്കിൽ ഫോട്ടോ", "Or a photo")}</h3>
           <AvatarStudio userId={userId} name={me.pen_name} url={me.avatar_url} demo={demo} />
           <form action={saveProfile} className="mt-3 grid gap-3">
             <label><span className="lbl">{p("തൂലികാനാമം", "Pen name")}</span><input name="pen_name" defaultValue={me.pen_name} className="field ml" /></label>

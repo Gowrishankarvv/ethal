@@ -167,7 +167,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
               <p className="text-[0.8rem] font-bold text-accent">{p("എഴുത്തുകാർ · ഈ ആഴ്ച", "Writer of the week")}</p>
               <div className="my-4 flex items-center gap-4">
                 <span className="rounded-full bg-[conic-gradient(var(--color-margin),var(--color-accent-2),var(--color-margin))] p-[3px]">
-                  <span className="block rounded-full bg-sheet p-0.5"><Avatar name={spot.writer.pen_name} url={spot.writer.avatar_url} size={64} /></span>
+                  <span className="block rounded-full bg-sheet p-0.5"><Avatar name={spot.writer.pen_name} url={spot.writer.avatar_url} cfg={spot.writer.avatar_cfg} size={64} /></span>
                 </span>
                 <span className="min-w-0">
                   <span translate="no" className="ml block truncate text-xl font-bold">{spot.writer.pen_name}</span>

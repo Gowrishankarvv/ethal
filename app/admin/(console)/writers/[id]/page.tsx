@@ -13,7 +13,7 @@ export default async function ViewAsWriter({ params }: { params: Promise<{ id: s
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const a = adminClient();
   const { data: me } = await a.from("writers")
-    .select("pen_name, bio, instagram, slug, avatar_url, followers_count, monetization_status, created_at").eq("id", id).maybeSingle();
+    .select("pen_name, bio, instagram, slug, avatar_url, avatar_cfg, followers_count, monetization_status, created_at").eq("id", id).maybeSingle();
   if (!me) notFound();
   const month = istMonth();
   const [{ data: stories }, { data: report }, { data: chapters }, cfg, { data: storyReads }] = await Promise.all([
