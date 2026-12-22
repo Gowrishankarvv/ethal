@@ -61,7 +61,7 @@ export default function Pwa() {
     <div ref={card} role="region" aria-label={t("pwa.region")}
       className="fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-md items-center gap-3 rounded-lg bg-sheet p-3 shadow-lg ring-1 ring-rule sm:static sm:mx-auto sm:mb-8 sm:w-fit sm:max-w-md sm:shadow-none">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/icons/icon-192.png" alt="" width={40} height={40} className="rounded-lg" />
+      <img src="/icons/icon-192.png" alt="" width={40} height={40} className="rounded-lg max-[400px]:hidden" />
       <div className="min-w-0 flex-1 text-sm">
         <p className="font-bold">{t("pwa.title")}</p>
         {ios
