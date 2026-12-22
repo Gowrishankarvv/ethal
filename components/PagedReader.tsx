@@ -41,7 +41,7 @@ export default function PagedReader({ children, className, en }: { children: Rea
     const b = box.current, v = vp.current, f = flow.current;
     if (!b || !v || !f) return;
     const h = maxH();
-    setBoxH(h);
+    setBoxH((old) => (Math.abs(old - h) < 1 ? old : h));
     if (fits) { if (b.offsetHeight > h + 2) setFits(false); return; }
     const w = v.clientWidth;
     const spread = w >= 900;
@@ -49,10 +49,13 @@ export default function PagedReader({ children, className, en }: { children: Rea
     const cw = spread ? (w - gap) / 2 : w;
     f.style.columnGap = `${gap}px`;
     f.style.columnWidth = `${cw}px`;
-    setCol({ w: cw, gap });
+    setCol((old) => (old.w === cw && old.gap === gap ? old : { w: cw, gap }));
     const s = w + gap;
     const n = Math.max(1, Math.ceil((f.scrollWidth + gap) / s - 0.01));
-    if (n === 1) { setFits(true); setPages(1); setPage(0); return; }
+    // "fits" only when the text needs a single column: then the plain block is no taller than the box, and
+    // the check above (fits -> taller than the box -> pages) can never flip back and forth
+    const cols = Math.max(1, Math.ceil((f.scrollWidth + gap) / (cw + gap) - 0.01));
+    if (cols === 1) { setFits(true); setPages(1); setPage(0); return; }
     setStep((old) => { setPage((pg) => Math.min(n - 1, old ? Math.round((pg * old) / s) : pg)); return s; });
     setPages(n);
   }, [fits]);
