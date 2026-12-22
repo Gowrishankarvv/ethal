@@ -1,7 +1,8 @@
 "use server";
 import { createHmac } from "node:crypto";
 import { redirect } from "next/navigation";
-import { adminClient, createClient } from "@/lib/supabase/server";
+import { adminClient, createClient, getSession } from "@/lib/supabase/server";
+import { isDemoUser } from "@/lib/demo-login";
 import { DEMO_ACCOUNTS, DEMO_DOMAIN, demoOn, type DemoKind } from "@/lib/demo-login";
 
 /**
@@ -53,4 +54,29 @@ async function findUserId(email: string) {
     if (data.users.length < 200) return null;
   }
   return null;
+}
+
+/**
+ * After a code is verified: does this account still need a name? Only a brand-new account does: the sign-up
+ * trigger names phone accounts "Reader" (no email to take a name from), and name_set marks that the reader
+ * has answered once. Old email accounts already have a name, so they are never asked.
+ */
+export async function needsName(): Promise<boolean> {
+  const { user, profile } = await getSession();
+  if (!user || !profile || isDemoUser(user)) return false;
+  return !user.user_metadata?.name_set && profile.display_name === "Reader";
+}
+
+/** The name screen (once): saves the name on the profile and marks the account so it is never asked again. */
+export async function saveFirstName(raw: string): Promise<{ ok: boolean; error?: "empty" | "long" | "login" | "save" }> {
+  const { supabase, user } = await getSession();
+  if (!supabase || !user) return { ok: false, error: "login" };
+  if (isDemoUser(user)) return { ok: true };
+  const name = String(raw ?? "").replace(/[\u0000-\u001f\u007f]/g, "").replace(/\s+/g, " ").trim();
+  if (!name) return { ok: false, error: "empty" };
+  if ([...name].length > 40) return { ok: false, error: "long" };
+  const { error } = await supabase.from("profiles").update({ display_name: name }).eq("id", user.id);
+  if (error) return { ok: false, error: "save" };
+  await supabase.auth.updateUser({ data: { name_set: true } });
+  return { ok: true };
 }
