@@ -5,10 +5,11 @@
 export const LEGAL = {
   company: "IGORAZA PRIVATE LIMITED",
   brand: "Ithal (ഇതൾ)",
+  website: "igoraza.com",
   address: "", // TODO registered office address, as on the certificate of incorporation
   city: "", // TODO city for the courts clause, e.g. "Kochi"
   state: "Kerala",
-  email: "", // TODO support email, e.g. support@<domain>
+  email: "support@igoraza.com", // mailbox must exist before launch
   phone: "", // optional
   grievanceOfficer: "", // TODO name of the Grievance Officer (IT Rules 2021)
   updated: "23 December 2026",
