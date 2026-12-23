@@ -30,8 +30,8 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
           <p className="text-sm text-mute">{genreName(s.story.genre, lang)} · <L ml={`${s.chapters.length} അധ്യായങ്ങൾ`} en={`${s.chapters.length} chapter${s.chapters.length === 1 ? "" : "s"}`} />{s.completed && <> · <span className="font-semibold text-ok"><L ml="പൂർത്തിയായി" en="Completed" /></span></>}</p>
           <h1 translate="no" className="ml mt-1 text-3xl sm:text-4xl">{s.story.title}</h1>
           <p className="ml mt-4 text-[1.0625rem] leading-relaxed text-ink/85">{s.story.summary}</p>
-          {first && <Link href={`/s/${slug}/${first.number}`} className="btn btn-ink mt-6 min-h-11"><L ml="വായിച്ചു തുടങ്ങാം" en="Read chapter 1" /></Link>}
-          <div><ContinueReading slug={slug} /></div>
+          <div><ContinueReading slug={slug} firstHref={first ? `/s/${slug}/${first.number}` : undefined}
+            start={<L ml="വായിച്ചു തുടങ്ങാം" en="Read chapter 1" />} fromStart={<L ml="ആദ്യം മുതൽ വായിക്കാം" en="Start from chapter 1" />} /></div>
           <BookmarkLink slug={slug} />
         </div>
       </div>
@@ -41,7 +41,7 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
           <Avatar name={w.pen_name} url={w.avatar_url} cfg={w.avatar_cfg} size={52} />
           <span className="min-w-0">
             <span translate="no" className="ml block text-lg font-bold leading-snug">{w.pen_name}</span>
-            {w.monetization_status === "approved" ? <MonetizedBadge /> : <L ml="എഴുത്തുകാർ" en="Writer" className="whitespace-nowrap text-sm text-mute" />}
+            {w.monetization_status === "approved" ? <MonetizedBadge /> : null}
           </span>
         </Link>
         <FollowButton writerId={w.id} following={follows.has(w.id)} count={w.followers_count ?? 0} loggedIn={!!user} self={user?.id === w.id} compact />

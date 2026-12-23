@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+import { getSession } from "@/lib/supabase/server";
 import LoginForm from "./LoginForm";
 import { safeNext } from "@/lib/safe-next";
 import DemoLogin from "./DemoLogin";
@@ -17,6 +19,7 @@ function linkError(code: string | undefined, en: boolean) {
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string }> }) {
   const { next, error } = await searchParams;
+  if (!error && (await getSession()).user) redirect(safeNext(next) || "/");
   const en = (await getLang()) === "en";
   const msg = linkError(error, en);
   return (

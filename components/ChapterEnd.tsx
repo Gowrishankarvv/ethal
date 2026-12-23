@@ -61,10 +61,10 @@ export default function ChapterEnd({ chapterId, en, loggedIn, loginHref, counts,
     <section aria-label={p("അധ്യായത്തിന്റെ അവസാനം", "End of chapter")} className="mt-4">
       <div className="flex flex-wrap items-center gap-x-1 gap-y-2 border-y border-rule py-1.5">
         <button type="button" onClick={heart} disabled={busy} aria-pressed={liked} aria-label={p("ഇഷ്ടമായി", "Loved it")} className={`${icon} ${liked ? "text-margin" : ""}`}>
-          <Heart size={20} aria-hidden fill={liked ? "currentColor" : "none"} /> <span className="tabular-nums">{hearts}</span>
+          <Heart size={20} aria-hidden fill={liked ? "currentColor" : "none"} /> {hearts > 0 && <span className="tabular-nums">{hearts}</span>}
         </button>
         <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls={`cm-${chapterId}`} aria-label={p("അഭിപ്രായങ്ങൾ", "Comments")} className={`${icon} ${open ? "text-ink" : ""}`}>
-          <MessageCircle size={20} aria-hidden /> <span className="tabular-nums">{total}</span>
+          <MessageCircle size={20} aria-hidden /> {total > 0 && <span className="tabular-nums">{total}</span>}
         </button>
         <button type="button" onClick={share} aria-label={p("ഷെയർ ചെയ്യാം", "Share")} className={icon}>
           <Share2 size={19} aria-hidden />{copied === "share" && <span>✓</span>}

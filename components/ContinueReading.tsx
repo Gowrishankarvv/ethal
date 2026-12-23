@@ -1,22 +1,26 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { BookOpen } from "lucide-react";
 import { readRecent, type Recent } from "@/lib/prefs";
 import { useT } from "@/lib/i18n/client";
 
 /** Home: "continue reading" strip from this device's history. Story page: one button when the story was started. */
-export default function ContinueReading({ slug }: { slug?: string }) {
+export default function ContinueReading({ slug, firstHref, start, fromStart }: { slug?: string; firstHref?: string; start?: ReactNode; fromStart?: ReactNode }) {
   const [list, setList] = useState<Recent[]>([]);
   const t = useT();
   useEffect(() => setList(readRecent()), []);
   if (slug) {
     const r = list.find((x) => x.slug === slug);
-    if (!r || r.n <= 1) return null;
+    // Story page: one main button. Started → Continue (main) and a quiet "from the start" link; not started → Start.
+    if (!r || r.n <= 1) return firstHref ? <Link href={firstHref} className="btn btn-ink mt-6 min-h-11">{start}</Link> : null;
     return (
-      <Link href={`/s/${r.slug}/${r.n}`} className="btn btn-line mt-3 min-h-11">
-        <BookOpen size={18} aria-hidden /> {t("continue")} · {t("chapter.n", { n: r.n })}
-      </Link>
+      <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <Link href={`/s/${r.slug}/${r.n}`} className="btn btn-ink min-h-11">
+          <BookOpen size={18} aria-hidden /> {t("continue")} · {t("chapter.n", { n: r.n })}
+        </Link>
+        {firstHref && <Link href={firstHref} className="text-sm text-mute underline">{fromStart}</Link>}
+      </div>
     );
   }
   if (!list.length) return null;

@@ -69,7 +69,7 @@ export default async function Membership({ searchParams }: { searchParams: Promi
         <L ml="പണമടയ്ക്കുമ്പോൾ ഞങ്ങളുടെ" en="By paying you agree to our" />{" "}
         <Link className="underline" href="/terms"><L ml="നിബന്ധനകളും" en="Terms" /></Link>{" "}<L ml="" en="and" />{" "}
         <Link className="underline" href="/refunds"><L ml="റീഫണ്ട് നയവും" en="Refund policy" /></Link>
-        <L ml=" അംഗീകരിക്കുന്നു. അംഗത്വം തനിയെ പുതുക്കില്ല." en=". Membership does not renew by itself." />
+        <L ml=" അംഗീകരിക്കുന്നു." en="." />
       </p>
     </section>
   );
