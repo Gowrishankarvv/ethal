@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { BookOpen, Feather, Store, UserRound, Users } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 
@@ -8,8 +9,24 @@ import { useT } from "@/lib/i18n/client";
 export default function BottomNav({ loggedIn, writer, writeHref }: { loggedIn: boolean; writer: boolean; writeHref: string }) {
   const path = usePathname();
   const t = useT();
-  // the reading page stays clean (CLAUDE.md: never clutter it); chapter nav is at the end of the text
-  if (/^\/s\/[^/]+\/\d+/.test(path)) return null;
+  // the reading page stays clean (CLAUDE.md: never clutter it): the bar comes back only once the end of the chapter is on screen
+  const reading = /^\/s\/[^/]+\/\d+/.test(path);
+  const [atEnd, setAtEnd] = useState(false);
+  useEffect(() => {
+    if (!reading) return;
+    setAtEnd(false);
+    let io: IntersectionObserver | null = null;
+    const hook = () => {
+      const el = document.getElementById("chapter-end");
+      if (!el) return false;
+      io = new IntersectionObserver(([e]) => setAtEnd(e.isIntersecting), { rootMargin: "0px 0px -30% 0px" });
+      io.observe(el);
+      return true;
+    };
+    const t = hook() ? null : setInterval(() => { if (hook() && t) clearInterval(t); }, 500);
+    return () => { io?.disconnect(); if (t) clearInterval(t); };
+  }, [reading, path]);
+  if (reading && !atEnd) return null;
   // the Admin Console has its own tabs at the top
   if (path === "/admin" || path.startsWith("/admin/")) return null;
   const tabs = [

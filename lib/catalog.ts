@@ -194,3 +194,27 @@ const HOME = { revalidate: 60, tags: ["home"] };
 export const trending = unstable_cache(async (limit: number = 10) => trendingRaw(limit), ["home-trending"], HOME);
 export const recentlyUpdated = unstable_cache(async (limit: number = 12) => recentlyUpdatedRaw(limit), ["home-recent"], HOME);
 export const featuredStories = unstable_cache(async (limit: number = 6) => featuredRaw(limit), ["home-featured"], HOME);
+
+/**
+ * "Read next" after the last chapter: the writer's other stories first, then finished stories of the same type,
+ * then the newest of that type, then anything new. Never the story just read.
+ */
+export async function readNext(story: { id: number; writer_id: string; genre: string }, limit = 6): Promise<StoryCardData[]> {
+  if (!supabaseReady()) return [];
+  const sb = adminClient();
+  const [own, same, fresh] = await Promise.all([
+    sb.from("stories").select(STORY_COLS).eq("status", "published").eq("writer_id", story.writer_id).neq("id", story.id).order("updated_at", { ascending: false }).limit(limit),
+    sb.from("stories").select(STORY_COLS).eq("status", "published").eq("genre", story.genre).neq("id", story.id).order("updated_at", { ascending: false }).limit(limit * 3),
+    sb.from("stories").select(STORY_COLS).eq("status", "published").neq("id", story.id).order("updated_at", { ascending: false }).limit(limit * 2),
+  ]);
+  const sameRows = (same.data ?? []) as Story[];
+  const done = await completedIds(sameRows.map((s) => s.id));
+  const sameSorted = [...sameRows.filter((s) => done.has(s.id)), ...sameRows.filter((s) => !done.has(s.id))];
+  const seen = new Set<number>();
+  const pick: Story[] = [];
+  for (const s of [...((own.data ?? []) as Story[]), ...sameSorted, ...((fresh.data ?? []) as Story[])]) {
+    if (pick.length >= limit) break;
+    if (!seen.has(s.id)) { seen.add(s.id); pick.push(s); }
+  }
+  return attachWriters(pick);
+}

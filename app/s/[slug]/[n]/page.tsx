@@ -17,7 +17,8 @@ import EndReveal from "@/components/EndReveal";
 import FollowButton from "@/components/FollowButton";
 import { Avatar } from "@/components/WriterCard";
 import { getSession } from "@/lib/supabase/server";
-import { myFollows } from "@/lib/catalog";
+import { myFollows, readNext } from "@/lib/catalog";
+import { StoryGrid } from "@/components/StoryCard";
 import { loadComments, myInviteCode, type CommentRow } from "@/app/actions";
 
 export default async function ChapterPage({ params }: { params: Promise<{ slug: string; n: string }> }) {
@@ -52,6 +53,7 @@ export default async function ChapterPage({ params }: { params: Promise<{ slug: 
       };
     }
   }
+  const suggestions = !c.locked && !next ? await readNext({ id: c.story.id, writer_id: c.story.writer_id, genre: c.story.genre }, 6) : [];
   return (
     <article className="mx-auto min-w-0 max-w-2xl">
       {!c.locked && <ReadingProgress targetId="chapter-text" recent={{ slug, n: c.chapter.number, title: c.chapter.title, story: c.story.title, writer: c.writer.pen_name }} />}
@@ -121,6 +123,13 @@ export default async function ChapterPage({ params }: { params: Promise<{ slug: 
                   sharePath={`/s/${slug}`} writer={writer} storyDone={!next} />
               ) : <div className="mt-4 flex justify-end border-y border-rule py-1.5">{writer}</div>;
             })()}
+            {!next && suggestions.length > 0 && (
+              <section aria-labelledby="read-next" className="mt-10 sm:[&>ul]:grid-cols-3 md:[&>ul]:grid-cols-3 lg:[&>ul]:grid-cols-3">
+                <h2 id="read-next" className="mb-3 text-xl"><L ml="അടുത്ത വായന" en="Read next" /></h2>
+                <StoryGrid stories={suggestions} />
+              </section>
+            )}
+            <div aria-hidden className="h-20 sm:hidden" />
           </div>
         </EndReveal>
       )}
