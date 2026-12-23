@@ -10,7 +10,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { ROSTER } from "./showcase/roster";
-import { randomAvatar } from "../lib/avatar";
+import { randomAvatar, type AvatarCfg } from "../lib/avatar";
 import { DISTRICTS } from "../lib/districts";
 
 type Text = { chapters: { title: string; paras: string[] }[] };
@@ -24,6 +24,21 @@ const must = <T,>(r: { data: T; error: { message: string } | null }, what: strin
   if (r.error) throw new Error(`${what}: ${r.error.message}`);
   return r.data;
 };
+// writers whose stories speak as a man or a woman get an avatar that matches; the rest stay random
+const LOOK: Record<number, "m" | "f"> = { 1: "m", 2: "f", 4: "m", 5: "m", 7: "f", 9: "f", 10: "f", 11: "m", 12: "f", 13: "m", 15: "f", 16: "f", 18: "m", 20: "m", 21: "m", 22: "m", 24: "f" };
+const GREY = new Set([15]); // the 74-year-old grandmother
+function avatarFor(n: number): AvatarCfg {
+  const rnd = seeded(n);
+  const a0 = randomAvatar(rnd);
+  const a = GREY.has(n) ? { ...a0, hc: 3 } : a0;
+  const pick = <T,>(xs: readonly T[]) => xs[Math.floor(rnd() * xs.length)];
+  if (LOOK[n] === "m") return { ...a, hair: pick(["crop", "side", "wave", "curly", "recede"] as const), bindi: false, ear: "none", cloth: pick(["collar", "tee", "kurta"] as const), face: pick(["none", "mous", "stub", "beard"] as const) };
+  if (LOOK[n] === "f") {
+    const hair = pick(["long", "bun", "braid", "bob", "hijab"] as const);
+    return { ...a, hair, face: "none", bindi: hair === "hijab" ? false : a.bindi, cloth: pick(["saree", "dupatta", "kurta", "collar"] as const) };
+  }
+  return a;
+}
 // same avatar on every run
 const seeded = (n: number) => { let s = n * 7919; return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; };
 
@@ -87,11 +102,10 @@ async function main() {
       id = data.user.id; made++;
     }
     must(await sb.from("profiles").update({ role: "writer", display_name: w.pen }).eq("id", id), "profile");
-    const { data: had } = await sb.from("writers").select("avatar_cfg").eq("id", id).maybeSingle();
     const district = DISTRICTS.find((d) => d.value.toLowerCase() === w.district.toLowerCase())?.value ?? null;
     must(await sb.from("writers").upsert({
       id, slug: `sc-${w.n}`, pen_name: w.pen, bio: w.bio, avatar_url: null, active: true,
-      avatar_cfg: had?.avatar_cfg ?? randomAvatar(seeded(w.n)),
+      avatar_cfg: avatarFor(w.n), // ours to set: these are demo writers
       district, genres: w.genres.slice(0, 3), writing_since: w.since, joined_via: "self",
     }), `writer ${w.pen}`);
 
