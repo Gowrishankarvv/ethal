@@ -80,8 +80,9 @@ export default async function ChapterPage({ params }: { params: Promise<{ slug: 
           </div>
         </div>
       ) : (
-        <PagedReader en={en} className="margin ruled reading bg-sheet py-[2.1rem] pr-4 sm:pr-6">
-          {String(c.body ?? "").split(/\n{2,}/).map((p: string, k: number) => <p key={k}>{p}</p>)}
+        <PagedReader en={en} className="margin ruled reading bg-sheet py-[2.1rem] pr-4 sm:pr-6"
+          book={{ slug, n: c.chapter.number, story: c.story.title, chapter: `${c.chapter.number}. ${c.chapter.title}` }}>
+          {String(c.body ?? "").split(/\n{2,}/).map((p: string, k: number) => <p key={k} className={k === 0 && p.startsWith("(മാതൃക") ? "chapter-note" : undefined}>{p}</p>)}
         </PagedReader>
       )}
 

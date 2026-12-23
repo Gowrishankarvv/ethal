@@ -10,7 +10,12 @@ type Turn = { dir: 1 | -1; t: number; anim: boolean }; // t: 0 = flat, 1 = turne
  * shadow it casts on the page beneath. Tap the right/left edge or use the arrow keys for a full turn.
  * A chapter that fits one screen is shown as it is. The mode is chosen in the Aa panel (lib/readMode).
  */
-export default function PagedReader({ children, className, en }: { children: ReactNode; className: string; en: boolean }) {
+export type BookInfo = { slug: string; n: number; story: string; chapter: string };
+const posKey = (b: BookInfo) => `ith_pos:${b.slug}:${b.n}`; // where the reader stopped in this chapter (0..1)
+export const bmKey = (slug: string) => `ith_bm:${slug}`;     // the ribbon: one per story, { n, frac }
+const store = { get(k: string) { try { return localStorage.getItem(k); } catch { return null; } }, set(k: string, v: string) { try { localStorage.setItem(k, v); } catch { /* ok */ } }, del(k: string) { try { localStorage.removeItem(k); } catch { /* ok */ } } };
+
+export default function PagedReader({ children, className, en, book }: { children: ReactNode; className: string; en: boolean; book?: BookInfo }) {
   const [mode, setMode] = useState<ReadMode | null>(null);
   const [page, setPage] = useState(0);
   const [pages, setPages] = useState(1);
@@ -19,6 +24,10 @@ export default function PagedReader({ children, className, en }: { children: Rea
   const [fits, setFits] = useState(false);
   const [boxH, setBoxH] = useState(0);
   const [turn, setTurn] = useState<Turn | null>(null);
+  const [cols, setCols] = useState(1);          // columns in all; equals pages on a phone, about twice on a wide spread
+  const [note, setNote] = useState(false);      // "carrying on from page N" for a few seconds
+  const [bm, setBm] = useState<{ n: number; frac: number } | null>(null);
+  const restored = useRef(false);
   const box = useRef<HTMLDivElement>(null);
   const vp = useRef<HTMLDivElement>(null);
   const flow = useRef<HTMLDivElement>(null);
@@ -56,6 +65,7 @@ export default function PagedReader({ children, className, en }: { children: Rea
     // the check above (fits -> taller than the box -> pages) can never flip back and forth
     const cols = Math.max(1, Math.ceil((f.scrollWidth + gap) / (cw + gap) - 0.01));
     if (cols === 1) { setFits(true); setPages(1); setPage(0); return; }
+    setCols(cols);
     setStep((old) => { setPage((pg) => Math.min(n - 1, old ? Math.round((pg * old) / s) : pg)); return s; });
     setPages(n);
   }, [fits]);
@@ -71,6 +81,31 @@ export default function PagedReader({ children, className, en }: { children: Rea
     document.fonts?.ready.then(measure);
     return () => { ro.disconnect(); mo.disconnect(); window.removeEventListener("resize", measure); };
   }, [mode, measure]);
+
+  // carry on where the reader stopped: a ?p= link from the story page's ribbon first, then this device's last page
+  useEffect(() => {
+    if (!book || mode !== "page" || fits || pages < 2 || restored.current) return;
+    restored.current = true;
+    const q = Number(new URLSearchParams(window.location.search).get("p"));
+    const frac = q > 0 && q <= 1 ? q : Number(store.get(posKey(book)) ?? 0);
+    const to = Math.min(pages - 1, Math.max(0, Math.round(frac * (pages - 1))));
+    if (to > 0 && to < pages - 1) { setPage(to); setNote(true); setTimeout(() => setNote(false), 6000); }
+  }, [book, mode, fits, pages]);
+  useEffect(() => {
+    if (!book || !restored.current || pages < 2) return;
+    if (page >= pages - 1) store.del(posKey(book)); else store.set(posKey(book), String(page / (pages - 1)));
+  }, [book, page, pages]);
+  useEffect(() => {
+    if (!book) return;
+    try { setBm(JSON.parse(store.get(bmKey(book.slug)) ?? "null")); } catch { setBm(null); }
+  }, [book]);
+  const marked = !!book && !!bm && bm.n === book.n && Math.round(bm.frac * Math.max(1, pages - 1)) === page;
+  const toggleMark = () => {
+    if (!book) return;
+    if (marked) { store.del(bmKey(book.slug)); setBm(null); return; }
+    const v = { n: book.n, frac: pages > 1 ? page / (pages - 1) : 0, at: Date.now() };
+    store.set(bmKey(book.slug), JSON.stringify(v)); setBm(v);
+  };
 
   const done = mode === "scroll" || (mode === "page" && (fits || page >= pages - 1));
   useEffect(() => {
@@ -117,8 +152,8 @@ export default function PagedReader({ children, className, en }: { children: Rea
   }, [mode, fits, go]);
 
   if (mode !== "page" || fits) {
-    return <div ref={mode === "page" ? box : undefined} id="chapter-text" translate="no" className={className}>
-      {mode === "page" ? <div ref={vp}><div ref={flow}>{children}</div></div> : children}
+    return <div ref={mode === "page" ? box : undefined} id="chapter-text" translate="no" className={`${className} book-text`}>
+      {mode === "page" ? <div ref={vp}><div ref={flow} className="book-text">{children}</div></div> : children}
     </div>;
   }
 
@@ -131,6 +166,7 @@ export default function PagedReader({ children, className, en }: { children: Rea
   const edge = Math.max(0, Math.cos(Math.PI * prog) * 100); // where the sheet's free edge falls on the page beneath, in %
   const colStyle = { columnWidth: `${col.w}px`, columnGap: `${col.gap}px` };
   const left = pages - 1 - page;
+  const spread = cols > pages;
 
   return (
     <>
@@ -173,7 +209,7 @@ export default function PagedReader({ children, className, en }: { children: Rea
             }}
             onPointerCancel={() => { const d = drag.current; drag.current = null; if (d?.on && turn) settle(d.dir as 1 | -1, false, turn.t); }}
             style={{ touchAction: "pan-y" }}>
-            <div id="chapter-text" ref={flow} translate="no" className="page-flow h-full"
+            <div id="chapter-text" ref={flow} translate="no" className="page-flow book-text h-full"
               style={{ transform: `translate3d(${-base * step}px,0,0)` }}>{children}</div>
             {/* the shadow the lifted sheet throws on the page beneath */}
             {turn && <div aria-hidden className="pointer-events-none absolute inset-0"
@@ -186,7 +222,7 @@ export default function PagedReader({ children, className, en }: { children: Rea
               {/* front of the sheet: the page being turned */}
               <div className={`${className} absolute inset-0 overflow-hidden`} style={{ backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden", boxShadow: `${-8 * lift}px 0 ${24 * lift}px rgb(0 0 0 / ${0.25 * lift})` }}>
                 <div className="relative h-full overflow-hidden">
-                  <div className="h-full [column-fill:auto]" style={{ ...colStyle, transform: `translate3d(${-leafPage * step}px,0,0)` }}>{children}</div>
+                  <div className="book-text h-full [column-fill:auto]" style={{ ...colStyle, transform: `translate3d(${-leafPage * step}px,0,0)` }}>{children}</div>
                 </div>
                 <div className="absolute inset-0" style={{ background: `linear-gradient(to left, rgb(0 0 0 / ${0.28 * lift}) 0%, rgb(255 255 255 / ${0.06 * lift}) 30%, transparent 60%)` }} />
               </div>
@@ -195,14 +231,36 @@ export default function PagedReader({ children, className, en }: { children: Rea
                 backgroundImage: `linear-gradient(to right, rgb(0 0 0 / ${0.3 * lift}) 0%, rgb(0 0 0 / .06) 40%, rgb(255 255 255 / .05) 100%)` }} />
             </div>
           )}
+
+          {/* the book around the text: running header, page numbers, the edges of the pages read and still to read */}
+          {book && <>
+            <div aria-hidden className="pointer-events-none absolute inset-x-0 top-[.55rem] z-[5] flex gap-16 pl-7 pr-12 text-[.72rem] text-mute sm:pr-14">
+              {spread
+                ? <><span translate="no" className="ml flex-1 truncate">{book.story}</span><span translate="no" className="ml flex-1 truncate text-right">{book.chapter}</span></>
+                : base > 0 && <span translate="no" className="ml truncate">{book.story}</span>}
+            </div>
+            <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-[.5rem] z-[5] flex pl-7 pr-4 text-[.78rem] tabular-nums text-mute sm:pr-6">
+              {spread
+                ? <><span className="flex-1 text-center">{2 * base + 1}</span><span className="flex-1 text-center">{2 * base + 2 <= cols ? 2 * base + 2 : ""}</span></>
+                : <span className="flex-1 text-center">{base + 1}</span>}
+            </div>
+            <span aria-hidden className="pointer-events-none absolute -right-[1px] bottom-2 top-2 z-[1] rounded-r-sm" style={{ width: `${Math.min(9, (pages - 1 - page) * 1.5)}px`, transform: "translateX(100%)", background: "repeating-linear-gradient(to right, var(--color-rule) 0 1px, var(--color-sheet) 1px 2.5px)" }} />
+            <span aria-hidden className="pointer-events-none absolute -left-[1px] bottom-2 top-2 z-[1] rounded-l-sm" style={{ width: `${Math.min(9, page * 1.5)}px`, transform: "translateX(-100%)", background: "repeating-linear-gradient(to left, var(--color-rule) 0 1px, var(--color-sheet) 1px 2.5px)" }} />
+            <button type="button" onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()} onClick={toggleMark}
+              aria-pressed={marked} aria-label={marked ? p("അടയാളം മാറ്റുക", "Remove bookmark") : p("ഈ പേജ് അടയാളപ്പെടുത്തുക", "Bookmark this page")}
+              className="absolute -top-[3px] right-3 z-20 flex h-12 w-9 justify-center sm:right-5">
+              <span className={`block w-[15px] transition-[height,background-color] duration-300 ${marked ? "h-10 bg-margin" : "h-6 bg-rule"}`}
+                style={{ clipPath: "polygon(0 0,100% 0,100% 100%,50% 80%,0 100%)" }} />
+            </button>
+          </>}
         </div>
       </div>
       <div className="mt-2 flex items-center gap-3 text-sm text-mute" aria-live="polite">
-        <button type="button" onClick={() => go(-1)} disabled={page === 0} aria-label={p("മുൻ പേജ്", "Previous page")} className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-full text-lg disabled:opacity-30">‹</button>
-        <span className="tabular-nums">{page + 1} / {pages}</span>
+        <button type="button" onClick={() => go(-1)} disabled={page === 0} aria-label={p("മുൻ പേജ്", "Previous page")} className="hidden min-h-10 min-w-10 items-center justify-center rounded-full text-lg disabled:opacity-30 sm:inline-flex">‹</button>
+        {note ? <span className="flex-1">{p(`പേജ് ${page + 1}-ൽ നിന്ന് തുടരുന്നു · `, `Carrying on from page ${page + 1} · `)}<button type="button" className="underline" onClick={() => { setPage(0); setNote(false); }}>{p("ആദ്യം മുതൽ", "From the start")}</button></span> : <>
         <span className="h-1 flex-1 overflow-hidden rounded-full bg-wash"><span className="block h-full rounded-full bg-margin transition-[width] duration-300" style={{ width: `${((page + 1) / pages) * 100}%` }} /></span>
-        <span className="sr-only sm:not-sr-only">{left ? p(`${left} പേജ് കൂടി`, `${left} more`) : p("അവസാന പേജ്", "Last page")}</span>
-        <button type="button" onClick={() => go(1)} aria-label={p("അടുത്ത പേജ്", "Next page")} className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-full text-lg">›</button>
+        <span className="tabular-nums">{left ? p(`${left} പേജ് കൂടി`, `${left} more`) : p("അവസാന പേജ്", "Last page")}</span></>}
+        <button type="button" onClick={() => go(1)} aria-label={p("അടുത്ത പേജ്", "Next page")} className="hidden min-h-10 min-w-10 items-center justify-center rounded-full text-lg sm:inline-flex">›</button>
       </div>
     </>
   );
