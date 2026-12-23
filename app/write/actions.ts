@@ -1,4 +1,6 @@
 "use server";
+import { after } from "next/server";
+import { notifyNewChapter } from "@/lib/push";
 import { thumbOf } from "@/lib/cover-thumb";
 import { redirect } from "next/navigation";
 import { revalidatePath, updateTag } from "next/cache";
@@ -95,6 +97,8 @@ export async function saveChapter(fd: FormData) {
   }
   const saved = res.data as { id: number; published_at?: string | null };
   if (published && cid !== "new" && !saved.published_at) await supabase.from("chapters").update({ published_at: new Date().toISOString() }).eq("id", saved.id);
+  // first time this chapter goes out: tell the writer's followers (after the response, never slows the save)
+  if (published && (cid === "new" || !saved.published_at)) after(() => notifyNewChapter(saved.id).then(() => undefined, () => undefined));
   revalidatePath(`/write/${storyId}`);
   updateTag("home"); // "new chapter" on home and in shelves
   redirect(`/write/${storyId}?saved=1`);

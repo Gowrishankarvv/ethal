@@ -14,6 +14,7 @@ import { preload } from "react-dom";
 import ChapterEnd from "@/components/ChapterEnd";
 import PagedReader from "@/components/PagedReader";
 import EndReveal from "@/components/EndReveal";
+import NotifyCard from "@/components/NotifyCard";
 import FollowButton from "@/components/FollowButton";
 import { Avatar } from "@/components/WriterCard";
 import { getSession } from "@/lib/supabase/server";
@@ -123,6 +124,7 @@ export default async function ChapterPage({ params }: { params: Promise<{ slug: 
                   sharePath={`/s/${slug}`} writer={writer} storyDone={!next} />
               ) : <div className="mt-4 flex justify-end border-y border-rule py-1.5">{writer}</div>;
             })()}
+            {!next && social?.me !== c.writer.id && <NotifyCard writerId={c.writer.id} writer={c.writer.pen_name} loggedIn={c.loggedIn} loginHref={`/login?next=/s/${slug}/${n}`} en={en} finished={!!c.completed} />}
             {!next && suggestions.length > 0 && (
               <section aria-labelledby="read-next" className="mt-10 sm:[&>ul]:grid-cols-3 md:[&>ul]:grid-cols-3 lg:[&>ul]:grid-cols-3">
                 <h2 id="read-next" className="mb-3 text-xl"><L ml="അടുത്ത വായന" en="Read next" /></h2>

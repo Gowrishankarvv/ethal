@@ -51,8 +51,12 @@ export default function Pwa() {
     let dismissed = false;
     try { dismissed = Date.now() - Number(localStorage.getItem(DISMISS) || 0) < 30 * 86_400_000; } catch {}
     // ask only readers who have already read something here, never on the first visit
-    if (standalone || dismissed || readRecent().length === 0) return () => { if (onLoad) window.removeEventListener("load", onLoad); };
-    const onBip = (e: Event) => { e.preventDefault(); setBip(e as BIP); setShow(true); };
+    const keep = (e: Event) => { e.preventDefault(); (window as { __ithBip?: Event }).__ithBip = e; window.dispatchEvent(new Event("ith-bip")); };
+    if (standalone || dismissed || readRecent().length === 0) {
+      if (!standalone) window.addEventListener("beforeinstallprompt", keep);
+      return () => { window.removeEventListener("beforeinstallprompt", keep); if (onLoad) window.removeEventListener("load", onLoad); };
+    }
+    const onBip = (e: Event) => { e.preventDefault(); setBip(e as BIP); setShow(true); (window as { __ithBip?: Event }).__ithBip = e; window.dispatchEvent(new Event("ith-bip")); };
     window.addEventListener("beforeinstallprompt", onBip);
     const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent) && !/crios|fxios/i.test(navigator.userAgent);
     if (isIos) { setIos(true); setShow(true); }

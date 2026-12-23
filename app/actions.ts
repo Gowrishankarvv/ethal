@@ -1,6 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { getSession } from "@/lib/supabase/server";
+import { adminClient, getSession } from "@/lib/supabase/server";
 import { isDemoUser, DEMO_READ_ONLY, DEMO_READ_ONLY_ML } from "@/lib/demo-login";
 import { getPick } from "@/lib/i18n/server";
 
@@ -103,4 +103,20 @@ export async function myInviteCode(): Promise<string | null> {
   if (!supabase || !user || isDemoUser(user)) return null;
   const { data } = await supabase.rpc("my_ref_code");
   return (data as string | null) ?? null;
+}
+
+/**
+ * Turn on new-chapter notifications on this device: store the browser's push subscription for the signed-in reader
+ * (service role, after these checks) and follow the writer, so their next chapter reaches this phone.
+ */
+export async function savePush(sub: { endpoint?: string; keys?: { p256dh?: string; auth?: string } }, writerId?: string): Promise<{ ok: boolean; error?: string; login?: boolean }> {
+  const { user } = await getSession();
+  if (!user) return { ok: false, login: true };
+  if (isDemoUser(user)) return { ok: false, error: (await getPick())(DEMO_READ_ONLY_ML, DEMO_READ_ONLY) };
+  const endpoint = String(sub?.endpoint ?? ""), p256dh = String(sub?.keys?.p256dh ?? ""), auth = String(sub?.keys?.auth ?? "");
+  if (!/^https:\/\/[^\s]{10,990}$/.test(endpoint) || !/^[A-Za-z0-9_-]{40,200}$/.test(p256dh) || !/^[A-Za-z0-9_-]{10,100}$/.test(auth)) return { ok: false, error: "bad subscription" };
+  const { error } = await adminClient().from("push_subscriptions").upsert({ endpoint, user_id: user.id, p256dh, auth }, { onConflict: "endpoint" });
+  if (error) return { ok: false, error: (await getPick())("ഇപ്പോൾ ഓൺ ചെയ്യാനായില്ല. വീണ്ടും ശ്രമിക്കൂ.", "Could not turn it on. Try again.") };
+  if (writerId && writerId !== user.id) await setFollow(writerId, true);
+  return { ok: true };
 }
