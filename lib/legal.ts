@@ -6,12 +6,14 @@ export const LEGAL = {
   company: "IGORAZA PRIVATE LIMITED",
   brand: "Ithal (ഇതൾ)",
   website: "igoraza.com",
-  address: "", // TODO registered office address, as on the certificate of incorporation
-  city: "", // TODO city for the courts clause, e.g. "Kochi"
+  cin: "U62099KL2023PTC082259",
+  address: "156/5B1 Paadathuchira, Irumpanchira, Cherthala, Alappuzha, Kerala 688540", // registered office (MCA)
+  office: "6th Floor, HiLITE Business Park, HiLITE City, Kozhikode, Kerala 673014", // TODO add the unit number
+  city: "Alappuzha", // courts: district of the registered office
   state: "Kerala",
-  email: "support@igoraza.com", // mailbox must exist before launch
+  email: "team@igoraza.com", // listed on igoraza.com
   phone: "", // optional
-  grievanceOfficer: "", // TODO name of the Grievance Officer (IT Rules 2021)
+  grievanceOfficer: "Gowrisankar V V, Managing Director",
   updated: "23 December 2026",
 };
 

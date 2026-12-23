@@ -49,7 +49,7 @@ export default async function Privacy() {
       <p>We use encrypted connections, access rules on our database, and keep secret keys away from the app. No system is perfectly secure; if a breach affects you, we will tell you and the authorities as the law requires.</p>
 
       <h2>8. Grievance Officer</h2>
-      <p>{or(LEGAL.grievanceOfficer)}<br />{LEGAL.company}<br />{or(LEGAL.address)}<br />Email: {or(LEGAL.email)}</p>
+      <p>{or(LEGAL.grievanceOfficer)}<br />{LEGAL.company}<br />{LEGAL.office}<br />Email: {or(LEGAL.email)}</p>
       <p>See also our <Link href="/terms">Terms of use</Link>.</p>
     </LegalPage>
   );
