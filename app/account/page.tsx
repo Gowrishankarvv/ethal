@@ -7,6 +7,7 @@ import { isDemoUser, DEMO_READ_ONLY, DEMO_READ_ONLY_ML } from "@/lib/demo-login"
 import { getLang } from "@/lib/i18n/server";
 import { ColourPicker, LangPicker } from "@/components/PrefsSwitch";
 import { maskPhone } from "@/lib/phone";
+import SaveField from "@/components/SaveField";
 
 export default async function Account({ searchParams }: { searchParams: Promise<{ error?: string; saved?: string }> }) {
   const [{ supabase, user, profile, memberUntil }, price, lang] = await Promise.all([getSession(), membershipPrice(), getLang()]);
@@ -41,20 +42,16 @@ export default async function Account({ searchParams }: { searchParams: Promise<
         <ul className="mt-3 divide-y divide-rule border-y border-rule text-[15px]">
           <li className="flex justify-between gap-4 py-2"><span>{p("ഫോൺ (ലോഗിൻ)", "Phone (login)")}</span><span translate="no">{user.phone ? maskPhone(user.phone) : <span className="text-mute">{p("ചേർത്തിട്ടില്ല", "not added")}</span>}</span></li>
         </ul>
-        <form action={saveContactEmail} className="mt-4 flex gap-2">
-          <label className="min-w-0 flex-1"><span className="lbl">{p("ഇമെയിൽ", "Email")}</span>
-            <input name="email" type="email" inputMode="email" autoComplete="email" maxLength={254} defaultValue={contactEmail} placeholder="anu@gmail.com" className="field" aria-describedby="mail-help" /></label>
-          <button className="btn btn-line self-end">{p("സേവ്", "Save")}</button>
-        </form>
+        <SaveField key={`e-${contactEmail}`} action={saveContactEmail} className="mt-4" name="email" label={p("ഇമെയിൽ", "Email")} initial={contactEmail}
+          type="email" inputMode="email" autoComplete="email" maxLength={254} placeholder="anu@gmail.com" aria-describedby="mail-help"
+          saveLabel={p("സേവ്", "Save")} savingLabel={p("സേവ് ചെയ്യുന്നു…", "Saving…")} />
         <p id="mail-help" className="mt-1.5 text-sm text-mute">{p("രസീതുകൾക്കും അറിയിപ്പുകൾക്കും മാത്രം. ലോഗിൻ ഫോൺ വഴി.", "Only for receipts and notices. You log in with your phone.")}</p>
         {saved === "email" && <p role="status" className="mt-2 text-sm font-semibold text-ok">{p("ഇമെയിൽ സേവ് ചെയ്തു.", "Email saved.")}</p>}
         {error === "email" && <p role="alert" className="mt-2 text-sm font-semibold text-danger">{p("ശരിയായ ഇമെയിൽ വിലാസം നൽകൂ (ഉദാ: anu@gmail.com).", "Enter a valid email address (e.g. anu@gmail.com).")}</p>}
         {error === "email-save" && <p role="alert" className="mt-2 text-sm font-semibold text-danger">{p("സേവ് ചെയ്യാനായില്ല. വീണ്ടും ശ്രമിക്കൂ.", "Could not save. Please try again.")}</p>}
       </div>
-      <form action={saveName} className="mt-8 flex gap-2">
-        <label className="flex-1"><span className="lbl">{p("നിങ്ങളുടെ പേര്", "Your name")}</span><input name="name" defaultValue={profile.display_name} className="field" maxLength={60} /></label>
-        <button className="btn btn-line self-end">{p("സേവ്", "Save")}</button>
-      </form>
+      <SaveField key={`n-${profile.display_name}`} action={saveName} className="mt-8" name="name" label={p("നിങ്ങളുടെ പേര്", "Your name")} initial={profile.display_name ?? ""}
+        maxLength={60} autoComplete="name" saveLabel={p("സേവ്", "Save")} savingLabel={p("സേവ് ചെയ്യുന്നു…", "Saving…")} />
       <form action={signOut} className="mt-10"><button className="btn btn-line min-h-11">{p("ലോഗ് ഔട്ട്", "Log out")}</button></form>
     </section>
   );
