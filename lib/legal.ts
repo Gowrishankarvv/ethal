@@ -7,9 +7,8 @@ export const LEGAL = {
   brand: "Ithal (ഇതൾ)",
   website: "igoraza.com",
   cin: "U62099KL2023PTC082259",
-  address: "156/5B1 Paadathuchira, Irumpanchira, Cherthala, Alappuzha, Kerala 688540", // registered office (MCA)
-  office: "6th Floor, HiLITE Business Park, HiLITE City, Kozhikode, Kerala 673014", // TODO add the unit number
-  city: "Alappuzha", // courts: district of the registered office
+  address: "6th Floor, HiLITE Business Park, HiLITE City, Kozhikode, Kerala 673014", // the only address shown (owner's choice)
+  city: "Kozhikode",
   state: "Kerala",
   email: "team@igoraza.com", // listed on igoraza.com
   phone: "", // optional
