@@ -28,6 +28,7 @@ export default function PagedReader({ children, className, en, book }: { childre
   const [note, setNote] = useState(false);      // "carrying on from page N" for a few seconds
   const [bm, setBm] = useState<{ n: number; frac: number } | null>(null);
   const restored = useRef(false);
+  const vhRef = useRef({ w: 0, h: 0 });
   const box = useRef<HTMLDivElement>(null);
   const vp = useRef<HTMLDivElement>(null);
   const flow = useRef<HTMLDivElement>(null);
@@ -44,7 +45,10 @@ export default function PagedReader({ children, className, en, book }: { childre
 
   const maxH = () => {
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-    return Math.max(22 * rem, window.innerHeight - 12.5 * rem);
+    // a page fills the screen, less the slim bar below it (the first turn brings the page up to the top)
+    // measured once per width: on phones the browser bar comes and goes while scrolling, and the page must not reflow with it
+    if (vhRef.current.w !== window.innerWidth) vhRef.current = { w: window.innerWidth, h: Math.max(window.innerHeight, window.visualViewport?.height ?? 0) };
+    return Math.max(22 * rem, vhRef.current.h - 4.25 * rem);
   };
   const measure = useCallback(() => {
     const b = box.current, v = vp.current, f = flow.current;
@@ -133,9 +137,17 @@ export default function PagedReader({ children, className, en, book }: { childre
     };
     raf.current = requestAnimationFrame(tick);
   }, []);
+  // like holding a book: once reading starts, the page sits at the top of the screen with its number in view
+  const alignPage = () => {
+    const b = box.current;
+    if (!b) return;
+    const top = b.getBoundingClientRect().top;
+    if (Math.abs(top - 8) > 24) window.scrollBy({ top: top - 8, behavior: still() ? "auto" : "smooth" });
+  };
   const go = useCallback((dir: 1 | -1) => {
     if (turn) return;
     if (!canTurn(dir)) { if (dir === 1) toEnd(); return; }
+    alignPage();
     settle(dir, true, 0);
   }, [turn, page, pages, settle]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => cancelAnimationFrame(raf.current), []);
@@ -197,6 +209,7 @@ export default function PagedReader({ children, className, en, book }: { childre
               if (!d) return;
               if (d.on && turn) {
                 const fling = d.dir === 1 ? d.v < -0.45 : d.v > 0.45;
+                alignPage();
                 settle(d.dir as 1 | -1, fling || turn.t > 0.35, turn.t);
                 return;
               }

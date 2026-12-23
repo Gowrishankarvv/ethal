@@ -125,7 +125,9 @@ export async function myFollows(): Promise<Set<string>> {
 
 export const ratingsOn = () => process.env.NEXT_PUBLIC_RATINGS === "1";
 /** Minutes to read at ~200 words a minute (Malayalam words are long; this is a gentle estimate). */
-export const readingMinutes = (text: string) => Math.max(1, Math.round(text.trim().split(/\s+/).filter(Boolean).length / 200));
+// Malayalam words are long (one word often carries what English says in three): about 90 a minute, not 200
+export const WORDS_PER_MIN = 90;
+export const readingMinutes = (text: string) => Math.max(1, Math.round(text.trim().split(/\s+/).filter(Boolean).length / WORDS_PER_MIN));
 
 export type RankedStory = StoryCardData & { chapters: number; minutes: number; reads: number; rating: { avg: number; n: number } | null };
 
@@ -151,7 +153,7 @@ export async function enrich(stories: StoryCardData[], reads: Map<number, number
   // body length is used only to count words; the text never leaves the server
   for (const c of ch) { count.set(c.story_id, (count.get(c.story_id) ?? 0) + 1); words.set(c.story_id, (words.get(c.story_id) ?? 0) + c.words); }
   const rating = new Map(((rated.data ?? []) as { story_id: number; avg_stars: number; n: number }[]).map((r) => [Number(r.story_id), { avg: Number(r.avg_stars), n: Number(r.n) }]));
-  return stories.map((s) => ({ ...s, chapters: count.get(s.id) ?? 0, minutes: Math.max(1, Math.round((words.get(s.id) ?? 0) / 200)), reads: reads.get(s.id) ?? 0, rating: rating.get(s.id) ?? null }));
+  return stories.map((s) => ({ ...s, chapters: count.get(s.id) ?? 0, minutes: Math.max(1, Math.round((words.get(s.id) ?? 0) / WORDS_PER_MIN)), reads: reads.get(s.id) ?? 0, rating: rating.get(s.id) ?? null }));
 }
 
 /** Top 10 by members' reads this month; topped up with the newest stories when there are fewer. */
