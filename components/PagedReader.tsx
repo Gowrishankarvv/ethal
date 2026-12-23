@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import { CHAPTER_DONE_EVENT, READ_MODE_EVENT, readMode, type ReadMode } from "@/lib/readMode";
 
 type Turn = { dir: 1 | -1; t: number; anim: boolean }; // t: 0 = flat, 1 = turned over
@@ -10,7 +11,7 @@ type Turn = { dir: 1 | -1; t: number; anim: boolean }; // t: 0 = flat, 1 = turne
  * shadow it casts on the page beneath. Tap the right/left edge or use the arrow keys for a full turn.
  * A chapter that fits one screen is shown as it is. The mode is chosen in the Aa panel (lib/readMode).
  */
-export type BookInfo = { slug: string; n: number; story: string; chapter: string };
+export type BookInfo = { slug: string; n: number; story: string; chapter: string; nextHref?: string };
 const posKey = (b: BookInfo) => `ith_pos:${b.slug}:${b.n}`; // where the reader stopped in this chapter (0..1)
 export const bmKey = (slug: string) => `ith_bm:${slug}`;     // the ribbon: one per story, { n, frac }
 const store = { get(k: string) { try { return localStorage.getItem(k); } catch { return null; } }, set(k: string, v: string) { try { localStorage.setItem(k, v); } catch { /* ok */ } }, del(k: string) { try { localStorage.removeItem(k); } catch { /* ok */ } } };
@@ -28,6 +29,7 @@ export default function PagedReader({ children, className, en, book }: { childre
   const [note, setNote] = useState(false);      // "carrying on from page N" for a few seconds
   const [bm, setBm] = useState<{ n: number; frac: number } | null>(null);
   const restored = useRef(false);
+  const router = useRouter();
   const vhRef = useRef({ w: 0, h: 0 });
   const box = useRef<HTMLDivElement>(null);
   const vp = useRef<HTMLDivElement>(null);
@@ -111,6 +113,8 @@ export default function PagedReader({ children, className, en, book }: { childre
     store.set(bmKey(book.slug), JSON.stringify(v)); setBm(v);
   };
 
+  useEffect(() => { if (book?.nextHref && pages > 1 && page >= pages - 1) router.prefetch(book.nextHref); }, [book, page, pages, router]);
+
   const done = mode === "scroll" || (mode === "page" && (fits || page >= pages - 1));
   useEffect(() => {
     if (mode) window.dispatchEvent(new CustomEvent(CHAPTER_DONE_EVENT, { detail: done }));
@@ -146,7 +150,7 @@ export default function PagedReader({ children, className, en, book }: { childre
   };
   const go = useCallback((dir: 1 | -1) => {
     if (turn) return;
-    if (!canTurn(dir)) { if (dir === 1) toEnd(); return; }
+    if (!canTurn(dir)) { if (dir === 1) { if (book?.nextHref) router.push(book.nextHref); else toEnd(); } return; }
     alignPage();
     settle(dir, true, 0);
   }, [turn, page, pages, settle]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -214,7 +218,7 @@ export default function PagedReader({ children, className, en, book }: { childre
                 return;
               }
               const dx = e.clientX - d.x, dy = e.clientY - d.y;
-              if (d.dir === 1 && Math.abs(dx) > 45) { toEnd(); return; } // swiped on the last page
+              if (d.dir === 1 && Math.abs(dx) > 45) { if (book?.nextHref) router.push(book.nextHref); else toEnd(); return; } // swiped on the last page
               if (Math.abs(dx) < 8 && Math.abs(dy) < 8 && !window.getSelection()?.toString()) {
                 const r = e.currentTarget.getBoundingClientRect(); const fx = (e.clientX - r.left) / r.width;
                 if (fx > 0.7) go(1); else if (fx < 0.3) go(-1);
@@ -272,7 +276,7 @@ export default function PagedReader({ children, className, en, book }: { childre
         <button type="button" onClick={() => go(-1)} disabled={page === 0} aria-label={p("മുൻ പേജ്", "Previous page")} className="hidden min-h-10 min-w-10 items-center justify-center rounded-full text-lg disabled:opacity-30 sm:inline-flex">‹</button>
         {note ? <span className="flex-1">{p(`പേജ് ${page + 1}-ൽ നിന്ന് തുടരുന്നു · `, `Carrying on from page ${page + 1} · `)}<button type="button" className="underline" onClick={() => { setPage(0); setNote(false); }}>{p("ആദ്യം മുതൽ", "From the start")}</button></span> : <>
         <span className="h-1 flex-1 overflow-hidden rounded-full bg-wash"><span className="block h-full rounded-full bg-margin transition-[width] duration-300" style={{ width: `${((page + 1) / pages) * 100}%` }} /></span>
-        <span className="tabular-nums">{left ? p(`${left} പേജ് കൂടി`, `${left} more`) : p("അവസാന പേജ്", "Last page")}</span></>}
+        <span className="tabular-nums">{left ? p(`${left} പേജ് കൂടി`, `${left} more`) : book?.nextHref ? p("സ്വൈപ്പ് ചെയ്യൂ → അടുത്ത ഭാഗം", "Swipe → next chapter") : p("അവസാന പേജ്", "Last page")}</span></>}
         <button type="button" onClick={() => go(1)} aria-label={p("അടുത്ത പേജ്", "Next page")} className="hidden min-h-10 min-w-10 items-center justify-center rounded-full text-lg sm:inline-flex">›</button>
       </div>
     </>
