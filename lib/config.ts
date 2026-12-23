@@ -1,6 +1,6 @@
-/** Brand: ഇതൾ / Ethaal (ethaal.com; earlier Thaal, then Ithal). Code identifiers keep "thaal". */
+/** Brand: ഇതൾ / Ithaal (ithaal.com; earlier Thaal, Ithal, Ethaal). Code identifiers keep "thaal". */
 export const SITE = {
-  name: "Ethaal",
+  name: "Ithaal",
   nameMl: "ഇതൾ",
   tagline: "പുതിയ മലയാളം കഥകൾ, ഓരോ ഇതളായി വിരിയുന്നു",
   taglineEn: "New Malayalam stories, opening one petal at a time",

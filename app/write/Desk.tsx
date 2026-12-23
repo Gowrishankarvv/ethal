@@ -36,7 +36,7 @@ export default async function Desk({ me, userId, stories, report, chapters, stor
   const goals = [
     { ml: "പിന്തുടരുന്നവർ", en: "Followers", have: me.followers_count ?? 0, need: cfg.minFollowers },
     { ml: "അധ്യായങ്ങൾ", en: "Published chapters", have: published, need: cfg.minChapters },
-    { ml: "ദിവസങ്ങൾ", en: "Days on Ethaal", have: days, need: cfg.minDays },
+    { ml: "ദിവസങ്ങൾ", en: "Days on Ithaal", have: days, need: cfg.minDays },
   ];
   const status = me.monetization_status ?? "none";
   return (
@@ -56,7 +56,7 @@ export default async function Desk({ me, userId, stories, report, chapters, stor
       {error && <p role="alert" className="mt-4 rounded-md bg-danger/10 p-3 text-sm font-semibold text-danger">{error}</p>}
       {welcome && (
         <div role="status" className="mt-4 rounded-md bg-wash p-4">
-          <p className="font-bold">{p("സ്വാഗതം! നിങ്ങൾ ഇപ്പോൾ ഇതളിലെ എഴുത്തുകാരനാണ്.", "Welcome! You're now a writer on Ethaal.")}</p>
+          <p className="font-bold">{p("സ്വാഗതം! നിങ്ങൾ ഇപ്പോൾ ഇതളിലെ എഴുത്തുകാരനാണ്.", "Welcome! You're now a writer on Ithaal.")}</p>
           <p className="mt-1 text-[.95rem] text-mute">{p("താഴെ ആദ്യ കഥയുടെ പേര് നൽകി തുടങ്ങൂ. പ്രൊഫൈൽ ചിത്രവും ചേർക്കാം.", "Give your first story a title below to begin. You can add a profile photo too.")}</p>
           <a href="#new-story" className="btn btn-red mt-3 min-h-11">{p("ആദ്യ കഥ തുടങ്ങാം", "Start my first story")}</a>
         </div>

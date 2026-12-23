@@ -1,4 +1,4 @@
-/* Ethaal service worker.
+/* Ithaal service worker.
  * - Caches only static, public files (Next build assets, fonts, icons) and the offline page.
  * - Pages are always fetched from the network; if the phone is offline we show /offline.
  * - NEVER caches HTML, API responses or anything else: premium chapter text must not sit in the cache

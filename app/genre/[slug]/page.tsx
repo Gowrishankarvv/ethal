@@ -13,7 +13,7 @@ import { getLang } from "@/lib/i18n/server";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const g = genreOf((await params).slug);
   const en = (await getLang()) === "en";
-  return { title: g ? (en ? `${g.value} · Ethaal` : `${g.ml} · ഇതൾ`) : "Ethaal" };
+  return { title: g ? (en ? `${g.value} · Ithaal` : `${g.ml} · ഇതൾ`) : "Ithaal" };
 }
 
 /** One genre: New / Popular, 24 per page. */

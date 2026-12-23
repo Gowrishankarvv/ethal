@@ -13,7 +13,7 @@ export function otpError(e: { code?: string; status?: number; message?: string }
   if (e.status === 429 || /rate_limit/.test(code))
     return p("കുറച്ചധികം ശ്രമങ്ങളായി. ഒരു മിനിറ്റ് കഴിഞ്ഞ് വീണ്ടും നോക്കൂ.", "Too many tries. Wait a minute and try again.");
   if (code === "otp_disabled" || code === "signup_disabled" || /signups? not allowed/i.test(msg))
-    return p("ഈ ഇമെയിലിൽ ഇതൾ അക്കൗണ്ട് ഇല്ല. ഫോൺ നമ്പർ വഴി ലോഗിൻ ചെയ്യൂ.", "There is no Ethaal account with this email. Log in with your phone number instead.");
+    return p("ഈ ഇമെയിലിൽ ഇതൾ അക്കൗണ്ട് ഇല്ല. ഫോൺ നമ്പർ വഴി ലോഗിൻ ചെയ്യൂ.", "There is no Ithaal account with this email. Log in with your phone number instead.");
   if (/phone_provider_disabled|sms_send_failed|provider/i.test(`${code} ${msg}`))
     return p("ഇപ്പോൾ കോഡ് അയയ്ക്കാനാകുന്നില്ല. കുറച്ചു കഴിഞ്ഞ് നോക്കൂ.", "We cannot send codes right now. Please try again a little later.");
   return p("എന്തോ പ്രശ്നം. ഇന്റർനെറ്റ് നോക്കി വീണ്ടും ശ്രമിക്കൂ.", "Something went wrong. Check your connection and try again.");

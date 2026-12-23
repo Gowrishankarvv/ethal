@@ -69,7 +69,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
       ...(base ?? { cta: "", href: "/" }),
       key: `b${b.id}`, tone: TONE[b.kind as keyof typeof TONE] ?? "teal", rain: b.effect === "rain",
       kick: p({ story: "ഇന്നത്തെ കഥ", book: "പുതിയ പുസ്തകം", membership: "അംഗത്വം", custom: "ഇതൾ" }[b.kind] ?? "ഇതൾ",
-        { story: "Today's story", book: "New book", membership: "Membership", custom: "Ethaal" }[b.kind] ?? "Ethaal"),
+        { story: "Today's story", book: "New book", membership: "Membership", custom: "Ithaal" }[b.kind] ?? "Ithaal"),
       title: (en && b.title_en) || b.title,
       line: ((en && b.subtitle_en) || b.subtitle) ?? base?.line,
       href: b.link ?? base?.href ?? (b.kind === "membership" ? "/membership" : "/stories"),
@@ -121,7 +121,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
       {home.moods.length > 0 && (
         <section className="mt-10 sm:mt-14">
           <h2 className="home-h">{p("ഇന്ന് എന്ത് വായിക്കണം?", "What to read today?")}</h2>
-          <p className="mb-4 mt-1 text-sm text-mute">{p("മൂഡ് തിരഞ്ഞെടുക്കൂ, ഇതൾ കഥ കണ്ടെത്തും", "Pick a mood and Ethaal finds the story")}</p>
+          <p className="mb-4 mt-1 text-sm text-mute">{p("മൂഡ് തിരഞ്ഞെടുക്കൂ, ഇതൾ കഥ കണ്ടെത്തും", "Pick a mood and Ithaal finds the story")}</p>
           <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             {home.moods.map((m, k) => (
               <li key={m.href + m.ml}>

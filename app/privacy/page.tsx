@@ -4,7 +4,7 @@ import LegalPage from "@/components/LegalPage";
 import { getLang } from "@/lib/i18n/server";
 import { LEGAL, or } from "@/lib/legal";
 
-export const metadata: Metadata = { title: "Privacy policy · Ethaal" };
+export const metadata: Metadata = { title: "Privacy policy · Ithaal" };
 
 export default async function Privacy() {
   const en = (await getLang()) === "en";

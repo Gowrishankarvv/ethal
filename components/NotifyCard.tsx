@@ -70,11 +70,11 @@ export default function NotifyCard({ writerId, writer, loggedIn, loginHref, en, 
       ) : state === "ios" ? (
         <>
           <p className="flex items-center gap-2 font-semibold"><Bell size={18} aria-hidden /> {lead}</p>
-          <p className="mt-1 text-sm text-mute">{p("ഐഫോണിൽ ഇതിന് ആദ്യം ഇതൾ ആപ്പ് ആക്കണം:", "On iPhone, first add Ethaal as an app:")}</p>
+          <p className="mt-1 text-sm text-mute">{p("ഐഫോണിൽ ഇതിന് ആദ്യം ഇതൾ ആപ്പ് ആക്കണം:", "On iPhone, first add Ithaal as an app:")}</p>
           <ol className="mt-2 grid gap-1 text-sm">
             <li>1. {p("താഴെയുള്ള", "Tap")} <Share size={15} className="inline align-[-2px]" aria-label="Share" /> {p("ബട്ടൺ തൊടൂ", "below")}</li>
             <li>2. {p("“Add to Home Screen” തിരഞ്ഞെടുക്കൂ", "Choose “Add to Home Screen”")}</li>
-            <li>3. {p("ഹോം സ്ക്രീനിലെ ഇതൾ തുറന്ന് ഇവിടെ വീണ്ടും വരൂ", "Open Ethaal from the home screen and come back here")}</li>
+            <li>3. {p("ഹോം സ്ക്രീനിലെ ഇതൾ തുറന്ന് ഇവിടെ വീണ്ടും വരൂ", "Open Ithaal from the home screen and come back here")}</li>
           </ol>
         </>
       ) : state === "denied" ? (

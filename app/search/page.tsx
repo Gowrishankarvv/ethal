@@ -10,7 +10,7 @@ import { L } from "@/lib/i18n/client";
 import { getLang } from "@/lib/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: (await getLang()) === "en" ? "Search · Ethaal" : "തിരയുക · ഇതൾ" };
+  return { title: (await getLang()) === "en" ? "Search · Ithaal" : "തിരയുക · ഇതൾ" };
 }
 
 export default async function SearchPage({ searchParams }: { searchParams: Promise<{ q?: string; page?: string }> }) {

@@ -4,7 +4,7 @@
  */
 export const LEGAL = {
   company: "IGORAZA PRIVATE LIMITED",
-  brand: "Ethaal (ഇതൾ)",
+  brand: "Ithaal (ഇതൾ)",
   website: "igoraza.com",
   cin: "U62099KL2023PTC082259",
   address: "6th Floor, HiLITE Business Park, HiLITE City, Kozhikode, Kerala 673014", // the only address shown (owner's choice)

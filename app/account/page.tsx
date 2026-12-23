@@ -24,7 +24,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
       <p className="mt-2 text-mute" translate="no">{user.phone ? maskPhone(user.phone) : user.email}</p>
       {demo && <p role={error === "demo" ? "alert" : undefined} className="mt-4 rounded-md bg-danger/10 p-3 text-sm font-semibold text-danger">{error === "demo" ? (en ? DEMO_READ_ONLY : DEMO_READ_ONLY_ML) : p("ഇത് പങ്കിട്ട ഡെമോ അക്കൗണ്ടാണ്. മാറ്റങ്ങൾ സേവ് ആകില്ല.", "This is a shared demo account. Changes are not saved.")}</p>}
       {!demo && !user.phone && (
-        <p className="mt-6 rounded-md bg-wash p-3 text-sm">{p("ഈ അക്കൗണ്ടിൽ ഫോൺ നമ്പർ ഇല്ല. ഇനി ലോഗിൻ ഫോൺ വഴി മാത്രം: നമ്പർ ചേർക്കാൻ ഇതൾ ടീമിനെ അറിയിക്കൂ.", "This account has no phone number. Login is by phone only now: ask the Ethaal team to add your number.")}</p>
+        <p className="mt-6 rounded-md bg-wash p-3 text-sm">{p("ഈ അക്കൗണ്ടിൽ ഫോൺ നമ്പർ ഇല്ല. ഇനി ലോഗിൻ ഫോൺ വഴി മാത്രം: നമ്പർ ചേർക്കാൻ ഇതൾ ടീമിനെ അറിയിക്കൂ.", "This account has no phone number. Login is by phone only now: ask the Ithaal team to add your number.")}</p>
       )}
       <div className="mt-6 rounded-md bg-wash p-4">
         {memberUntil ? <>{p("അംഗത്വം ഈ തീയതി വരെ:", "Member until")} <b>{new Date(memberUntil).toLocaleDateString(en ? "en-IN" : "ml-IN", { day: "numeric", month: "long", year: "numeric" })}</b>.</> : <>{p("അംഗമല്ല.", "Not a member.")} <Link className="underline" href="/membership">{p(`₹${price}-ന് അംഗമാകൂ`, `Join for ₹${price}`)}</Link></>}

@@ -13,7 +13,7 @@ import { getLang } from "@/lib/i18n/server";
 type SP = { tab?: string; genre?: string; page?: string };
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: (await getLang()) === "en" ? "All stories · Ethaal" : "എല്ലാ കഥകളും · ഇതൾ" };
+  return { title: (await getLang()) === "en" ? "All stories · Ithaal" : "എല്ലാ കഥകളും · ഇതൾ" };
 }
 
 /** The full catalogue (moved here from the old home page): new / popular, genre chips, search, pages. */

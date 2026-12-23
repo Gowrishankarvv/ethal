@@ -50,7 +50,7 @@ async function secondStep(sb: Sb): Promise<AdminLoginState> {
   if (verified) return { step: "mfa", factorId: verified.id };
   // remove half-finished set-ups, then start a fresh one
   for (const f of data.all.filter((f) => f.factor_type === "totp" && f.status !== "verified")) await sb.auth.mfa.unenroll({ factorId: f.id });
-  const en = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: `Ethaal admin ${new Date().toISOString().slice(0, 10)}` });
+  const en = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: `Ithaal admin ${new Date().toISOString().slice(0, 10)}` });
   if (en.error) return { step: "password", error: "Could not start 2-step set-up. Is MFA (TOTP) switched on in Supabase Auth?" };
   return { step: "enroll", qr: en.data.totp.qr_code, secret: en.data.totp.secret, factorId: en.data.id };
 }
