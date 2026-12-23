@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Offline · Ithal" };
+export const metadata: Metadata = { title: "Offline · Ethaal" };
 export const dynamic = "force-static";
 
 /** Shown by the service worker when the phone has no connection. Static: no data, no login. */

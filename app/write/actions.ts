@@ -91,7 +91,7 @@ export async function saveChapter(fd: FormData) {
     const m = res.error.message;
     const p = await getPick();
     const msg = m.includes("duplicate") ? p("ആ നമ്പറിൽ മറ്റൊരു ഭാഗം ഉണ്ട്.", "Another chapter already has that number.")
-      : m.includes("early access is not on") ? p("നിങ്ങളുടെ അക്കൗണ്ടിൽ 'അംഗങ്ങൾക്ക് ആദ്യം' ഇതുവരെ ഓണല്ല. ഇതൾ ടീമിനോട് ചോദിക്കൂ.", "Early access is not on for your account yet. Ask the Ithal team.")
+      : m.includes("early access is not on") ? p("നിങ്ങളുടെ അക്കൗണ്ടിൽ 'അംഗങ്ങൾക്ക് ആദ്യം' ഇതുവരെ ഓണല്ല. ഇതൾ ടീമിനോട് ചോദിക്കൂ.", "Early access is not on for your account yet. Ask the Ethaal team.")
       : m.includes("at most 30 days") ? p("'അംഗങ്ങൾക്ക് ആദ്യം' പരമാവധി 30 ദിവസം.", "Early access can last at most 30 days.") : m;
     redirect(`/write/${storyId}/${cid}?error=${encodeURIComponent(msg)}`);
   }

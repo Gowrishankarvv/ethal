@@ -6,7 +6,7 @@ import { getLang } from "@/lib/i18n/server";
 import { getSession } from "@/lib/supabase/server";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: (await getLang()) === "en" ? "Become a writer · Ithal" : "എഴുത്തുകാരാകാം · ഇതൾ" };
+  return { title: (await getLang()) === "en" ? "Become a writer · Ethaal" : "എഴുത്തുകാരാകാം · ഇതൾ" };
 }
 
 /** Public page for would-be writers: anyone logged in can sign up (0014), earnings need an application. */

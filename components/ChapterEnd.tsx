@@ -51,7 +51,7 @@ export default function ChapterEnd({ chapterId, en, loggedIn, loginHref, counts,
   async function sendInvite() {
     if (!invite) { window.location.href = loginHref; return; }
     const link = `${window.location.origin}/i/${invite}`;
-    const say = p("ഇതളിൽ മലയാളം കഥകൾ വായിക്കാം. ഈ ലിങ്ക് വഴി ചേർന്നാൽ നമുക്ക് രണ്ടുപേർക്കും 7 ദിവസം ഫ്രീ:", "Read Malayalam stories on Ithal. Join with this link and we both get 7 days free:");
+    const say = p("ഇതളിൽ മലയാളം കഥകൾ വായിക്കാം. ഈ ലിങ്ക് വഴി ചേർന്നാൽ നമുക്ക് രണ്ടുപേർക്കും 7 ദിവസം ഫ്രീ:", "Read Malayalam stories on Ethaal. Join with this link and we both get 7 days free:");
     if (navigator.share) { try { await navigator.share({ text: say, url: link }); return; } catch { return; } }
     try { await navigator.clipboard.writeText(`${say} ${link}`); flash("invite"); } catch { /* no clipboard */ }
   }

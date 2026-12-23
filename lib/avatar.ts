@@ -1,5 +1,5 @@
 /**
- * Ithal writer avatars (0015 writers.avatar_cfg): a small config, drawn as a 2.5D SVG on every page.
+ * Ethaal writer avatars (0015 writers.avatar_cfg): a small config, drawn as a 2.5D SVG on every page.
  * No images are stored. The config is validated before it is saved and before it is drawn, so only
  * our own shapes and colours ever reach the SVG string.
  */

@@ -4,7 +4,7 @@ import { L } from "@/lib/i18n/client";
 import { getLang } from "@/lib/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: (await getLang()) === "en" ? "Bookstore · Ithal" : "പുസ്തകക്കട · ഇതൾ" };
+  return { title: (await getLang()) === "en" ? "Bookstore · Ethaal" : "പുസ്തകക്കട · ഇതൾ" };
 }
 
 /** Placeholder until the print bookstore (Section 7) exists. */

@@ -11,7 +11,7 @@ export default async function DemoLogin() {
   return (
     <section aria-labelledby="demo-h" className="mt-10 rounded-lg border border-dashed border-rule p-4">
       <h2 id="demo-h" className="text-xl">{en ? "Demo login" : "ഡെമോ ലോഗിൻ"}</h2>
-      <p className="mt-1 text-sm text-mute">{en ? "Try Ithal with a shared test account. Nothing you do there is saved." : "പങ്കിട്ട ഒരു ടെസ്റ്റ് അക്കൗണ്ടിൽ ഇതൾ നോക്കൂ. അവിടെ ചെയ്യുന്നതൊന്നും സേവ് ആകില്ല."}</p>
+      <p className="mt-1 text-sm text-mute">{en ? "Try Ethaal with a shared test account. Nothing you do there is saved." : "പങ്കിട്ട ഒരു ടെസ്റ്റ് അക്കൗണ്ടിൽ ഇതൾ നോക്കൂ. അവിടെ ചെയ്യുന്നതൊന്നും സേവ് ആകില്ല."}</p>
       <div className="mt-3 grid gap-2 sm:grid-cols-3">
         {(Object.keys(DEMO_ACCOUNTS) as DemoKind[]).map((k) => {
           const a = DEMO_ACCOUNTS[k], Icon = ICON[k];

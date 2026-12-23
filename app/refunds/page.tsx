@@ -4,7 +4,7 @@ import LegalPage from "@/components/LegalPage";
 import { getLang } from "@/lib/i18n/server";
 import { LEGAL, or } from "@/lib/legal";
 
-export const metadata: Metadata = { title: "Refund and cancellation policy · Ithal" };
+export const metadata: Metadata = { title: "Refund and cancellation policy · Ethaal" };
 
 export default async function Refunds() {
   const en = (await getLang()) === "en";

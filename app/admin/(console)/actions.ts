@@ -141,7 +141,7 @@ export async function saveHomeSettings(fd: FormData) {
     const ml = t(`m${i}_ml`, 40);
     if (!ml) continue;
     const genre = t(`m${i}_genre`, 40), href = t(`m${i}_href`, 200), scene = t(`m${i}_scene`, 20);
-    if (href && !(/^\/[^/\\]/.test(href))) redirect(`/admin/settings?error=${encodeURIComponent(`Mood ${i + 1}: link must start with / (a page on Ithal).`)}`);
+    if (href && !(/^\/[^/\\]/.test(href))) redirect(`/admin/settings?error=${encodeURIComponent(`Mood ${i + 1}: link must start with / (a page on Ethaal).`)}`);
     if (!href && !GENRE_KEYS.includes(genre)) redirect(`/admin/settings?error=${encodeURIComponent(`Mood ${i + 1}: pick a genre or give a link.`)}`);
     moods.push({ ml, en: t(`m${i}_en`, 40) || ml, sub_ml: t(`m${i}_sub_ml`, 60), sub_en: t(`m${i}_sub_en`, 60),
       ...(href ? { href } : { genre }), ...(SCENE_KEYS.includes(scene) ? { scene } : {}) });

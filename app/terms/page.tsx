@@ -4,7 +4,7 @@ import LegalPage from "@/components/LegalPage";
 import { getLang } from "@/lib/i18n/server";
 import { LEGAL, or } from "@/lib/legal";
 
-export const metadata: Metadata = { title: "Terms of use · Ithal" };
+export const metadata: Metadata = { title: "Terms of use · Ethaal" };
 
 export default async function Terms() {
   const en = (await getLang()) === "en";
@@ -13,7 +13,7 @@ export default async function Terms() {
       ml={<p>ഇതൾ നടത്തുന്നത് {LEGAL.company} ആണ്. ഇവിടെ വായിക്കുമ്പോഴും എഴുതുമ്പോഴും ഈ നിബന്ധനകൾ ബാധകമാണ്. എഴുത്തുകാരന്റെ കഥ എഴുത്തുകാരന്റേതു തന്നെ; അത് കാണിക്കാനുള്ള അനുമതി മാത്രമാണ് ഞങ്ങൾക്ക്. മറ്റൊരാളുടെ രചന പകർത്തുകയോ ആരെയും ഉപദ്രവിക്കുകയോ ചെയ്യരുത്. അംഗത്വം ഒറ്റത്തവണ പണമടയ്ക്കലാണ്, തനിയെ പുതുക്കില്ല.</p>}>
       <p>These terms are an agreement between you and {LEGAL.company} (&ldquo;we&rdquo;, &ldquo;us&rdquo;), which runs {LEGAL.brand}, a website and app for reading and publishing Malayalam stories (the &ldquo;Service&rdquo;). By using the Service you agree to these terms and to our <Link href="/privacy">Privacy policy</Link>.</p>
 
-      <h2>1. Who can use Ithal</h2>
+      <h2>1. Who can use Ethaal</h2>
       <p>You must be 18 or older, or use the Service with the consent and supervision of a parent or guardian. Some stories are marked for adult readers; please respect those labels.</p>
 
       <h2>2. Your account</h2>

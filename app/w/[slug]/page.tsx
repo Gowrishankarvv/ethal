@@ -42,7 +42,7 @@ export default async function WriterPage({ params }: { params: Promise<{ slug: s
           )}
           <div className="mt-4 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
             <FollowButton writerId={writer.id} following={follows.has(writer.id)} count={writer.followers_count ?? 0} loggedIn={!!user} self={user?.id === writer.id} />
-            <ShareButton path={`/w/${writer.slug}`} text={en ? `${writer.pen_name} on Ithal: Malayalam stories` : `${writer.pen_name} · ഇതളിലെ കഥകൾ`} label={en ? "Share" : "ഷെയർ"} copied={en ? "Link copied" : "ലിങ്ക് കോപ്പി ആയി"} whatsapp="WhatsApp" />
+            <ShareButton path={`/w/${writer.slug}`} text={en ? `${writer.pen_name} on Ethaal: Malayalam stories` : `${writer.pen_name} · ഇതളിലെ കഥകൾ`} label={en ? "Share" : "ഷെയർ"} copied={en ? "Link copied" : "ലിങ്ക് കോപ്പി ആയി"} whatsapp="WhatsApp" />
           </div>
         </div>
       </div>

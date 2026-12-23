@@ -7,7 +7,7 @@ import { GENRES } from "@/lib/genres";
 import { DISTRICTS } from "@/lib/districts";
 import { becomeWriter } from "./actions";
 
-export const metadata: Metadata = { title: "Start writing · Ithal" };
+export const metadata: Metadata = { title: "Start writing · Ethaal" };
 
 /** Self sign-up as a writer: pen name, 1–3 kinds of writing, a short bio, district, own-work promise (0014). */
 export default async function StartWriting({ searchParams }: { searchParams: Promise<{ error?: string }> }) {

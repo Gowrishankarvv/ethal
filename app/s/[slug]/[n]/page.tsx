@@ -120,7 +120,7 @@ export default async function ChapterPage({ params }: { params: Promise<{ slug: 
               return social ? (
                 <ChapterEnd chapterId={c.chapter.id} en={en} loggedIn={c.loggedIn} loginHref={`/login?next=/s/${slug}/${n}`}
                   counts={social.counts} mine={social.mine} comments={social.comments} commentCount={social.total} invite={social.invite}
-                  shareText={en ? `${c.story.title} by ${c.writer.pen_name} on Ithal: first chapters free` : `${c.story.title} · ${c.writer.pen_name} · ഇതളിൽ വായിക്കാം, ആദ്യ ഭാഗങ്ങൾ സൗജന്യം`}
+                  shareText={en ? `${c.story.title} by ${c.writer.pen_name} on Ethaal: first chapters free` : `${c.story.title} · ${c.writer.pen_name} · ഇതളിൽ വായിക്കാം, ആദ്യ ഭാഗങ്ങൾ സൗജന്യം`}
                   sharePath={`/s/${slug}`} writer={writer} storyDone={!next} />
               ) : <div className="mt-4 flex justify-end border-y border-rule py-1.5">{writer}</div>;
             })()}

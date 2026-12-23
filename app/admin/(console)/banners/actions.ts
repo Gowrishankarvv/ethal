@@ -49,7 +49,7 @@ export async function saveBanner(fd: FormData) {
   const title = text(fd, "title", 120);
   if (!title) back("Give a Malayalam title.");
   const link = text(fd, "link", 300);
-  if (link && !okLink(link)) back("Link must start with / (a page on Ithal) or https://.");
+  if (link && !okLink(link)) back("Link must start with / (a page on Ethaal) or https://.");
   const image = text(fd, "image_url", 400);
   if (image && !ownFile(image)) back("That picture is not in the banners folder. Upload it again.");
   const storyId = Number(fd.get("story_id")) || null;

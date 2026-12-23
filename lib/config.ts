@@ -1,6 +1,6 @@
-/** Brand: ഇതൾ / Ithal (renamed from താൾ / Thaal on 21 Dec 2026). Code identifiers keep "thaal". */
+/** Brand: ഇതൾ / Ethaal (ethaal.com; earlier Thaal, then Ithal). Code identifiers keep "thaal". */
 export const SITE = {
-  name: "Ithal",
+  name: "Ethaal",
   nameMl: "ഇതൾ",
   tagline: "പുതിയ മലയാളം കഥകൾ, ഓരോ ഇതളായി വിരിയുന്നു",
   taglineEn: "New Malayalam stories, opening one petal at a time",
