@@ -100,7 +100,11 @@ export async function writersPage(opts: { q?: string; page?: number; perPage?: n
   const per = opts.perPage ?? PAGE_SIZE;
   const page = Math.max(1, Math.floor(opts.page ?? 1));
   if (!supabaseReady()) return { writers: [], total: 0, page, pages: 1 };
-  let query = adminClient().from("writers").select(`${WRITER_COLS}, followers_count, monetization_status`, { count: "exact" }).eq("active", true);
+  // only writers with at least one published story: an empty profile is noise for readers
+  const { data: pub } = await adminClient().from("stories").select("writer_id").eq("status", "published").limit(10000);
+  const withStories = [...new Set((pub ?? []).map((r) => r.writer_id as string))];
+  if (!withStories.length) return { writers: [], total: 0, page, pages: 1 };
+  let query = adminClient().from("writers").select(`${WRITER_COLS}, followers_count, monetization_status`, { count: "exact" }).eq("active", true).in("id", withStories);
   const q = (opts.q ?? "").trim().slice(0, 60);
   if (q) query = query.ilike("pen_name", `%${q}%`);
   const { data, count } = await query.order("followers_count", { ascending: false }).order("created_at").range((page - 1) * per, page * per - 1);
