@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import Cover from "@/components/Cover";
 import { genreName } from "@/lib/genres";
 import type { RankedStory } from "@/lib/catalog";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import BookCard from "./BookCard";
 import type { RankedStory } from "@/lib/catalog";
 import type { Lang } from "@/lib/i18n";

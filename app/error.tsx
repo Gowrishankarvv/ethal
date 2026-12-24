@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useEffect } from "react";
 import { L } from "@/lib/i18n/client";
 

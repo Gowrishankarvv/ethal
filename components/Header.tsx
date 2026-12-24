@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { Search, UserRound } from "lucide-react";
 import { SITE, areaHref } from "@/lib/config";
 import { getSession } from "@/lib/supabase/server";

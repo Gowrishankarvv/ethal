@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { Flag } from "lucide-react";
 import { revalidatePath } from "next/cache";
 import { requireRole } from "@/lib/guard";

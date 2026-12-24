@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { GENRES } from "@/lib/genres";
 import { getLang, getT } from "@/lib/i18n/server";
 

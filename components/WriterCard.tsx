@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import FollowersLabel from "./FollowersLabel";
 import { BadgeCheck } from "lucide-react";
 import { T } from "@/lib/i18n/client";

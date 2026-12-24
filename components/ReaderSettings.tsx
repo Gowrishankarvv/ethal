@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { BookOpen, Lock, Minus, Plus, ScrollText, X } from "lucide-react";
 import { readMode, setReadMode, type ReadMode } from "@/lib/readMode";
 import { useLang, useT } from "@/lib/i18n/client";

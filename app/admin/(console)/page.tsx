@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { ChevronRight } from "lucide-react";
 import { requireRole, istMonth, rupees } from "@/lib/guard";
 import { adminClient } from "@/lib/supabase/server";

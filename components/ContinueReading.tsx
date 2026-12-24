@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useEffect, useState, type ReactNode } from "react";
 import { BookOpen } from "lucide-react";
 import { readRecent, type Recent } from "@/lib/prefs";

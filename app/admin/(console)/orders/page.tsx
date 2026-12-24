@@ -1,6 +1,6 @@
 import { requireRole, rupees } from "@/lib/guard";
 import { adminClient } from "@/lib/supabase/server";
-import Link from "next/link";
+import Link from "@/components/Link";
 import Pager from "@/components/Pager";
 import { plural, stuckWindow } from "@/lib/admin-data";
 

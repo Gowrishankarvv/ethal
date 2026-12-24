@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { Lock } from "lucide-react";
 import { getStory, earlyNow } from "@/lib/data";

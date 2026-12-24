@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { requireRole } from "@/lib/guard";
 import { adminClient } from "@/lib/supabase/server";
 import Pager from "@/components/Pager";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { Check, Minus } from "lucide-react";
 import { SITE, paymentsReady, supabaseReady } from "@/lib/config";
 import { getSession } from "@/lib/supabase/server";

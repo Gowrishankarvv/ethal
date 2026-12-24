@@ -47,6 +47,12 @@ export async function proxy(request: NextRequest) {
     },
   });
   const code = request.nextUrl.searchParams.get("code");
+  const guarded = PROTECTED.some((p) => guardedPath === p || guardedPath.startsWith(p + "/"));
+  // Speed: a visitor with no login cookie has no session to refresh, and a background prefetch needs none either.
+  // Skipping the call to Supabase here saves a network round trip on almost every request.
+  const hasSession = request.cookies.getAll().some((c) => c.name.startsWith("sb-") && c.name.includes("auth-token"));
+  const isPrefetch = request.headers.get("next-router-prefetch") === "1" || request.headers.get("purpose") === "prefetch";
+  if (!code && !guarded && (!hasSession || isPrefetch)) return response;
   if (code && path !== "/auth/callback") {
     const url = request.nextUrl.clone();
     url.searchParams.delete("code");

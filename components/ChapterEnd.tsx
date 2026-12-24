@@ -1,6 +1,6 @@
 "use client";
 import { useState, useTransition, type ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { Flag, Gift, Heart, MessageCircle, Share2, Trash2 } from "lucide-react";
 import { reactToChapter, addComment, loadComments, removeComment, reportComment, type CommentRow } from "@/app/actions";
 

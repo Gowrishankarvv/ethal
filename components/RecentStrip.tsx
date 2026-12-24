@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import Cover from "./Cover";
 import type { StoryCardData } from "@/lib/catalog";
 import { getT } from "@/lib/i18n/server";

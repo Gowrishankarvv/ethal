@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Link";
 import Heading from "@/components/Heading";
 import { L } from "@/lib/i18n/client";
 import { getLang } from "@/lib/i18n/server";

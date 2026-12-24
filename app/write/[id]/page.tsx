@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { shortDate } from "@/components/EarlyBadge";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/guard";

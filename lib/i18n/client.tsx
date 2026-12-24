@@ -1,14 +1,21 @@
 "use client";
-import { createContext, useContext } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { translate, type Key, type Lang, type T as TFn } from "./index";
 
 const Ctx = createContext<Lang>("ml");
+const SetCtx = createContext<(l: Lang) => void>(() => {});
 
-/** Set once in the root layout from the server's language, so client parts render the same words (no flash). */
+/**
+ * Set in the root layout from the server's language, so client parts render the same words (no flash).
+ * The language switch changes it at once (every <L> and t() on the page flips), then the server catches up.
+ */
 export function LangProvider({ lang, children }: { lang: Lang; children: React.ReactNode }) {
-  return <Ctx.Provider value={lang}>{children}</Ctx.Provider>;
+  const [now, setNow] = useState(lang);
+  useEffect(() => setNow(lang), [lang]);
+  return <SetCtx.Provider value={setNow}><Ctx.Provider value={now}>{children}</Ctx.Provider></SetCtx.Provider>;
 }
 export const useLang = () => useContext(Ctx);
+export const useSetLang = () => useContext(SetCtx);
 export function useT(): TFn {
   const lang = useLang();
   return (key, vars) => translate(lang, key, vars);

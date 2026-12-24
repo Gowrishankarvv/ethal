@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { L } from "@/lib/i18n/client";
 
 export default function NotFound() {

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { Eye, Pencil, Star } from "lucide-react";
 import { requireRole, istMonth } from "@/lib/guard";
 import { adminClient } from "@/lib/supabase/server";

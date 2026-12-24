@@ -1,11 +1,11 @@
 "use client";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { Check, Lock, Palette } from "lucide-react";
 import { ACCENTS, applyPrefs, DEFAULT_PREFS, MEMBER_FONTS, MEMBER_THEMES, PREFS_EVENT, readPrefs, THEME_LIST, THEMES, type Accent, type Prefs } from "@/lib/prefs";
 import { LANG_COOKIE, type Lang } from "@/lib/i18n";
-import { useLang, useT } from "@/lib/i18n/client";
+import { useLang, useSetLang, useT } from "@/lib/i18n/client";
 import { ROOT_DOMAIN } from "@/lib/config";
 import { saveUiPrefs } from "@/app/actions";
 
@@ -39,13 +39,14 @@ export function usePrefs(): Prefs {
  * The page theme (one setting for the whole site: header palette and reader "Aa" both use this).
  * Mint and Blue night are for members when the admin has them on; others see them locked.
  */
-export function ThemePicker({ member = false, memberThemes = false, loggedIn = false }: { member?: boolean; memberThemes?: boolean; loggedIn?: boolean }) {
+export function ThemePicker({ member = false, memberThemes = false, loggedIn = false, onPick }: { member?: boolean; memberThemes?: boolean; loggedIn?: boolean; onPick?: () => void }) {
   const t = useT();
   const en = useLang() === "en";
   const { theme } = usePrefs();
   const pick = (v: Prefs["theme"]) => {
     applyPrefs({ ...readPrefs(), theme: v });
     if (loggedIn) saveUiPrefs({ theme: v }).catch(() => {});
+    onPick?.();
   };
   const tile = (on: boolean) => `flex min-h-11 items-center rounded-md p-1.5 text-xs ${on ? "ring-2 ring-ink" : "ring-1 ring-rule"}`;
   const free = THEME_LIST.filter((x) => !x.member);
@@ -95,12 +96,13 @@ export function ThemeGuard({ member, memberThemes, loggedIn }: { member: boolean
 }
 
 /** Five accent colours. Changes only the accent; saved on this device and (logged in) on the account. */
-export function ColourPicker({ loggedIn = false }: { loggedIn?: boolean }) {
+export function ColourPicker({ loggedIn = false, onPick }: { loggedIn?: boolean; onPick?: () => void }) {
   const t = useT();
   const { accent } = usePrefs();
   const pick = (a: Accent) => {
     applyPrefs({ ...readPrefs(), accent: a });
     if (loggedIn) saveUiPrefs({ accent: a }).catch(() => {});
+    onPick?.();
   };
   return (
     <div role="radiogroup" aria-label={t("prefs.colour")} className="grid grid-cols-5 gap-1.5">
@@ -118,17 +120,20 @@ export function ColourPicker({ loggedIn = false }: { loggedIn?: boolean }) {
 }
 
 /** മലയാളം / English. The cookie lets the server render the right language at once; the page then refreshes. */
-export function LangPicker({ loggedIn = false }: { loggedIn?: boolean }) {
+export function LangPicker({ loggedIn = false, onPick }: { loggedIn?: boolean; onPick?: () => void }) {
   const t = useT();
   const lang = useLang();
+  const setLang = useSetLang();
   const router = useRouter();
   const [pending, start] = useTransition();
-  // the tapped language shows as chosen at once; the page text follows when the refresh arrives (can take seconds)
   const [want, setWant] = useState<Lang | null>(null);
   const shown = pending && want ? want : lang;
+  // Switch at once: client words flip now, the menu closes, and the server-rendered words follow in the background.
   const pick = (l: Lang) => {
-    if (l === shown) return;
+    if (l === shown) { onPick?.(); return; }
     setWant(l);
+    setLang(l);
+    onPick?.();
     setLangCookie(l);
     try { localStorage.setItem("thaal:lang", l); } catch { /* storage blocked */ }
     // saving on the account must not hold up the switch: it runs alongside the refresh
@@ -136,12 +141,12 @@ export function LangPicker({ loggedIn = false }: { loggedIn?: boolean }) {
     start(() => router.refresh());
   };
   const seg = (on: boolean) => `min-h-11 flex-1 rounded-md px-2 text-[0.95rem] ${on ? "bg-ink font-bold text-on-ink" : "bg-wash text-ink"}`;
-  const busy = (l: Lang) => pending && want === l;
+  const busy = (_l: Lang) => false;
   return (
     <div role="radiogroup" aria-label={t("prefs.lang")} aria-busy={pending} className="flex gap-1.5">
-      <button role="radio" aria-checked={shown === "ml"} lang="ml" disabled={pending} onClick={() => pick("ml")} className={`${seg(shown === "ml")} ml disabled:opacity-100`}>
+      <button role="radio" aria-checked={shown === "ml"} lang="ml" onClick={() => pick("ml")} className={`${seg(shown === "ml")} ml disabled:opacity-100`}>
         {busy("ml") ? "മാറ്റുന്നു…" : "മലയാളം"}</button>
-      <button role="radio" aria-checked={shown === "en"} lang="en" disabled={pending} onClick={() => pick("en")} className={`${seg(shown === "en")} disabled:opacity-100`}>
+      <button role="radio" aria-checked={shown === "en"} lang="en" onClick={() => pick("en")} className={`${seg(shown === "en")} disabled:opacity-100`}>
         {busy("en") ? "Switching…" : "English"}</button>
     </div>
   );
@@ -169,11 +174,11 @@ export default function PrefsMenu({ loggedIn, member = false, memberThemes = fal
         <div id="prefs-menu" role="dialog" aria-label={t("prefs.title")}
           className="absolute right-0 top-full z-50 mt-2 max-h-[calc(100dvh-7rem)] w-[min(20rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-lg bg-sheet p-4 shadow-xl ring-1 ring-rule">
           <p className="text-sm text-mute">{t("rs.theme")}</p>
-          <div className="mt-1"><ThemePicker member={member} memberThemes={memberThemes} loggedIn={loggedIn} /></div>
+          <div className="mt-1"><ThemePicker member={member} memberThemes={memberThemes} loggedIn={loggedIn} onPick={() => setOpen(false)} /></div>
           <p className="mt-4 text-sm text-mute">{t("prefs.colour")}</p>
-          <div className="mt-1"><ColourPicker loggedIn={loggedIn} /></div>
+          <div className="mt-1"><ColourPicker loggedIn={loggedIn} onPick={() => setOpen(false)} /></div>
           <p className="mt-4 text-sm text-mute">{t("prefs.lang")}</p>
-          <div className="mt-1"><LangPicker loggedIn={loggedIn} /></div>
+          <div className="mt-1"><LangPicker loggedIn={loggedIn} onPick={() => setOpen(false)} /></div>
         </div>
       )}
     </div>

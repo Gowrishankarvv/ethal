@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { storiesPage, writersPage } from "@/lib/catalog";
 import Heading from "@/components/Heading";
 import SearchBox from "@/components/SearchBox";

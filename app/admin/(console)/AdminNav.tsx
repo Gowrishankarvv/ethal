@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { usePathname } from "next/navigation";
 import { BadgeCheck, Flag, Gauge, GalleryHorizontal, Library, ReceiptIndianRupee, Settings, ShieldCheck, UserRound, Users, Wallet } from "lucide-react";
 

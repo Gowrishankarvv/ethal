@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 
 /** "Hide demo data" as a link styled like a switch: works without JS, and the state lives in the URL (?demo=1 shows demo). */
 export default function DemoSwitch({ hidden, href }: { hidden: boolean; href: string }) {

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { BookOpen, IndianRupee, Plus, Users, FileText, ExternalLink } from "lucide-react";
 import { rupees } from "@/lib/guard";
 import { genreName, GENRES } from "@/lib/genres";

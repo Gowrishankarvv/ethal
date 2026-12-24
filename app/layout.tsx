@@ -1,3 +1,4 @@
+import Link from "@/components/Link";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { SITE } from "@/lib/config";
@@ -38,12 +39,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <main id="main" tabIndex={-1} className="mx-auto outline-none w-full min-w-0 max-w-6xl px-4 pb-16 sm:px-6">{children}</main>
         <footer className="mx-auto max-w-6xl border-t border-rule px-4 pb-28 pt-8 text-sm text-mute sm:px-6 sm:pb-8">
           <p><L ml={`${SITE.nameMl} · ${SITE.tagline}`} en={`${SITE.name} · ${SITE.taglineEn}`} /></p>
-          <p className="mt-1"><a className="underline" href="/write"><L ml="എഴുത്തുകാർക്ക്" en="For writers" /></a></p>
+          <p className="mt-1"><Link className="underline" href="/write"><L ml="എഴുത്തുകാർക്ക്" en="For writers" /></Link></p>
           <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs">
-            <a href="/terms"><L ml="നിബന്ധനകൾ" en="Terms" /></a>
-            <a href="/privacy"><L ml="സ്വകാര്യത" en="Privacy" /></a>
-            <a href="/refunds"><L ml="റീഫണ്ട്" en="Refunds" /></a>
-            <a href="/contact"><L ml="ബന്ധപ്പെടുക" en="Contact" /></a>
+            <Link href="/terms"><L ml="നിബന്ധനകൾ" en="Terms" /></Link>
+            <Link href="/privacy"><L ml="സ്വകാര്യത" en="Privacy" /></Link>
+            <Link href="/refunds"><L ml="റീഫണ്ട്" en="Refunds" /></Link>
+            <Link href="/contact"><L ml="ബന്ധപ്പെടുക" en="Contact" /></Link>
             <span>© {new Date().getFullYear()} IGORAZA PRIVATE LIMITED</span>
           </p>
         </footer>
