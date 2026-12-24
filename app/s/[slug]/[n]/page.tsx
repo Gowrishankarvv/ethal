@@ -1,3 +1,4 @@
+import ReadModeChooser from "@/components/ReadModeChooser";
 import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { getChapter, earlyNow } from "@/lib/data";
@@ -83,10 +84,13 @@ export default async function ChapterPage({ params }: { params: Promise<{ slug: 
           </div>
         </div>
       ) : (
+        <>
+        <ReadModeChooser />
         <PagedReader key={`${slug}/${c.chapter.number}`} en={en} className="margin ruled reading bg-sheet py-[2.1rem] pr-4 sm:pr-6"
           book={{ slug, n: c.chapter.number, story: c.story.title, chapter: `${c.chapter.number}. ${c.chapter.title}`, nextHref: next ? `/s/${slug}/${next.number}` : undefined }}>
           {String(c.body ?? "").split(/\n{2,}/).map((p: string, k: number) => <p key={k} className={k === 0 && p.startsWith("(മാതൃക") ? "chapter-note" : undefined}>{p}</p>)}
         </PagedReader>
+        </>
       )}
 
       {!c.locked && (

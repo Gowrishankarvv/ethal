@@ -17,3 +17,7 @@ export function setReadMode(m: ReadMode) {
   try { localStorage.setItem(KEY, m); } catch { /* ok */ }
   window.dispatchEvent(new CustomEvent(READ_MODE_EVENT, { detail: m }));
 }
+/** True once this device has picked a mode (in the first-chapter chooser or the Aa panel). */
+export function hasChosenReadMode(): boolean {
+  try { const m = localStorage.getItem(KEY); return m === "page" || m === "scroll"; } catch { return true; }
+}
