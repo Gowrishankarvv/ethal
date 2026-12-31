@@ -4,7 +4,7 @@ import Cover from "@/components/Cover";
 import { supabaseReady } from "@/lib/config";
 import { getLang } from "@/lib/i18n/server";
 import { BOOK_COLS, inr, type Book } from "@/lib/store";
-import { adminClient } from "@/lib/supabase/server";
+import { adminClient, getSession } from "@/lib/supabase/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getLang()) === "en" ? "Bookstore · Ithaal" : "പുസ്തകക്കട · ഇതൾ" };
@@ -14,6 +14,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function Store() {
   const en = (await getLang()) === "en";
   const p = (ml: string, e: string) => (en ? e : ml);
+  const { profile } = await getSession();
+  const writer = profile?.role === "writer" || profile?.role === "admin";
   let books: (Book & { pen_name: string })[] = [];
   if (supabaseReady()) {
     const sb = adminClient();
@@ -27,12 +29,18 @@ export default async function Store() {
     <section className="mx-auto max-w-5xl">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <h1 className="text-3xl">{p("പുസ്തകക്കട", "Bookstore")}</h1>
-        <Link href="/store/orders" className="text-sm text-mute underline">{p("എന്റെ ഓർഡറുകൾ", "My orders")}</Link>
+        <span className="flex gap-4 text-sm">
+          {writer && <Link href="/write/books" className="font-semibold underline">{p("എന്റെ പുസ്തകം വിൽക്കാം", "Sell my book")}</Link>}
+          <Link href="/store/orders" className="text-mute underline">{p("എന്റെ ഓർഡറുകൾ", "My orders")}</Link>
+        </span>
       </div>
       <p className="mt-1 text-mute">{p("എഴുത്തുകാർ നേരിട്ട് അയച്ചുതരുന്ന അച്ചടിച്ച പുസ്തകങ്ങൾ.", "Printed books, posted to you by the writers themselves.")}</p>
       {books.length === 0 ? (
-        <p className="mt-6 rounded-md bg-wash p-4 text-mute">{p("ആദ്യ പുസ്തകങ്ങൾ ഉടൻ വരും.", "The first books are coming soon.")}{" "}
-          <Link href="/stories" className="font-semibold text-ink underline">{p("അതുവരെ കഥകൾ വായിക്കാം", "Read stories meanwhile")}</Link></p>
+        <div className="mt-6 rounded-md bg-wash p-4 text-mute">
+          <p>{p("ആദ്യ പുസ്തകങ്ങൾ ഉടൻ വരും.", "The first books are coming soon.")}{" "}
+            <Link href="/stories" className="font-semibold text-ink underline">{p("അതുവരെ കഥകൾ വായിക്കാം", "Read stories meanwhile")}</Link></p>
+          {writer && <Link href="/write/books?new=1" className="btn btn-ink mt-3 min-h-11">{p("ആദ്യ പുസ്തകം നിങ്ങളുടേതാകട്ടെ", "Be the first: add your book")}</Link>}
+        </div>
       ) : (
         <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4">
           {books.map((b) => (
