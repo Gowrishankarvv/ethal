@@ -27,6 +27,7 @@ export default async function Header() {
         <nav aria-label={t("nav.main")} className="hidden flex-1 items-center gap-1 text-[15px] sm:flex">
           <Link className="tab" href={areaHref("main", "/")}>{t("nav.stories")}</Link>
           <Link className="tab" href={areaHref("main", "/writers")}>{t("nav.writers")}</Link>
+          <Link className="tab" href={areaHref("main", "/library")}>{t("nav.library")}</Link>
           <Link className="tab" href={areaHref("main", "/store")}>{t("nav.bookstore")}</Link>
           {(profile?.role === "writer" || profile?.role === "admin") && <a className="tab" href={areaHref("write")}>{t("nav.desk")}</a>}
           {profile?.role === "admin" && <a className="tab" href={areaHref("admin")}>Admin</a>}

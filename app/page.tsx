@@ -90,10 +90,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
   const spot = home.spotlight;
   return (
     <>
-      <div className="mt-2"><HomeSlider slides={slides} /></div>
-
       {/* continue reading + streak, and genre chips */}
-      <div className="mt-5 grid gap-4 lg:gap-5 lg:has-[>a]:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+      <div className="mt-2 grid gap-4 lg:gap-5 lg:has-[>a]:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         {me.last ? (
           <Link href={`/s/${me.last.story.slug}/${me.last.n}`} className="flex items-center gap-4 rounded-[18px] bg-sheet py-3 pl-3 pr-5 ring-1 ring-rule hover:ring-ink">
             <span className="w-[3.25rem] shrink-0"><Cover title={me.last.story.title} genre={me.last.story.genre} url={me.last.story.cover_url} size="xs" /></span>
@@ -118,27 +116,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
         </nav>
       </div>
 
-      {home.moods.length > 0 && (
-        <section className="mt-10 sm:mt-14">
-          <h2 className="home-h">{p("ഇന്ന് എന്ത് വായിക്കണം?", "What to read today?")}</h2>
-          <p className="mb-4 mt-1 text-sm text-mute">{p("മൂഡ് തിരഞ്ഞെടുക്കൂ, ഇതൾ കഥ കണ്ടെത്തും", "Pick a mood and Ithaal finds the story")}</p>
-          <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-            {home.moods.map((m, k) => (
-              <li key={m.href + m.ml}>
-                <Link href={m.href} className="home-mood relative flex h-28 flex-col justify-end overflow-hidden rounded-[18px] p-4 text-white sm:h-32" style={{ background: MOOD_BG[m.scene] }}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={sceneUrl(m.scene)} alt="" width={110} height={165} decoding="async" {...(k < 4 ? { fetchPriority: "high" as const } : { loading: "lazy" as const })} className="absolute -right-[18px] -top-2.5 h-[165px] w-[110px] rotate-12 rounded-md object-cover opacity-40" />
-                  <span className="relative font-bold sm:text-lg">{en ? m.en : m.ml}</span>
-                  {(en ? m.subEn : m.subMl) && <span className="relative text-[0.78rem] opacity-85">{en ? m.subEn : m.subMl}</span>}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <div className="mt-5"><HomeSlider slides={slides} /></div>
 
-      <Shelf lang={lang} stories={now} more="/stories?tab=popular" moreLabel={p("എല്ലാം കാണുക", "See all")}
-        title={p("ഇപ്പോൾ ട്രെൻഡിങ്", "Trending now")} sub={p("ഇപ്പോൾ ഏറ്റവും കൂടുതൽ വായിക്കുന്നവ", "Most read right now")} />
+
+
+      {week.length === 0 && <Shelf lang={lang} stories={now} more="/stories?tab=popular" moreLabel={p("എല്ലാം കാണുക", "See all")}
+        title={p("ഇപ്പോൾ ട്രെൻഡിങ്", "Trending now")} sub={p("ഇപ്പോൾ ഏറ്റവും കൂടുതൽ വായിക്കുന്നവ", "Most read right now")} />}
 
       {(week.length > 0 || spot) && (
         <div className={`mt-10 grid gap-7 sm:mt-14 ${spot && week.length ? "lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]" : ""}`}>

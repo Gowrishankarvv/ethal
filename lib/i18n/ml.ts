@@ -11,6 +11,8 @@ export const ml = {
   "nav.main": "പ്രധാന മെനു",
   "nav.home": "{name} ഹോം",
   "nav.store": "കട",
+  "nav.tabHome": "ഹോം",
+  "nav.library": "ലൈബ്രറി",
   "nav.bookstore": "പുസ്തകക്കട",
   "join.price": "അംഗമാകൂ ₹{price}",
   "demo.badge": "ഡെമോ",

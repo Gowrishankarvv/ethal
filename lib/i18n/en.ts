@@ -13,6 +13,8 @@ export const en: Record<Key, string> = {
   "nav.main": "Main",
   "nav.home": "{name} home",
   "nav.store": "Store",
+  "nav.tabHome": "Home",
+  "nav.library": "Library",
   "nav.bookstore": "Bookstore",
   "join.price": "Join ₹{price}",
   "demo.badge": "Demo",
