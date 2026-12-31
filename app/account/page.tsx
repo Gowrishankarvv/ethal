@@ -51,6 +51,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
       </div>
       <SaveField key={`n-${profile.display_name}`} action={saveName} className="mt-8" name="name" label={p("നിങ്ങളുടെ പേര്", "Your name")} initial={profile.display_name ?? ""}
         maxLength={60} autoComplete="name" saveLabel={p("സേവ്", "Save")} savingLabel={p("സേവ് ചെയ്യുന്നു…", "Saving…")} />
+      <p className="mt-8"><Link href="/store/orders" className="underline">{p("എന്റെ പുസ്തക ഓർഡറുകൾ", "My book orders")}</Link></p>
       <form action={signOut} className="mt-10"><button className="btn btn-line min-h-11">{p("ലോഗ് ഔട്ട്", "Log out")}</button></form>
     </section>
   );

@@ -43,7 +43,11 @@ export default async function Library() {
           <Link href="/writers" className="font-semibold text-ink underline">{p("എഴുത്തുകാരെ കാണാം", "See writers")}</Link>
         </p>
       )}
-      <p className="mt-10 text-sm"><Link href="/writers" className="text-mute underline">{p("എല്ലാ എഴുത്തുകാരും", "All writers")}</Link></p>
+      <p className="mt-10 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+        <Link href="/writers" className="text-mute underline">{p("എല്ലാ എഴുത്തുകാരും", "All writers")}</Link>
+        <Link href="/store" className="text-mute underline">{p("പുസ്തകക്കട", "Bookstore")}</Link>
+        <Link href="/store/orders" className="text-mute underline">{p("എന്റെ ഓർഡറുകൾ", "My orders")}</Link>
+      </p>
     </section>
   );
 }

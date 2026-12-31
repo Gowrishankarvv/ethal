@@ -2,7 +2,7 @@ import Link from "@/components/Link";
 import type { ReactNode } from "react";
 import { LEGAL } from "@/lib/legal";
 
-const LINKS = [["/terms", "Terms"], ["/privacy", "Privacy"], ["/refunds", "Refunds"], ["/contact", "Contact"]] as const;
+const LINKS = [["/terms", "Terms"], ["/privacy", "Privacy"], ["/refunds", "Refunds"], ["/shipping", "Shipping"], ["/contact", "Contact"]] as const;
 
 /** Shared frame for the legal pages. The English text is the binding version; `ml` is a short Malayalam summary. */
 export default function LegalPage({ title, ml, en, current, children }: { title: string; ml: ReactNode; en: boolean; current: string; children: ReactNode }) {

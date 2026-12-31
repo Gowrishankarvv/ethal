@@ -28,6 +28,9 @@ export default async function Terms() {
         <li>Membership is for your personal reading. You may not copy, download in bulk, resell or republish stories.</li>
       </ul>
 
+      <h2>3a. Bookstore</h2>
+      <p>Writers may sell printed copies of their books in the Bookstore. The writer posts the book; {LEGAL.company} takes the payment and keeps a commission of the book price. Books are prepaid, shipped within India, and covered by our <Link href="/shipping">Shipping policy</Link> and <Link href="/refunds">Refund policy</Link>.</p>
+
       <h2>4. Writers and their work</h2>
       <ul>
         <li>Writers keep the copyright in everything they publish. By publishing, a writer gives us a non-exclusive, worldwide, royalty-free licence to host, show, format and promote that work on the Service and in our marketing, for as long as it stays published, and for a reasonable time after to clear copies and caches.</li>

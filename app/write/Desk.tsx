@@ -52,6 +52,7 @@ export default async function Desk({ me, userId, stories, report, chapters, stor
           </p>
         </div>
         <Link href={`/w/${me.slug}`} className="btn btn-line min-h-11 px-3 text-sm"><ExternalLink size={16} aria-hidden /> {p("പൊതു പേജ്", "Public page")}</Link>
+        <Link href="/write/books" className="btn btn-line min-h-11 px-3 text-sm">{p("അച്ചടി പുസ്തകങ്ങൾ", "Printed books")}</Link>
       </div>
       {error && <p role="alert" className="mt-4 rounded-md bg-danger/10 p-3 text-sm font-semibold text-danger">{error}</p>}
       {welcome && (

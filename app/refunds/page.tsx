@@ -14,7 +14,7 @@ export default async function Refunds() {
       <p>This policy covers payments made to {LEGAL.company} on {LEGAL.brand}.</p>
 
       <h2>1. What you buy</h2>
-      <p>Membership is a digital service: reading access for a fixed number of days, at the price shown on the <Link href="/membership">Membership</Link> page. It starts the moment your payment succeeds. Nothing is shipped.</p>
+      <p>Membership is a digital service (printed books are covered in section 5): reading access for a fixed number of days, at the price shown on the <Link href="/membership">Membership</Link> page. It starts the moment your payment succeeds. Nothing is shipped.</p>
 
       <h2>2. Cancellation</h2>
       <p>Membership is a one-time payment and does not renew by itself, so there is nothing to cancel. Your access simply ends on the date shown on the Membership page.</p>
@@ -30,7 +30,10 @@ export default async function Refunds() {
       <h2>4. When we do not refund</h2>
       <p>Because chapters open as soon as you pay, we do not refund a membership you have started using simply because you changed your mind, or for the unused days of a membership. If something feels unfair, write to us anyway: we read every message.</p>
 
-      <h2>5. Contact</h2>
+      <h2>5. Printed books</h2>
+      <p>Books from the Bookstore are covered by our <Link href="/shipping">Shipping policy</Link>. We refund in full, or send the book again, if it does not arrive within 10 working days of payment, arrives damaged, or is not the book you ordered: write to us within 7 days of delivery (or of the 10 days passing) with your order and a photo. Orders cannot be cancelled once the writer has posted them; before that, write to us and we will cancel and refund in full.</p>
+
+      <h2>6. Contact</h2>
       <p>Email: {or(LEGAL.email)}. More ways to reach us are on the <Link href="/contact">Contact</Link> page.</p>
     </LegalPage>
   );

@@ -44,6 +44,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <Link href="/terms"><L ml="നിബന്ധനകൾ" en="Terms" /></Link>
             <Link href="/privacy"><L ml="സ്വകാര്യത" en="Privacy" /></Link>
             <Link href="/refunds"><L ml="റീഫണ്ട്" en="Refunds" /></Link>
+            <Link href="/shipping"><L ml="ഷിപ്പിങ്" en="Shipping" /></Link>
             <Link href="/contact"><L ml="ബന്ധപ്പെടുക" en="Contact" /></Link>
             <span>© {new Date().getFullYear()} IGORAZA PRIVATE LIMITED</span>
           </p>
