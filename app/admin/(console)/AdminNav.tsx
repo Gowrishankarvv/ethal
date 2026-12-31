@@ -1,7 +1,7 @@
 "use client";
 import Link from "@/components/Link";
 import { usePathname } from "next/navigation";
-import { BadgeCheck, Flag, Gauge, GalleryHorizontal, Library, ReceiptIndianRupee, Settings, ShieldCheck, UserRound, Users, Wallet } from "lucide-react";
+import { BadgeCheck, Flag, Gauge, GalleryHorizontal, Library, ReceiptIndianRupee, Settings, ShieldCheck, UserRound, Users, Wallet, BookOpen } from "lucide-react";
 
 const ITEMS = [
   { href: "/admin", label: "Overview", icon: Gauge },
@@ -12,6 +12,7 @@ const ITEMS = [
   { href: "/admin/applications", label: "Applications", icon: BadgeCheck },
   { href: "/admin/reports", label: "Reports", icon: Flag },
   { href: "/admin/orders", label: "Orders", icon: ReceiptIndianRupee },
+  { href: "/admin/books", label: "Books", icon: BookOpen },
   { href: "/admin/payouts", label: "Payouts", icon: Wallet },
   { href: "/admin/settings", label: "Settings", icon: Settings },
   { href: "/admin/security", label: "Security", icon: ShieldCheck },
